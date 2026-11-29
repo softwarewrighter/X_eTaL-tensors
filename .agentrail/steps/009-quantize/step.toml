@@ -1,0 +1,9 @@
+number = 9
+slug = "quantize"
+status = "pending"
+description = "libs/Quantize (alias qz:): symmetric int8 (scale from max abs, round, clamp t..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T17:45:59"
+task_type = "lib"
+commits = []

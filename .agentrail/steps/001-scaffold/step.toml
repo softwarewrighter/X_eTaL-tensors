@@ -1,0 +1,9 @@
+number = 1
+slug = "scaffold"
+status = "pending"
+description = "Scaffold the repository after ../X_eTaL-libraries (plan T8, T9). XETAL_COMMIT..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T17:45:59"
+task_type = "build"
+commits = []

@@ -1,0 +1,9 @@
+number = 10
+slug = "reference-retro"
+status = "pending"
+description = "Close Saga 1: top-level demos/ with the numbered educational programs from th..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T17:45:59"
+task_type = "plan"
+commits = []

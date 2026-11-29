@@ -1,0 +1,169 @@
+# X_eTaL-tensors -- Implementation Plan
+
+Tensors for X_eTaL (the eXperimental Extensible Typed Array Language,
+`../X_eTaL`), built from the three kinds of value the language already
+has -- scalars, arrays and tuples -- with no new language type:
+reference tensor libraries written in X_eTaL, educational demos, and
+later the tooling (shape analysis, an inspector, a live site) and the
+Rust-backed and GPU execution that sit beside them.
+
+Development is driven by agentrail sagas (one active saga in
+`.agentrail/`, finished sagas archived to `.agentrail-archive/`). Each
+saga delivers one demonstrable milestone. Every step is TDD (Red /
+Green / Refactor) and ends with the checks in CLAUDE.md, a CHANGES.md
+line, a commit to `main` and a push before `agentrail complete`.
+
+Source: `docs/research.pdf` (text in `docs/research.txt`), an archival
+design conversation. It is NOT normative: the decisions below govern
+where it disagrees. The research names functions and syntax it had not
+checked against the compiler; T1-T3 record what was checked.
+
+## Decisions
+
+- **T1 No tensor type.** A tensor is an X_eTaL array: X_eTaL arrays
+  are already rectangular and of any rank, so the research's
+  "Approach A" holds with nothing added. A number is a rank-0 tensor
+  as it stands. Checked at XETAL_COMMIT 8c49bd8:
+
+  | Expression | Result | Meaning |
+  | ---------- | ------ | ------- |
+  | `s_hape 7` | (empty) | a scalar's shape is the empty vector |
+  | `t_ally s_hape 7` | `0` | rank 0 |
+  | `'* r_/ s_hape 7` | `1` | one element: the product of no lengths is 1 |
+  | `(0 t_ake 1) r_eshape 7.0` | `7.0` | the empty shape makes a scalar back |
+  | `s_hape 0 3 r_eshape 0` | `0 3` | an empty matrix keeps its shape |
+
+  The research's open question of a typed empty shape is answered:
+  `0 t_ake 1` (or `0 r_eshape 0`) is an empty Int vector, typed by
+  the 1 it was taken from.
+- **T2 Types.** Element types are those X_eTaL has, Int and Float;
+  arrays carry no rank or length in their type (`Num a => a -> a`),
+  so one function serves every rank. No function changes an element
+  type silently: a Float result is a Float for every input (via
+  `f_loat`, `/`), and a conversion to Int is a named operation
+  (quantization, `f_loor`). Where the type checker would leave a
+  result open (`Num a`), the library says which in its doc comment.
+- **T3 Scalar extension, never implicit broadcasting.** X_eTaL's
+  arithmetic extends a single value over an array; two arrays of
+  different shapes are an error, as the language already decides.
+  Broadcasting is explicit: `b_roadcastTo`, `i_nsertAxis`,
+  `r_epeatAxis` and friends say what is repeated.
+- **T4 Shapes are runtime values.** A dynamically sized tensor is not
+  a dynamically typed one. Every library function validates its
+  shapes and stops with an error naming them (`p_anic<`, the message
+  in the research's form: "contracted lengths 3 and 5 differ"). A
+  function whose result shape is known may state it with
+  `r_equireShape`, which `xetal lint` reads as a fact. Static shape
+  analysis is external tooling first (Saga 2), never a type-system
+  change.
+- **T5 Runtime axes.** X_eTaL's axis subscripts (`'+ r_/_2`) are
+  literal digits. A library function taking an axis as a value moves
+  that axis to the front with `t_ranspose` (whose permutation is a
+  runtime value), works along axis 1 and moves it back. Axes count
+  from 1, as X_eTaL's subscripts do.
+- **T6 Three representations, one meaning.** The native array is the
+  tensor (T1). Two more representations exist to teach memory layout
+  and are converted to and from arrays by the Layout library: the
+  flat `(shape, data)` tuple (the research's Approach B) and the
+  strided `(shape, strides, offset, data)` tuple (Approach C), where
+  a transpose or a slice is a new view of the same data. Every
+  Layout operation is checked against the native array operation
+  it models (`ly:m_aterialize (ly:t_ransposeView v)` matches `o_\ a`).
+- **T7 This repository's role.** X_eTaL-tensors holds the tensor
+  libraries while they are designed (`libs/`), the educational demos,
+  and later the shape analyzer, inspector, live site and benchmarks.
+  A library that settles is offered to X_eTaL-libraries (an entry in
+  `docs/xetal-libraries-asks.md`), never copied there from here.
+- **T8 Library layout and conventions** are X_eTaL-libraries' (its
+  plan A6 and A7): each library is `libs/<Name>/` with `src/<Name>.xtl`,
+  `tests/` (reg-rs baselines, `types.rgt` pinning the exports' types,
+  `demo-D.rgt` per demo), `docs/README.md` (the reference page),
+  `demos/` and a short `README.md`; exports `l:`, helpers `h:`, doc
+  comments on everything; no export shadows a built-in. Functions are
+  written from documented behavior (NumPy, PyTorch, APL, the research)
+  and cited, never copied.
+- **T9 Pinned dependencies.** X_eTaL is used only at `XETAL_COMMIT`
+  (8c49bd8, the commit X_eTaL-libraries and X_eTaL-extensions are
+  pinned to, so their libraries run unchanged) and X_eTaL-libraries
+  only at `LIBRARIES_COMMIT` (c7e812e): `just xetal` and
+  `just libraries` clone them into `work/` (gitignored); never edit a
+  clone. The libraries used from there are listed in
+  `scripts/libraries.sh` (Check, for tests) and are on `XETAL_PATH`
+  with ours. Move a pin at a saga start or when an ask lands, in its
+  own commit.
+- **T10 Asks.** A missing X_eTaL feature or an X_eTaL bug goes in
+  `docs/xetal-asks.md`; a fix or feature needed in X_eTaL-libraries
+  goes in `docs/xetal-libraries-asks.md` (status, kind, libraries,
+  why, minimal repro, workaround). Neither repository is changed from
+  here, and a workaround is named on the library's page.
+- **T11 Monomorphic where X_eTaL needs it.** X_eTaL has no
+  user-visible generics or dispatch; one function covers Int and
+  Float through `Num a`. Where a precision matters (the memory
+  calculator's FP32, FP16, INT8, INT4), it is a value (a byte count),
+  not a type.
+- **T12 Process.** Work is committed directly to `main` and pushed
+  (the user's choice). `CHANGES.md` gets a line per commit. Docs are
+  ASCII-only markdown; American spellings only. User-facing docs say
+  what and how; saga and step talk lives only in this file.
+
+## Library catalog (Saga 1)
+
+| Library | Alias | What | Step |
+| ------- | ----- | ---- | ---- |
+| Tensor | `tn:` | rank, size, creation, inspection, shape transformations, explicit broadcasting, validation | 2, 3 |
+| Layout | `ly:` | flat and strided representations, row-major strides, views (transpose, slice, reshape) without moving data, bytes per precision | 4 |
+| Contract | `ct:` | Hadamard, dot, outer, matmul, batched matmul, sums over axes, contraction of axis pairs, einsum for two operands | 5, 6 |
+| Neural | `nn:` | relu, sigmoid, tanh, softmax, dense layers, an MLP forward pass, losses to a rank-0 tensor | 7 |
+| Conv | `cv:` | 2-D convolution (stride, padding, channels, batches), pooling | 8 |
+| Quantize | `qz:` | symmetric and affine int8 quantization, dequantization, error; LoRA parameter counts | 9 |
+
+## Saga 1 -- reference  [ACTIVE]
+
+X_eTaL-only reference tensor libraries (the research's phases 1-4),
+showing how far the language goes before any Rust-backed acceleration.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | scaffold | justfile, scripts adapted from X_eTaL-libraries (xetal, libraries, xt, test-libs, run-lib, libs, new-lib, gate, spelling, CHANGES check), the library template, both asks docs, README tour |
+| 2 | tensor-core | Tensor: rank, size, scalar as tensor, zeros, ones, fill, arange, validation helpers |
+| 3 | tensor-shape | Tensor: reshape with an inferred length, flatten, squeeze, insert and remove axes, move and permute axes, explicit broadcasting |
+| 4 | layout | Layout: flat and strided tuples, strides, offsets, views, materialization, contiguity, memory sizes |
+| 5 | contract | Contract: Hadamard, dot, outer, matmul, batched matmul, sum over axes, contraction |
+| 6 | einsum | Contract: einsum for one and two operands from a spec string (a macro only if it checks the spec at compile time) |
+| 7 | neural | Neural: activations, softmax, dense layers, MLP forward, losses |
+| 8 | convolution | Conv: 2-D convolution and pooling, single and multi-channel, batched |
+| 9 | quantize | Quantize: int8 quantization and LoRA parameter accounting |
+| 10 | reference-retro | the numbered educational demos (01 scalar to tensor ... 12 quantization) as programs, the README tour, a retro, Saga 2's steps |
+
+## Saga 2 -- shape analysis and the inspector
+
+External tooling first (T4): a Rust crate that reads a program through
+X_eTaL's own front end (at the pinned commit) and tracks known shapes
+through the tensor libraries' calls, reporting "contracted lengths 3
+and 5 differ" before the program runs; a tensor inspector (shape,
+rank, element type, bytes, strides, producing operation) for the CLI.
+
+## Saga 3 -- the live site
+
+Rust, Yew and WASM, minimal JavaScript, published to GitHub Pages:
+each demo with its X_eTaL source, inferred types, shapes, equations
+and step-by-step execution; the tensor playground and memory explorer
+of the research first.
+
+## Saga 4 -- Rust-backed storage
+
+Through X_eTaL-extensions (ABI V1 and a `.xtl` facade): shared
+storage and views without copies, and opaque, validated resource
+handles (an ask if the ABI lacks them).
+
+## Saga 5 -- GPU execution and benchmarks
+
+With X_eTaL-gpu and X_eTaL-graphics (wgpu compute): uploads,
+kernels, downloads, a chain of operations kept on the device; the
+cross-hardware benchmark suite (transfer, kernel time, bandwidth,
+accuracy).
+
+## Later
+
+Transformer and fine-tuning tensors with X_eTaL-ML; FPGA and embedded
+implementations; manifolds and scientific tensors.
