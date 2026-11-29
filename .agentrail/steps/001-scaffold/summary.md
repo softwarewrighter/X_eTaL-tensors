@@ -1,0 +1,1 @@
+Scaffold after X_eTaL-libraries: pins (XETAL_COMMIT 8c49bd8, LIBRARIES_COMMIT c7e812e), scripts (xetal, libraries, xt, test-libs, run-lib, new-lib, libs.py, selftest, check-xetal, spelling, changes, gate), justfile, template, both asks docs, README Start here. just gate passes with zero libraries; Check (with Strings, Parsing) resolves through xt.
