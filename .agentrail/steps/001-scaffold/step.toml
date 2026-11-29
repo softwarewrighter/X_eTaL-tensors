@@ -1,6 +1,6 @@
 number = 1
 slug = "scaffold"
-status = "pending"
+status = "in-progress"
 description = "Scaffold the repository after ../X_eTaL-libraries (plan T8, T9). XETAL_COMMIT..."
 role = "production"
 context_files = []

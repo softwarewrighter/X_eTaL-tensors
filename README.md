@@ -34,10 +34,29 @@ A single number extends over an array (`2 * M` doubles every
 element); arrays of two different shapes are an error, never silently
 broadcast. Broadcasting is something a program asks for by name.
 
+## Start here
+
+```sh
+git clone https://github.com/softwarewrighter/X_eTaL-tensors
+cd X_eTaL-tensors
+just xetal          # X_eTaL at the known-good commit (XETAL_COMMIT): work/xetal, bin/xetal
+just libraries      # X_eTaL-libraries at LIBRARIES_COMMIT: work/libraries
+just eval "s_hape 2 3 r_eshape r_ange 6"   # an expression, every library on XETAL_PATH
+just libs           # the libraries here: name, alias, what
+just gate           # every check: baselines, pinned types, spelling, CHANGES, markdown
+```
+
+([`just`](https://github.com/casey/just) runs the recipes; `just` alone
+lists them. The tests are reg-rs
+baselines; the scripts run Python only through
+[uv](https://docs.astral.sh/uv/).) To use the libraries from your own
+programs, put their directories on `XETAL_PATH`:
+`export XETAL_PATH="$(just path)"`.
+
 ## Status
 
-Set up: the plan, the process and the research it starts from. The
-libraries are next.
+The libraries are being written, one at a time, each with its tests,
+pinned types, reference page and demos:
 
 | Library | Alias | What |
 | ------- | ----- | ---- |
@@ -48,9 +67,25 @@ libraries are next.
 | Conv | `cv:` | convolution and pooling |
 | Quantize | `qz:` | int8 quantization, LoRA parameter counts |
 
+## Layout
+
+```
+libs/<Name>/src/        a library, <Name>.xtl
+libs/<Name>/tests/      reg-rs baselines: test programs, pinned export types, demos
+libs/<Name>/docs/       its reference page
+libs/<Name>/demos/      programs that use it
+templates/Library/      what just new-lib starts a library from
+scripts/                the gate, the tests, the pinned clones
+docs/                   the plan, the asks, the research
+```
+
 ## Documentation
 
 - [docs/plan.md](docs/plan.md) -- decisions and roadmap
+- [docs/xetal-asks.md](docs/xetal-asks.md) -- what the libraries need
+  from X_eTaL
+- [docs/xetal-libraries-asks.md](docs/xetal-libraries-asks.md) -- what
+  they need from X_eTaL-libraries
 - [docs/research.pdf](docs/research.pdf) -- the design discussion this
   repository starts from (archival)
 
