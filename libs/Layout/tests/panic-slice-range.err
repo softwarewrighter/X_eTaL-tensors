@@ -1,0 +1,9 @@
+error[index]: items 3 to 4 along axis 2 of length 3
+  --> ../src/Layout.xtl:29:8
+   |
+29 |   _ := c []S_IGNAL m
+   |        ^^^^^^^^^^^^^
+  ::: panic-slice-range.xtl:4:1
+   |
+ 4 | (2 3 2) ly:s_liceView ly:v_iew 2 3 r_eshape 0   # columns 3 and 4 of 3
+   | --------------------------------------------- called from the program here

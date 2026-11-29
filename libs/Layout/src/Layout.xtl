@@ -1,0 +1,152 @@
+## Layout: flat and strided tensor layouts: strides, offsets, views without copying, memory sizes.
+## Import it with an alias of your choice: "ly:" u_se< "Layout".
+## Put libs/Layout/src on XETAL_PATH ("just path"); the reference is libs/Layout/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array (the Tensor library). This library shows
+## how such a tensor sits in memory, with two tuples:
+##   flat    (shape, data)                    the data a vector, row after row
+##   strided (shape, strides, offset, data)   a view of the data
+## A view's element at index i (counted from 1, as X_eTaL counts) is
+## data element offset + strides +.x (i - 1) (counted from 0, as memory
+## is). A transpose, a slice or a broadcast is a new view of the same
+## data: only the shape, strides and offset change, as in PyTorch's and
+## NumPy's strided tensors. m_aterialize turns a view back into an
+## array. The data is a value, so a view is shared only in meaning: two
+## views of one data vector are two values (Rust-backed storage, later,
+## shares the memory itself).
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## v r_aise (code, message): stop with that error; typed as returning
+## v. A view-returning function raises through this, not []S_IGNAL in a
+## guard, because at XETAL_COMMIT a guard's []S_IGNAL (type Never)
+## makes every part of a tuple result Never (docs/xetal-asks.md T3).
+h:r_aise := { v (c, m) ->
+  _ := c []S_IGNAL m
+  v
+}
+
+### Flat
+
+## f_lat a: (s_hape a, the elements as a vector, row after row).
+l:f_lat := { a -> (s_hape a, r_avel a) }
+
+## u_nflat (shape, data): the array again; length-mismatch unless the
+## data fills the shape exactly.
+l:u_nflat := { (s, d) ->
+  (t_ally d) = '* r_/ s ? s r_eshape d
+  "length-mismatch" []S_IGNAL (f_ormat t_ally d) c_at " values for shape " c_at (h:s_hown s) c_at " (" c_at (f_ormat '* r_/ s) c_at " places)"
+}
+
+### Strides
+
+## s_trides shape: the row-major (C order) strides in elements: how far
+## apart neighbors along each axis lie, the last axis 1; none for a
+## scalar.
+l:s_trides := { s -> (n_eg t_ally s) t_ake (1 d_rop r_ev '* s_\ r_ev r_avel s) c_at 1 }
+
+## v_iew a: a's strided view: (shape, row-major strides, offset 0, data).
+l:v_iew := { a -> (s_hape a, l:s_trides s_hape a, 0, r_avel a) }
+
+### Reading a view
+
+## a_ddresses view: the data offset (from 0) of each of the view's
+## elements, in the view's shape: how the view walks memory.
+l:a_ddresses := { (s, st, o, d) ->
+  s r_eshape o + st '+ '* i_nner s e_ncode o_ffsets '* r_/ s
+}
+
+## m_aterialize view: the array the view describes, a copy of the
+## elements it reaches; domain when it reaches past the data.
+l:m_aterialize := { (s, st, o, d) ->
+  a := l:a_ddresses (s, st, o, d)
+  n := t_ally d
+  (0 = '* r_/ s) | ('& r_/ r_avel a >= 0) & '& r_/ r_avel a < n ? (1 + a) s_elect d
+  "domain" []S_IGNAL "the view of shape " c_at (h:s_hown s) c_at ", strides " c_at (f_ormat st) c_at ", offset " c_at (f_ormat o) c_at " reaches outside its " c_at (f_ormat n) c_at " data elements"
+}
+
+## index o_ffsetOf view: the data offset (from 0) of the element at
+## that index (counted from 1).
+l:o_ffsetOf := { i (s, st, o, d) ->
+  (t_ally s) != t_ally r_avel i ? "rank" []S_IGNAL "an index of a rank-" c_at (f_ormat t_ally s) c_at " view has " c_at (f_ormat t_ally s) c_at " numbers, got " c_at f_ormat i
+  '& r_/ (i >= 1) & i <= s ? o + st '+ '* i_nner (r_avel i) - 1
+  "index" []S_IGNAL "index " c_at (f_ormat i) c_at " is outside shape " c_at h:s_hown s
+}
+
+### New views of the same data
+
+## t_ransposeView view: the axes reversed (o_\ as a view): shape and
+## strides reversed, the data untouched.
+l:t_ransposeView := { (s, st, o, d) -> (r_ev s, r_ev st, o, d) }
+
+## perm p_ermuteView view: axis i of the result is axis i of perm in the
+## view (PyTorch permute, as Tensor's p_ermute): the shape and strides
+## reordered, the data untouched.
+l:p_ermuteView := { p (s, st, o, d) ->
+  q := r_avel p
+  (r_ange t_ally s) m_atch s_ort q ? (q s_elect s, q s_elect st, o, d)
+  (s, st, o, d) h:r_aise ("domain", "a permutation lists each of the axes 1 to " c_at (f_ormat t_ally s) c_at " once, got " c_at f_ormat q)
+}
+
+## axis start count s_liceView view: count items from start
+## (counted from 1) along that axis: the offset moves to the start, the
+## length becomes count, the data is untouched (NumPy basic slicing,
+## PyTorch narrow).
+l:s_liceView := { abn (s, st, o, d) ->
+  3 != t_ally r_avel abn ? (s, st, o, d) h:r_aise ("length-mismatch", "s_liceView takes an axis, a start and a count, got " c_at f_ormat abn)
+  a := f_irst r_avel abn
+  b := f_irst 1 d_rop r_avel abn
+  n := f_irst 2 d_rop r_avel abn
+  (a < 1) | a > t_ally s ? (s, st, o, d) h:r_aise ("axis", "axis " c_at (f_ormat a) c_at " of a rank-" c_at (f_ormat t_ally s) c_at " view")
+  (b < 1) | (n < 0) | (b + n - 1) > a s_elect s ? (s, st, o, d) h:r_aise ("index", "items " c_at (f_ormat b) c_at " to " c_at (f_ormat b + n - 1) c_at " along axis " c_at (f_ormat a) c_at " of length " c_at f_ormat a s_elect s)
+  k := (r_ange t_ally s) = a
+  (s + k * n - s, st, o + (b - 1) * a s_elect st, d)
+}
+
+## shape b_roadcastView view: the view repeated to that shape without a
+## copy (PyTorch expand): a repeated axis gets stride 0, so every index
+## along it reads the same memory. NumPy's rules: the view's shape
+## aligned to the right, each length 1 or the target's.
+l:b_roadcastView := { z (s, st, o, d) ->
+  r := t_ally z
+  (t_ally s) > r ? (s, st, o, d) h:r_aise ("rank", "broadcasting never removes an axis: shape " c_at (h:s_hown s) c_at " to " c_at h:s_hown z)
+  p := ((r - t_ally s) r_eshape 1) c_at s
+  q := ((r - t_ally s) r_eshape 0) c_at st
+  '& r_/ (p = z) | p = 1 ? (z, q * p = z, o, d)
+  (s, st, o, d) h:r_aise ("shape-mismatch", "shape " c_at (h:s_hown s) c_at " cannot broadcast to " c_at (h:s_hown z) c_at ": each length must be 1 or the target's")
+}
+
+### Contiguity
+
+## c_ontiguous? view: whether the view reads its elements in row-major
+## order with no gaps (PyTorch is_contiguous): its strides are those of
+## its shape, ignoring axes of length 1, which are never stepped along.
+## The offset may be anything.
+l:c_ontiguous? := { (s, st, o, d) -> '& r_/ (s = 1) | st = l:s_trides s }
+
+## shape r_eshapeView view: the same elements in another shape, as a
+## view, when the view is contiguous (PyTorch view); otherwise it would
+## need a copy, which this refuses (m_aterialize first, as PyTorch's
+## reshape does for you). length-mismatch when the counts differ.
+l:r_eshapeView := { z (s, st, o, d) ->
+  w := r_avel z
+  ('* r_/ w) != '* r_/ s ? (s, st, o, d) h:r_aise ("length-mismatch", "shape " c_at (h:s_hown w) c_at " has " c_at (f_ormat '* r_/ w) c_at " places for " c_at (f_ormat '* r_/ s) c_at " elements")
+  l:c_ontiguous? (s, st, o, d) ? (w, l:s_trides w, o, d)
+  (s, st, o, d) h:r_aise ("not-contiguous", "a view with strides " c_at (f_ormat st) c_at " for shape " c_at (h:s_hown s) c_at " is not contiguous: reshaping it needs a copy (m_aterialize it first)")
+}
+
+### Memory
+
+## bits b_ytes shape: the bytes a tensor of that shape takes at that
+## many bits per element, rounded up to a whole byte (32 for FP32, 16
+## for FP16 and BF16, 8 for INT8, 4 for INT4); the data alone, without
+## any metadata, alignment or quantization scales.
+l:b_ytes := { b s ->
+  b < 1 ? "domain" []S_IGNAL "bits per element are 1 or more, got " c_at f_ormat b
+  n := '* r_/ r_avel s
+  (7 + b * n) d_iv 8
+}

@@ -90,7 +90,8 @@ checked against the compiler; T1-T3 record what was checked.
   `just libraries` clone them into `work/` (gitignored); never edit a
   clone. The libraries used from there are listed in
   `scripts/libraries.sh` (Check, for tests, with Strings and Parsing,
-  which it imports) and are on `XETAL_PATH`
+  which it imports; Format, for numbers in demos, with Lists) and are
+  on `XETAL_PATH`
   with ours. Move a pin at a saga start or when an ask lands, in its
   own commit.
 - **T10 Asks.** A missing X_eTaL feature or an X_eTaL bug goes in

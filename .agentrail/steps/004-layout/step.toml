@@ -1,6 +1,6 @@
 number = 4
 slug = "layout"
-status = "pending"
+status = "in-progress"
 description = "libs/Layout (alias ly:): the flat (shape, data) and strided (shape, strides, ..."
 role = "production"
 context_files = []

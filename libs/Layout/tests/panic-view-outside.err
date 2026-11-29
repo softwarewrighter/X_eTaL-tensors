@@ -1,0 +1,9 @@
+error[domain]: the view of shape 2 3, strides 3 1, offset 2 reaches outside its 6 data elements
+  --> ../src/Layout.xtl:69:3
+   |
+69 |   "domain" []S_IGNAL "the view of shape " c_at (h:s_hown s) c_at ", strides " c_at (f_ormat st) c_at ", offset " c_at (f_ormat o) c_at " reaches outside its " c_at (f_ormat n) c_at " data elements"
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-view-outside.xtl:4:1
+   |
+ 4 | ly:m_aterialize (2 3, 3 1, 2, r_ange 6)     # reaches past the data
+   | --------------------------------------- called from the program here

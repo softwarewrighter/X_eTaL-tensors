@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-offset-range".
+"ly:" u_se< "Layout"
+3 1 ly:o_ffsetOf ly:v_iew 2 3 r_eshape 0     # row 3 of 2

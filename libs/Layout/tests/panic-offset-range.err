@@ -1,0 +1,9 @@
+error[index]: index 3 1 is outside shape 2 3
+  --> ../src/Layout.xtl:77:3
+   |
+77 |   "index" []S_IGNAL "index " c_at (f_ormat i) c_at " is outside shape " c_at h:s_hown s
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-offset-range.xtl:4:1
+   |
+ 4 | 3 1 ly:o_ffsetOf ly:v_iew 2 3 r_eshape 0     # row 3 of 2
+   | ---------------------------------------- called from the program here

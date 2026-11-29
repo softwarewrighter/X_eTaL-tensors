@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-reshape-noncontiguous".
+"ly:" u_se< "Layout"
+3 2 ly:r_eshapeView ly:t_ransposeView ly:v_iew 2 3 r_eshape 0

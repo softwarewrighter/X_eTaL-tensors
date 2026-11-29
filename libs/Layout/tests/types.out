@@ -1,0 +1,14 @@
+l:f_lat : a -> (Int, a)
+l:u_nflat : (Int, a) -> a
+l:s_trides : Num a => a -> a
+l:v_iew : Num b => a -> (Int, Int, b, a)
+l:a_ddresses : Any a => (Int, Int, Int, a) -> Int
+l:m_aterialize : (Int, Int, Int, a) -> a
+l:o_ffsetOf : (Num a, Any b) => a -> (a, a, a, b) -> a
+l:t_ransposeView : (Any c, Any d) => (a, b, c, d) -> (a, b, c, d)
+l:p_ermuteView : (Any c, Any d) => Int -> (a, b, c, d) -> (a, b, c, d)
+l:s_liceView : Any a => Int -> (Int, Int, Int, a) -> (Int, Int, Int, a)
+l:b_roadcastView : (Num a, Num b, Truthy b, Any c, Any d) => a -> (a, b, c, d) -> (a, b, c, d)
+l:c_ontiguous? : (Num a, Any b, Any c, Truthy d) => (a, a, b, c) -> d
+l:r_eshapeView : (Num a, Any b, Any c) => a -> (a, a, b, c) -> (a, a, b, c)
+l:b_ytes : Int -> Int -> Int

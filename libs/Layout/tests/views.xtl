@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# Layout: the flat and strided representations, each view checked
+# against the native operation it models. Run with "just run Layout views".
+"ly:" u_se< "Layout"
+"ch:" u_se< "Check"
+# A tuple is compared by m_atch under ch:t_rue: ch:i_s takes arrays only
+# (docs/xetal-libraries-asks.md L1).
+m := 2 3 r_eshape r_ange 6
+c := 2 3 4 r_eshape r_ange 24
+e := 0 t_ake 1
+### Flat: (shape, data)
+ch:r_eport ("flat" ch:t_est ch:t_rue (2 3, r_ange 6) m_atch ly:f_lat m) ch:a_nd ("flat scalar" ch:t_est ch:t_rue (e, 1 r_eshape 7) m_atch ly:f_lat 7) ch:a_nd ("unflat" ch:t_est m ch:i_s ly:u_nflat ly:f_lat m) ch:a_nd ("unflat a scalar" ch:t_est 7.0 ch:i_s ly:u_nflat (e, 1 r_eshape 7.0))
+### Strides (row-major, in elements)
+ch:r_eport ("2 3" ch:t_est 3 1 ch:i_s ly:s_trides 2 3) ch:a_nd ("2 3 4" ch:t_est 12 4 1 ch:i_s ly:s_trides 2 3 4) ch:a_nd ("one axis" ch:t_est (1 r_eshape 1) ch:i_s ly:s_trides 1 r_eshape 5) ch:a_nd ("a scalar has none" ch:t_est e ch:i_s ly:s_trides e)
+### Views: (shape, strides, offset, data); offsets count from 0, indexes from 1
+v := ly:v_iew m
+ch:r_eport ("view" ch:t_est ch:t_rue (2 3, 3 1, 0, r_ange 6) m_atch v) ch:a_nd ("materialize" ch:t_est m ch:i_s ly:m_aterialize v) ch:a_nd ("offset of 2 3" ch:t_est 5 ch:i_s 2 3 ly:o_ffsetOf v) ch:a_nd ("offset of 1 1" ch:t_est 0 ch:i_s 1 1 ly:o_ffsetOf v) ch:a_nd ("addresses" ch:t_est (2 3 r_eshape o_ffsets 6) ch:i_s ly:a_ddresses v) ch:a_nd ("a scalar view" ch:t_est 7 ch:i_s ly:m_aterialize ly:v_iew 7)
+### Transpose and permute: new strides, the same data
+t := ly:t_ransposeView v
+ch:r_eport ("transpose view" ch:t_est ch:t_rue (3 2, 1 3, 0, r_ange 6) m_atch t) ch:a_nd ("is the transpose" ch:t_est (o_\ m) ch:i_s ly:m_aterialize t) ch:a_nd ("of a cube" ch:t_est (o_\ c) ch:i_s ly:m_aterialize ly:t_ransposeView ly:v_iew c) ch:a_nd ("permute 3 1 2" ch:t_est (2 3 1 t_ranspose c) ch:i_s ly:m_aterialize 3 1 2 ly:p_ermuteView ly:v_iew c) ch:a_nd ("addresses of the transpose" ch:t_est (3 2 r_eshape 0 3 1 4 2 5) ch:i_s ly:a_ddresses t)
+### Slices: the offset moves, the data stays
+r := (2 2 2) ly:s_liceView v
+ch:r_eport ("columns 2 and 3" ch:t_est ch:t_rue (2 2, 3 1, 1, r_ange 6) m_atch r) ch:a_nd ("are columns 2 and 3" ch:t_est (1 d_rop_2 m) ch:i_s ly:m_aterialize r) ch:a_nd ("row 2" ch:t_est (1 3 r_eshape 4 5 6) ch:i_s ly:m_aterialize (1 2 1) ly:s_liceView v) ch:a_nd ("a slice of a transpose" ch:t_est (2 t_ake o_\ m) ch:i_s ly:m_aterialize (1 1 2) ly:s_liceView t) ch:a_nd ("middle of a cube" ch:t_est (2 t_ake_3 1 d_rop_3 1 d_rop_2 c) ch:i_s ly:m_aterialize (3 2 2) ly:s_liceView (2 2 2) ly:s_liceView ly:v_iew c)
+### Contiguity and reshaping a view
+ch:r_eport ("a fresh view is contiguous" ch:t_est 1 ch:i_s ly:c_ontiguous? v) ch:a_nd ("a transpose is not" ch:t_est 0 ch:i_s ly:c_ontiguous? t) ch:a_nd ("a row slice is" ch:t_est 1 ch:i_s ly:c_ontiguous? (1 2 1) ly:s_liceView v) ch:a_nd ("a column slice is not" ch:t_est 0 ch:i_s ly:c_ontiguous? r) ch:a_nd ("reshape view" ch:t_est ch:t_rue (3 2, 2 1, 0, r_ange 6) m_atch 3 2 ly:r_eshapeView v) ch:a_nd ("reshape view materialized" ch:t_est (3 2 r_eshape r_ange 6) ch:i_s ly:m_aterialize 3 2 ly:r_eshapeView v) ch:a_nd ("a contiguous row keeps its offset" ch:t_est ch:t_rue (1 r_eshape 3, 1 r_eshape 1, 3, r_ange 6) m_atch 3 ly:r_eshapeView (1 2 1) ly:s_liceView v)
+### Broadcasting as a view: stride 0 repeats without copying
+b := 2 3 ly:b_roadcastView ly:v_iew 10 20 30
+ch:r_eport ("stride 0" ch:t_est ch:t_rue (2 3, 0 1, 0, 10 20 30) m_atch b) ch:a_nd ("repeats the row" ch:t_est (2 3 r_eshape 10 20 30) ch:i_s ly:m_aterialize b) ch:a_nd ("a column" ch:t_est (2 3 r_eshape 1 1 1 2 2 2) ch:i_s ly:m_aterialize 2 3 ly:b_roadcastView ly:v_iew 2 1 r_eshape 1 2)
+### Memory: bits per element, bytes rounded up
+ch:r_eport ("fp32" ch:t_est 24 ch:i_s 32 ly:b_ytes 2 3) ch:a_nd ("fp16" ch:t_est 12 ch:i_s 16 ly:b_ytes 2 3) ch:a_nd ("int4 rounds up" ch:t_est 3 ch:i_s 4 ly:b_ytes 5) ch:a_nd ("a scalar" ch:t_est 4 ch:i_s 32 ly:b_ytes e) ch:a_nd ("the KV tensor at fp16" ch:t_est 67108864 ch:i_s 16 ly:b_ytes 4 32 2048 128)

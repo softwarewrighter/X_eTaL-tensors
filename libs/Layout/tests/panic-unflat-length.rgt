@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-unflat-length.xtl"
+exit_code = 1

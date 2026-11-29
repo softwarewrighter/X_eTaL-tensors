@@ -1,0 +1,19 @@
+#!/usr/bin/env xetal
+# How much memory one tensor needs: an attention tensor of shape
+# batch 4, heads 32, sequence 2048, head dimension 128, at each precision,
+# and its share of common device memories (the data alone: no
+# metadata, alignment or quantization scales).
+# Run with "just demo Layout memory-calculator".
+"ly:" u_se< "Layout"
+"f:" u_se< "Format"
+s := 4 32 2048 128
+### Elements
+d_isclose f_irst f:t_housands '* r_/ s
+### Bytes at each precision (bits per element are the precision: a value, not a type)
+bits := 32 16 8 4
+b := '{ k -> k ly:b_ytes s } e_ach bits
+c := (4 1 r_eshape "FP32" "FP16 or BF16" "INT8" "INT4") c_at_2 (4 1 r_eshape f:t_housands b) c_at_2 4 1 r_eshape 2 f:f_ixed b / 1048576
+f:t_able ("precision" "bytes" "MiB") c_at c
+### The FP16 tensor's share of a device with 6, 8, 12, 16, 24 or 64 GiB
+g := 6 8 12 16 24 64
+f:t_able ("GiB" "share") c_at (6 1 r_eshape '{ k -> f_ormat k } m_ap g) c_at_2 6 1 r_eshape 2 f:p_ercent (16 ly:b_ytes s) / 1073741824 * g

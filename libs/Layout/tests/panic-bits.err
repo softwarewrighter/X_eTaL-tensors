@@ -1,0 +1,9 @@
+error[domain]: bits per element are 1 or more, got 0
+   --> ../src/Layout.xtl:149:11
+    |
+149 |   b < 1 ? "domain" []S_IGNAL "bits per element are 1 or more, got " c_at f_ormat b
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-bits.xtl:4:1
+    |
+  4 | 0 ly:b_ytes 2 3                            # bits per element are 1 or more
+    | --------------- called from the program here

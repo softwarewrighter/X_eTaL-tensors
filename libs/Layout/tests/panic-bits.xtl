@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-bits".
+"ly:" u_se< "Layout"
+0 ly:b_ytes 2 3                            # bits per element are 1 or more

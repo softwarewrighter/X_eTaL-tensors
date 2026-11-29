@@ -1,0 +1,17 @@
+#!/usr/bin/env xetal
+# Layout: the examples on the reference page (docs/README.md), each
+# printed as the page shows it. Run with "just run Layout examples".
+"ly:" u_se< "Layout"
+m := 2 3 r_eshape 1 2 3 4 5 6
+ly:f_lat m
+ly:s_trides 2 3 4
+ly:v_iew m
+ly:a_ddresses ly:v_iew m
+2 3 ly:o_ffsetOf ly:v_iew m
+ly:t_ransposeView ly:v_iew m
+ly:m_aterialize ly:t_ransposeView ly:v_iew m
+2 2 2 ly:s_liceView ly:v_iew m
+ly:c_ontiguous? ly:t_ransposeView ly:v_iew m
+3 2 ly:r_eshapeView ly:v_iew m
+2 3 ly:b_roadcastView ly:v_iew 10 20 30
+16 ly:b_ytes 4 32 2048 128

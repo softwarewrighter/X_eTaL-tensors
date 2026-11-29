@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-reshape-noncontiguous.xtl"
+exit_code = 1

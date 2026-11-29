@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# A 2 by 3 matrix in memory, and the transpose that moves no data:
+# only the strides change. Run with "just demo Layout memory-explorer".
+"ly:" u_se< "Layout"
+m := 2 3 r_eshape 1 2 3 4 5 6
+### The data is one row of six elements, offsets 0 to 5
+(s, d) := ly:f_lat m
+d
+### The view: shape 2 3, strides 3 1 -- one row down is 3 elements, one column right is 1
+v := ly:v_iew m
+v
+### Where each element lives: offset = row * 3 + column (counting from 0)
+ly:a_ddresses v
+2 3 ly:o_ffsetOf v                           # row 2, column 3 is offset 5
+### The transpose: shape 3 2, strides 1 3, the same six elements
+t := ly:t_ransposeView v
+t
+ly:a_ddresses t                              # it walks the same memory in another order
+ly:m_aterialize t
+### Not contiguous any more: reading it in order skips around, so a reshape would need a copy
+ly:c_ontiguous? v
+ly:c_ontiguous? t
+### A slice is a view too: columns 2 and 3 start at offset 1
+c := 2 2 2 ly:s_liceView v
+c
+ly:m_aterialize c
+### Broadcasting as a view: stride 0 reads one row again and again
+b := 4 3 ly:b_roadcastView ly:v_iew 10 20 30
+b
+ly:m_aterialize b
+### At 32 bits per element the six elements take 24 bytes; the transpose adds none
+32 ly:b_ytes s

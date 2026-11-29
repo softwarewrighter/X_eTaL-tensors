@@ -1,0 +1,47 @@
+ok: flat
+ok: flat scalar
+ok: unflat
+ok: unflat a scalar
+4 checks, all passed
+ok: 2 3
+ok: 2 3 4
+ok: one axis
+ok: a scalar has none
+4 checks, all passed
+ok: view
+ok: materialize
+ok: offset of 2 3
+ok: offset of 1 1
+ok: addresses
+ok: a scalar view
+6 checks, all passed
+ok: transpose view
+ok: is the transpose
+ok: of a cube
+ok: permute 3 1 2
+ok: addresses of the transpose
+5 checks, all passed
+ok: columns 2 and 3
+ok: are columns 2 and 3
+ok: row 2
+ok: a slice of a transpose
+ok: middle of a cube
+5 checks, all passed
+ok: a fresh view is contiguous
+ok: a transpose is not
+ok: a row slice is
+ok: a column slice is not
+ok: reshape view
+ok: reshape view materialized
+ok: a contiguous row keeps its offset
+7 checks, all passed
+ok: stride 0
+ok: repeats the row
+ok: a column
+3 checks, all passed
+ok: fp32
+ok: fp16
+ok: int4 rounds up
+ok: a scalar
+ok: the KV tensor at fp16
+5 checks, all passed

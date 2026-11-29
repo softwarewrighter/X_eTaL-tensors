@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-broadcast-view".
+"ly:" u_se< "Layout"
+2 3 ly:b_roadcastView ly:v_iew 1 2   # 2 cannot become 3

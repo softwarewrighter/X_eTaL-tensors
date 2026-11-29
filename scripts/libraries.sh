@@ -31,8 +31,9 @@ if [ -n "$(git -C "$clone" status --porcelain)" ]; then
 fi
 
 # The libraries used here (docs/plan.md T9): Check, the tests' assertions,
-# and Strings and Parsing, which Check's macros import.
-for name in Check Strings Parsing; do
+# and Strings and Parsing, which Check's macros import; Format, for
+# numbers in demos, with Lists, which it imports.
+for name in Check Strings Parsing Format Lists; do
     d="$clone/libs/$name/src"
     [ -d "$d" ] || { echo "libraries: no libs/$name in X_eTaL-libraries at $commit" >&2; exit 1; }
     echo "$d"

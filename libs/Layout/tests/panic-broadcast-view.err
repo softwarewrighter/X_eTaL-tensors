@@ -1,0 +1,9 @@
+error[shape-mismatch]: shape 2 cannot broadcast to 2 3: each length must be 1 or the target's
+  --> ../src/Layout.xtl:29:8
+   |
+29 |   _ := c []S_IGNAL m
+   |        ^^^^^^^^^^^^^
+  ::: panic-broadcast-view.xtl:4:1
+   |
+ 4 | 2 3 ly:b_roadcastView ly:v_iew 1 2   # 2 cannot become 3
+   | ---------------------------------- called from the program here

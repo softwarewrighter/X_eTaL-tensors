@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-unflat-length".
+"ly:" u_se< "Layout"
+ly:u_nflat (2 2, r_ange 6)                  # 6 values for 4 places

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Layout: an error, as it should be. Run with "just run Layout panic-slice-range".
+"ly:" u_se< "Layout"
+(2 3 2) ly:s_liceView ly:v_iew 2 3 r_eshape 0   # columns 3 and 4 of 3

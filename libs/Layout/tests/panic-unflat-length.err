@@ -1,0 +1,9 @@
+error[length-mismatch]: 6 values for shape 2 2 (4 places)
+  --> ../src/Layout.xtl:42:3
+   |
+42 |   "length-mismatch" []S_IGNAL (f_ormat t_ally d) c_at " values for shape " c_at (h:s_hown s) c_at " (" c_at (f_ormat '* r_/ s) c_at " places)"
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-unflat-length.xtl:4:1
+   |
+ 4 | ly:u_nflat (2 2, r_ange 6)                  # 6 values for 4 places
+   | -------------------------- called from the program here
