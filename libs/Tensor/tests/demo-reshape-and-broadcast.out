@@ -1,0 +1,16 @@
+0 1 2
+3 4 5
+0 1
+2 3
+4 5
+shape 1 2 3, rank 3, 6 elements
+shape 4 5 3, rank 3, 60 elements
+shape 3 4 5, rank 3, 60 elements
+shape 3 4 5, rank 3, 60 elements
+ 0 10 20
+30 40 50
+100 201 302
+103 204 305
+100 201 302
+103 204 305
+8 7 6 5

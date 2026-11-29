@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-reshape-places".
+"tn:" u_se< "Tensor"
+2 2 tn:r_eshapeTo r_ange 6           # 4 places for 6 elements

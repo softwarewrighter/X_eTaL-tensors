@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-reshape-places.xtl"
+exit_code = 1

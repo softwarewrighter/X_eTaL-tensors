@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-broadcast-mismatch".
+"tn:" u_se< "Tensor"
+2 3 tn:b_roadcastTo 1 2             # length 2 cannot become 3

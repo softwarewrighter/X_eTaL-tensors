@@ -1,0 +1,9 @@
+error[axis]: an axis is one number, got 1 2
+   --> ../src/Tensor.xtl:170:26
+    |
+170 |   0 != t_ally s_hape a ? "axis" []S_IGNAL "an axis is one number, got " c_at f_ormat a
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-axis-vector.xtl:4:1
+    |
+  4 | 1 2 tn:i_nsertAxis 2 3 r_eshape 0    # one axis at a time
+    | --------------------------------- called from the program here

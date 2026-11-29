@@ -1,0 +1,9 @@
+error[shape-mismatch]: axis 1 has length 2; only a length-1 axis can be removed
+   --> ../src/Tensor.xtl:181:3
+    |
+181 |   "shape-mismatch" []S_IGNAL "axis " c_at (f_ormat k) c_at " has length " c_at (f_ormat k s_elect s) c_at "; only a length-1 axis can be removed"
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-remove-length.xtl:4:1
+    |
+  4 | 1 tn:r_emoveAxis 2 3 r_eshape 0     # axis 1 has length 2, not 1
+    | ------------------------------- called from the program here

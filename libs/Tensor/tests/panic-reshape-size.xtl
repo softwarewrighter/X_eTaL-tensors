@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-reshape-size".
+"tn:" u_se< "Tensor"
+4 -1 tn:r_eshapeTo r_ange 6          # 6 does not divide into rows of 4

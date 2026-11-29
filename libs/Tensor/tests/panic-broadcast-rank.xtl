@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-broadcast-rank".
+"tn:" u_se< "Tensor"
+3 tn:b_roadcastTo 2 3 r_eshape 0    # broadcasting never removes an axis

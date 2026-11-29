@@ -9,3 +9,12 @@ tn:a_range 5
 3 4 tn:f_romData r_ange 12
 tn:d_escribe 3 4 r_eshape r_ange 12
 tn:d_escribe 7.0
+3 -1 tn:r_eshapeTo tn:a_range 6
+s_hape 2 tn:i_nsertAxis 2 3 r_eshape 0
+s_hape tn:s_queeze 1 2 1 3 r_eshape 0
+s_hape 3 1 2 tn:p_ermute 4 5 3 r_eshape 0
+s_hape 3 1 tn:m_oveAxis 4 5 3 r_eshape 0
+2 3 tn:b_roadcastTo 100 200 300
+2 3 tn:b_roadcastTo 2 1 r_eshape 1 2
+(8 1 6 1) tn:b_roadcastShape 7 1 5
+1 2 tn:r_epeatAxis 2 2 r_eshape 1 2 3 4

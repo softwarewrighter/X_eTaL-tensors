@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+# Tensor: shape transformations and explicit broadcasting, each checked
+# against the value written out by hand or the native operation it
+# equals. Run with "just run Tensor shape".
+"tn:" u_se< "Tensor"
+"ch:" u_se< "Check"
+m := 2 3 r_eshape r_ange 6
+c := 2 3 4 r_eshape r_ange 24
+e := 0 t_ake 1
+### Reshape with one inferred length (-1): the data never repeats or drops
+ch:r_eport ("3 by -1" ch:t_est (3 2 r_eshape r_ange 6) ch:i_s 3 -1 tn:r_eshapeTo m) ch:a_nd ("-1 alone flattens" ch:t_est (r_ange 6) ch:i_s -1 tn:r_eshapeTo m) ch:a_nd ("no -1" ch:t_est (6 1 r_eshape r_ange 6) ch:i_s 6 1 tn:r_eshapeTo m) ch:a_nd ("2 -1 2" ch:t_est (2 6 2 r_eshape r_ange 24) ch:i_s 2 -1 2 tn:r_eshapeTo c) ch:a_nd ("a scalar to shape 1 1" ch:t_est (1 1 r_eshape 7) ch:i_s 1 1 tn:r_eshapeTo 7) ch:a_nd ("to a scalar" ch:t_est 7 ch:i_s e tn:r_eshapeTo 1 r_eshape 7) ch:a_nd ("empty, -1 with a known 3" ch:t_est (0 3 r_eshape 0) ch:i_s -1 3 tn:r_eshapeTo 0 r_eshape 0)
+### Flatten and squeeze
+ch:r_eport ("flatten" ch:t_est (r_ange 24) ch:i_s tn:f_latten c) ch:a_nd ("flatten a scalar" ch:t_est (1 r_eshape 7) ch:i_s tn:f_latten 7) ch:a_nd ("squeeze" ch:t_est 2 3 ch:i_s s_hape tn:s_queeze 1 2 1 3 1 r_eshape 0) ch:a_nd ("squeeze to a scalar" ch:t_est 7 ch:i_s tn:s_queeze 1 1 r_eshape 7) ch:a_nd ("nothing to squeeze" ch:t_est m ch:i_s tn:s_queeze m)
+### Insert and remove a length-1 axis
+ch:r_eport ("insert at 1" ch:t_est 1 2 3 ch:i_s s_hape 1 tn:i_nsertAxis m) ch:a_nd ("insert at 2" ch:t_est 2 1 3 ch:i_s s_hape 2 tn:i_nsertAxis m) ch:a_nd ("insert at the end" ch:t_est 2 3 1 ch:i_s s_hape 3 tn:i_nsertAxis m) ch:a_nd ("insert into a scalar" ch:t_est (1 r_eshape 7) ch:i_s 1 tn:i_nsertAxis 7) ch:a_nd ("the data is unchanged" ch:t_est (r_avel m) ch:i_s r_avel 2 tn:i_nsertAxis m) ch:a_nd ("remove what insert added" ch:t_est m ch:i_s 2 tn:r_emoveAxis 2 tn:i_nsertAxis m)
+### Permute (PyTorch permute: result axis i is input axis p_i) and move an axis
+ch:r_eport ("permute 2 1 is the transpose" ch:t_est (o_\ m) ch:i_s 2 1 tn:p_ermute m) ch:a_nd ("permute 3 1 2" ch:t_est 4 2 3 ch:i_s s_hape 3 1 2 tn:p_ermute c) ch:a_nd ("permute is t_ranspose by the inverse" ch:t_est (2 3 1 t_ranspose c) ch:i_s 3 1 2 tn:p_ermute c) ch:a_nd ("permute 1 2 3 is the identity" ch:t_est c ch:i_s 1 2 3 tn:p_ermute c) ch:a_nd ("move 3 to 1" ch:t_est 4 2 3 ch:i_s s_hape 3 1 tn:m_oveAxis c) ch:a_nd ("move 1 to 3" ch:t_est 3 4 2 ch:i_s s_hape 1 3 tn:m_oveAxis c) ch:a_nd ("move 1 to 3 is permute 2 3 1" ch:t_est (2 3 1 tn:p_ermute c) ch:i_s 1 3 tn:m_oveAxis c)
+### Explicit broadcasting (NumPy's rules: lengths aligned from the right; a 1 repeats)
+ch:r_eport ("a row over 2 rows" ch:t_est (2 3 r_eshape 1 2 3) ch:i_s 2 3 tn:b_roadcastTo 1 2 3) ch:a_nd ("a column over 3 columns" ch:t_est (2 3 r_eshape 1 1 1 2 2 2) ch:i_s 2 3 tn:b_roadcastTo 2 1 r_eshape 1 2) ch:a_nd ("a scalar over a shape" ch:t_est (2 2 r_eshape 5) ch:i_s 2 2 tn:b_roadcastTo 5) ch:a_nd ("the same shape is unchanged" ch:t_est m ch:i_s 2 3 tn:b_roadcastTo m) ch:a_nd ("a matrix over a batch" ch:t_est (2 2 3 r_eshape r_avel m) ch:i_s 2 2 3 tn:b_roadcastTo m) ch:a_nd ("to a scalar" ch:t_est 5 ch:i_s e tn:b_roadcastTo 5) ch:a_nd ("onto an empty axis" ch:t_est (0 3 r_eshape 0) ch:i_s 0 3 tn:b_roadcastTo 1 2 3)
+ch:r_eport ("shapes 2 1 and 3" ch:t_est 2 3 ch:i_s (2 1) tn:b_roadcastShape 3) ch:a_nd ("shapes 8 1 6 1 and 7 1 5" ch:t_est 8 7 6 5 ch:i_s (8 1 6 1) tn:b_roadcastShape 7 1 5) ch:a_nd ("with a scalar" ch:t_est 2 3 ch:i_s e tn:b_roadcastShape 2 3) ch:a_nd ("expand as" ch:t_est (2 3 r_eshape 1 2 3) ch:i_s m tn:e_xpandAs 1 2 3)
+### Repeat each item along an axis (NumPy repeat)
+ch:r_eport ("repeat along 1" ch:t_est (4 3 r_eshape 1 2 3 1 2 3 4 5 6 4 5 6) ch:i_s 1 2 tn:r_epeatAxis m) ch:a_nd ("repeat along 2" ch:t_est (2 r_eplicate_2 m) ch:i_s 2 2 tn:r_epeatAxis m) ch:a_nd ("repeat along 3 of a cube" ch:t_est 2 3 12 ch:i_s s_hape 3 3 tn:r_epeatAxis c) ch:a_nd ("repeat 0 times empties the axis" ch:t_est 2 0 ch:i_s s_hape 2 0 tn:r_epeatAxis m)

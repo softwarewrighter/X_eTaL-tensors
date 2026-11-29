@@ -1,0 +1,9 @@
+error[domain]: a shape has one -1 at most, got 2 -1 -1
+   --> ../src/Tensor.xtl:141:11
+    |
+141 |   1 < u ? "domain" []S_IGNAL "a shape has one -1 at most, got " c_at f_ormat z
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-reshape-unknowns.xtl:4:1
+    |
+  4 | 2 -1 -1 tn:r_eshapeTo r_ange 12      # one -1 at most
+    | ------------------------------- called from the program here

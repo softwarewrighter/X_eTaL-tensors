@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-shapes-mismatch".
+"tn:" u_se< "Tensor"
+(2 3) tn:b_roadcastShape 4          # 3 and 4 at the last axis

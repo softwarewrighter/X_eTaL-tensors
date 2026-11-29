@@ -1,0 +1,23 @@
+#!/usr/bin/env xetal
+# Reshaping moves no data; broadcasting is asked for by name.
+# Run with "just demo Tensor reshape-and-broadcast".
+"tn:" u_se< "Tensor"
+### Six numbers, three shapes: the same elements, row after row
+v := tn:a_range 6
+2 3 tn:r_eshapeTo v
+3 -1 tn:r_eshapeTo v                       # -1: whatever length makes six
+tn:d_escribe 1 tn:i_nsertAxis 2 3 tn:r_eshapeTo v   # a new first axis of length 1
+### Images: height, width, channels (HWC) to channels first (CHW)
+hwc := 4 5 3 tn:r_eshapeTo tn:a_range 60
+tn:d_escribe hwc
+tn:d_escribe 3 1 tn:m_oveAxis hwc
+tn:d_escribe 3 1 2 tn:p_ermute hwc         # the same move, as a permutation
+### A scalar extends over any tensor by itself
+m := 2 3 tn:r_eshapeTo v
+10 * m
+### Two different shapes do not: the bias row is broadcast explicitly
+bias := 100 200 300
+m + (s_hape m) tn:b_roadcastTo bias
+m + m tn:e_xpandAs bias                    # the same, by example
+### Which shape would two shapes broadcast to? (NumPy's rules)
+(8 1 6 1) tn:b_roadcastShape 7 1 5

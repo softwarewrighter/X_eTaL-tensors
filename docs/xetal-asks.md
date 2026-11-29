@@ -12,8 +12,7 @@ repro or example, and the workaround in use.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-
-None yet.
+| T1 | open (the same as X_eTaL-libraries X17, filed there; unanswered upstream at 8c49bd8) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
 
 ## Checked and not needed
 

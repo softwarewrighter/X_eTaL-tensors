@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-permute-invalid".
+"tn:" u_se< "Tensor"
+1 1 tn:p_ermute 2 3 r_eshape 0      # each axis once

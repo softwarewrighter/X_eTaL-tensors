@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-axis-vector".
+"tn:" u_se< "Tensor"
+1 2 tn:i_nsertAxis 2 3 r_eshape 0    # one axis at a time

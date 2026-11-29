@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-remove-length.xtl"
+exit_code = 1

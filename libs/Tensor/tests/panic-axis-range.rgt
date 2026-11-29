@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-axis-range.xtl"
+exit_code = 1

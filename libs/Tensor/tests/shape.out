@@ -1,0 +1,47 @@
+ok: 3 by -1
+ok: -1 alone flattens
+ok: no -1
+ok: 2 -1 2
+ok: a scalar to shape 1 1
+ok: to a scalar
+ok: empty, -1 with a known 3
+7 checks, all passed
+ok: flatten
+ok: flatten a scalar
+ok: squeeze
+ok: squeeze to a scalar
+ok: nothing to squeeze
+5 checks, all passed
+ok: insert at 1
+ok: insert at 2
+ok: insert at the end
+ok: insert into a scalar
+ok: the data is unchanged
+ok: remove what insert added
+6 checks, all passed
+ok: permute 2 1 is the transpose
+ok: permute 3 1 2
+ok: permute is t_ranspose by the inverse
+ok: permute 1 2 3 is the identity
+ok: move 3 to 1
+ok: move 1 to 3
+ok: move 1 to 3 is permute 2 3 1
+7 checks, all passed
+ok: a row over 2 rows
+ok: a column over 3 columns
+ok: a scalar over a shape
+ok: the same shape is unchanged
+ok: a matrix over a batch
+ok: to a scalar
+ok: onto an empty axis
+7 checks, all passed
+ok: shapes 2 1 and 3
+ok: shapes 8 1 6 1 and 7 1 5
+ok: with a scalar
+ok: expand as
+4 checks, all passed
+ok: repeat along 1
+ok: repeat along 2
+ok: repeat along 3 of a cube
+ok: repeat 0 times empties the axis
+4 checks, all passed

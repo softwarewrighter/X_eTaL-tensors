@@ -1,0 +1,9 @@
+error[length-mismatch]: shape 2 2 has 4 places for 6 elements
+   --> ../src/Tensor.xtl:145:3
+    |
+145 |   "length-mismatch" []S_IGNAL "shape " c_at (h:s_hown z) c_at " has " c_at (f_ormat '* r_/ z) c_at " places for " c_at (f_ormat n) c_at h:e_lements n
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-reshape-places.xtl:4:1
+    |
+  4 | 2 2 tn:r_eshapeTo r_ange 6           # 4 places for 6 elements
+    | -------------------------- called from the program here

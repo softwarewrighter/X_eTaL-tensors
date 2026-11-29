@@ -101,3 +101,153 @@ l:f_romData := { s d ->
   n = t_ally d ? s r_eshape d
   "length-mismatch" []S_IGNAL (f_ormat t_ally d) c_at " values for shape " c_at (h:s_hown s) c_at " (" c_at (f_ormat n) c_at " places)"
 }
+
+### Axes
+
+## a, when it is an axis of a rank-r tensor (1 to r); axis otherwise.
+h:a_xisOk := { r a ->
+  0 != t_ally s_hape a ? "axis" []S_IGNAL "an axis is one number, got " c_at f_ormat a
+  (a >= 1) & a <= r ? a
+  "axis" []S_IGNAL "axis " c_at (f_ormat a) c_at " of a rank-" c_at (f_ormat r) c_at " tensor, whose axes are 1 to " c_at f_ormat r
+}
+
+## The row-major strides of the shape s: how many elements apart two
+## neighbors along each axis lie (the last axis 1); none for a scalar.
+h:s_trides := { s -> (n_eg t_ally s) t_ake (1 d_rop r_ev '* s_\ r_ev s) c_at 1 }
+
+## The tensor of shape z whose element at each index is t's element at
+## the index whose axes of length 1 (in p, t's shape padded to z's
+## rank) are 0: the gather behind broadcasting, done for every rank at
+## once by index arithmetic (each of z's indices in mixed radix z, its
+## offset in t by t's strides, 0 along a repeated axis).
+h:g_ather := { (z, p) t ->
+  w := (h:s_trides p) * p != 1
+  d := z e_ncode o_ffsets '* r_/ z
+  z r_eshape (1 + w '+ '* i_nner d) s_elect r_avel t
+}
+
+## The shape s padded on the left with 1s to rank r.
+h:p_ad := { r s -> ((r - t_ally s) r_eshape 1) c_at s }
+
+### Shapes
+
+## shape r_eshapeTo t: t's elements in that shape, row after row; one
+## length may be -1, inferred from the others (NumPy and PyTorch
+## reshape). Unlike the built-in r_eshape it never repeats or drops an
+## element: a shape with other than s_ize t places is length-mismatch.
+l:r_eshapeTo := { s t ->
+  z := r_avel s
+  u := t_ally w_here z = -1
+  1 < u ? "domain" []S_IGNAL "a shape has one -1 at most, got " c_at f_ormat z
+  1 = u ? z h:i_nfer t
+  n := l:s_ize t
+  n = '* r_/ h:s_hapeOk z ? z r_eshape t
+  "length-mismatch" []S_IGNAL "shape " c_at (h:s_hown z) c_at " has " c_at (f_ormat '* r_/ z) c_at " places for " c_at (f_ormat n) c_at h:e_lements n
+}
+
+## The shape z with its -1 replaced by what makes s_ize t places.
+h:i_nfer := { z t ->
+  n := l:s_ize t
+  k := '* r_/ (z != -1) r_eplicate z
+  (k > 0) & 0 = n m_od 1 m_ax k ? (z + (z = -1) * 1 + n d_iv k) r_eshape t
+  "length-mismatch" []S_IGNAL "no length for the -1 in shape " c_at (f_ormat z) c_at " makes " c_at (f_ormat n) c_at h:e_lements n
+}
+
+## f_latten t: every element as one vector, row after row (rank 1;
+## a scalar becomes a one-element vector).
+l:f_latten := { t -> r_avel t }
+
+## s_queeze t: t without its length-1 axes (NumPy and PyTorch squeeze);
+## all of them gone leaves a scalar.
+l:s_queeze := { t -> (((s_hape t) != 1) r_eplicate s_hape t) r_eshape t }
+
+## axis i_nsertAxis t: t with a new length-1 axis at that position, 1
+## to r_ank t + 1 (PyTorch unsqueeze, NumPy expand_dims); the elements
+## do not move.
+l:i_nsertAxis := { a t ->
+  s := s_hape t
+  r := t_ally s
+  0 != t_ally s_hape a ? "axis" []S_IGNAL "an axis is one number, got " c_at f_ormat a
+  (a >= 1) & a <= r + 1 ? (((a - 1) t_ake s) c_at 1 c_at (a - 1) d_rop s) r_eshape t
+  "axis" []S_IGNAL "a new axis goes at position 1 to " c_at (f_ormat r + 1) c_at " of a rank-" c_at (f_ormat r) c_at " tensor, got " c_at f_ormat a
+}
+
+## axis r_emoveAxis t: t without that axis, which must have length 1
+## (the inverse of i_nsertAxis; PyTorch squeeze(dim)).
+l:r_emoveAxis := { a t ->
+  s := s_hape t
+  k := (t_ally s) h:a_xisOk a
+  1 = k s_elect s ? (((r_ange t_ally s) != k) r_eplicate s) r_eshape t
+  "shape-mismatch" []S_IGNAL "axis " c_at (f_ormat k) c_at " has length " c_at (f_ormat k s_elect s) c_at "; only a length-1 axis can be removed"
+}
+
+## perm p_ermute t: t with its axes reordered so that axis i of the
+## result is axis i of perm in t (PyTorch permute, NumPy transpose
+## with axes). The built-in t_ranspose takes the inverse order: perm
+## p_ermute t is (g_rade perm) t_ranspose t.
+l:p_ermute := { p t ->
+  q := r_avel p
+  (r_ange l:r_ank t) m_atch s_ort q ? (g_rade q) t_ranspose t
+  "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat l:r_ank t) c_at " once, got " c_at f_ormat q
+}
+
+## from to m_oveAxis t: t with axis from moved to position to, the
+## other axes in their order (NumPy moveaxis, PyTorch movedim).
+l:m_oveAxis := { ft t ->
+  2 != t_ally r_avel ft ? "length-mismatch" []S_IGNAL "m_oveAxis takes two axes, from and to, got " c_at f_ormat ft
+  r := l:r_ank t
+  f := r h:a_xisOk f_irst r_avel ft
+  d := r h:a_xisOk f_irst 1 d_rop r_avel ft
+  o := ((r_ange r) != f) r_eplicate r_ange r
+  (((d - 1) t_ake o) c_at f c_at (d - 1) d_rop o) l:p_ermute t
+}
+
+### Broadcasting
+
+## sa b_roadcastShape sb: the shape tensors of shapes sa and sb both
+## broadcast to (NumPy broadcast_shapes): the shapes aligned from the
+## right, the shorter padded with 1s, and at each axis the lengths
+## equal or one of them 1; shape-mismatch naming the axis otherwise.
+## The result is the larger length, or 0 where one is 0, computed by
+## m_ax and m_in (a comparison in it would leave its type open,
+## (Num a, Truthy a): docs/xetal-asks.md T1).
+l:b_roadcastShape := { a b ->
+  r := (t_ally r_avel a) m_ax t_ally r_avel b
+  p := r h:p_ad r_avel a
+  q := r h:p_ad r_avel b
+  k := (p = q) | (p = 1) | q = 1
+  '& r_/ k ? (p m_ax q) * 1 m_in p m_in q
+  i := f_irst w_here n_ot k
+  "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown r_avel a) c_at " and " c_at (h:s_hown r_avel b) c_at " do not broadcast: lengths " c_at (f_ormat i s_elect p) c_at " and " c_at (f_ormat i s_elect q) c_at " at axis " c_at f_ormat i
+}
+
+## shape b_roadcastTo t: t repeated to that shape (NumPy broadcast_to,
+## PyTorch expand): t's shape aligned to the right of it, padded with
+## 1s, each length either equal to the target's or 1, a length-1 axis
+## repeated. It never removes an axis (rank) and never stretches a
+## length other than 1 (shape-mismatch). The one way to combine tensors
+## of different shapes here: X_eTaL's own arithmetic extends a single
+## value, and nothing else.
+l:b_roadcastTo := { s t ->
+  z := h:s_hapeOk s
+  v := s_hape t
+  (t_ally v) > t_ally z ? "rank" []S_IGNAL "broadcasting never removes an axis: shape " c_at (h:s_hown v) c_at " to " c_at h:s_hown z
+  p := (t_ally z) h:p_ad v
+  '& r_/ (p = z) | p = 1 ? (z, p) h:g_ather t
+  "shape-mismatch" []S_IGNAL "shape " c_at (h:s_hown v) c_at " cannot broadcast to " c_at (h:s_hown z) c_at ": each length must be 1 or the target's"
+}
+
+## a e_xpandAs b: b broadcast to a's shape (PyTorch expand_as).
+l:e_xpandAs := { a b -> (s_hape a) l:b_roadcastTo b }
+
+## axis n r_epeatAxis t: each item of t along that axis repeated n
+## times (NumPy repeat with an axis; 0 empties the axis).
+l:r_epeatAxis := { an t ->
+  2 != t_ally r_avel an ? "length-mismatch" []S_IGNAL "r_epeatAxis takes an axis and a count, got " c_at f_ormat an
+  r := l:r_ank t
+  a := r h:a_xisOk f_irst r_avel an
+  n := f_irst 1 d_rop r_avel an
+  n < 0 ? "domain" []S_IGNAL "a count is 0 or more, got " c_at f_ormat n
+  q := a c_at ((r_ange r) != a) r_eplicate r_ange r
+  (g_rade q) l:p_ermute n r_eplicate q l:p_ermute t
+}

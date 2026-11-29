@@ -1,6 +1,6 @@
 number = 3
 slug = "tensor-shape"
-status = "pending"
+status = "in-progress"
 description = "Tensor: shape transformations (tests first; axes count from 1, runtime axes b..."
 role = "production"
 context_files = []

@@ -12,3 +12,14 @@ l:o_nes : Num a => Int -> a
 l:o_nesF : Int -> Float
 l:a_range : Int -> Int
 l:f_romData : Int -> a -> a
+l:r_eshapeTo : Int -> a -> a
+l:f_latten : a -> a
+l:s_queeze : a -> a
+l:i_nsertAxis : Int -> a -> a
+l:r_emoveAxis : Int -> a -> a
+l:p_ermute : Int -> a -> a
+l:m_oveAxis : Int -> a -> a
+l:b_roadcastShape : Num a => a -> a -> a
+l:b_roadcastTo : Int -> a -> a
+l:e_xpandAs : a -> b -> b
+l:r_epeatAxis : Int -> a -> a

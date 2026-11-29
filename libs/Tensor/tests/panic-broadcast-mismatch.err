@@ -1,0 +1,9 @@
+error[shape-mismatch]: shape 2 cannot broadcast to 2 3: each length must be 1 or the target's
+   --> ../src/Tensor.xtl:237:3
+    |
+237 |   "shape-mismatch" []S_IGNAL "shape " c_at (h:s_hown v) c_at " cannot broadcast to " c_at (h:s_hown z) c_at ": each length must be 1 or the target's"
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-broadcast-mismatch.xtl:4:1
+    |
+  4 | 2 3 tn:b_roadcastTo 1 2             # length 2 cannot become 3
+    | ----------------------- called from the program here

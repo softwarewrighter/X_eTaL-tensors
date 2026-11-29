@@ -1,0 +1,9 @@
+error[length-mismatch]: no length for the -1 in shape 4 -1 makes 6 elements
+   --> ../src/Tensor.xtl:153:3
+    |
+153 |   "length-mismatch" []S_IGNAL "no length for the -1 in shape " c_at (f_ormat z) c_at " makes " c_at (f_ormat n) c_at h:e_lements n
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-reshape-size.xtl:4:1
+    |
+  4 | 4 -1 tn:r_eshapeTo r_ange 6          # 6 does not divide into rows of 4
+    | --------------------------- called from the program here

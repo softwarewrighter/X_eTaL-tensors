@@ -60,7 +60,7 @@ pinned types, reference page and demos:
 
 | Library | Alias | What |
 | ------- | ----- | ---- |
-| [Tensor](libs/Tensor/docs/README.md) | `tn:` | rank, size, creation, checks (ready); shape transformations and explicit broadcasting (next) |
+| [Tensor](libs/Tensor/docs/README.md) | `tn:` | rank, size, creation, checks, shape transformations, explicit broadcasting |
 | Layout | `ly:` | flat and strided representations, views without copying, memory sizes |
 | Contract | `ct:` | dot, outer, matrix products, contraction, einsum |
 | Neural | `nn:` | activations, softmax, dense layers, losses |

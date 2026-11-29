@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../demos/reshape-and-broadcast.xtl"
+exit_code = 0

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-remove-length".
+"tn:" u_se< "Tensor"
+1 tn:r_emoveAxis 2 3 r_eshape 0     # axis 1 has length 2, not 1

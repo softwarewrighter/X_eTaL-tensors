@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-insert-range".
+"tn:" u_se< "Tensor"
+4 tn:i_nsertAxis 2 3 r_eshape 0     # positions 1 to 3 for a matrix
