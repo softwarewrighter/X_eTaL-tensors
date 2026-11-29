@@ -1,9 +1,10 @@
 number = 8
 slug = "convolution"
-status = "in-progress"
+status = "completed"
 description = "libs/Conv (alias cv:): c_onv2d single-channel (no padding, stride 1; the rese..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T12:38:41"
 task_type = "lib"
-commits = []
+commits = ["5e748d57b0aab82b382b172bf23e1e040ccb8456"]

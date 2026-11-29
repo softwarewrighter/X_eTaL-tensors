@@ -1,0 +1,1 @@
+libs/Conv (cv:): c_onv2d, c_onv (stride, padding; [H,W], [C,H,W], [B,C,H,W] with [O,C,KH,KW]), o_utSize, p_ad, f_lip (cross-correlation documented), i_m2col, m_axPool, a_vgPool. One index tensor of windows contracted by ct:c_ontract. 39 checks + 8 panics vs Python loops and im2col+matmul; edge-detect demo; page, types. No new asks.
