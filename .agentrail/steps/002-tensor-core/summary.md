@@ -1,0 +1,1 @@
+Tensor library core: r_ank, s_ize, s_calar?, a_xes, d_escribe, s_ameShape?, r_equireSame, f_ill, z_eros(F), o_nes(F), a_range, f_romData; Check-based tests, 5 panic tests, demo scalar-to-tensor, reference page, check-examples.py in gate. Gate passes.

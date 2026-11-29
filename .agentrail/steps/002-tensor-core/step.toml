@@ -1,9 +1,10 @@
 number = 2
 slug = "tensor-core"
-status = "in-progress"
+status = "completed"
 description = "Start libs/Tensor (alias tn:, just new-lib) with tests first. Exports: r_ank ..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-28T17:54:05"
 task_type = "lib"
-commits = []
+commits = ["11e502061526d3d7af677d227db3fa5452adf7cd"]
