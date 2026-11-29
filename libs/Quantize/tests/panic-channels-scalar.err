@@ -1,0 +1,9 @@
+error[rank]: s_cales takes one scale per item along the first axis; a scalar has none
+   --> ../src/Quantize.xtl:117:22
+    |
+117 |   1 > tn:r_ankOf t ? "rank" []S_IGNAL "s_cales takes one scale per item along the first axis; a scalar has none"
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-channels-scalar.xtl:4:1
+    |
+  4 | qz:s_cales 3.0
+    | -------------- called from the program here

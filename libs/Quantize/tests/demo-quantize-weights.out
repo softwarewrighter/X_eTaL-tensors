@@ -1,0 +1,16 @@
+levels used by the small row, one scale:   26
+levels used by the small row, per channel: 57
+scheme       largest error  mean error
+-----------  -------------  ----------
+one scale         0.003921    0.001972
+per channel       0.003921    0.001687
+affine zero point: 0
+activations  largest error  mean error
+-----------  -------------  ----------
+symmetric         0.011457    0.002823
+affine            0.005824    0.001253
+precision       bytes
+---------  ----------
+FP32       67,108,864
+FP16       33,554,432
+INT8       16,777,216

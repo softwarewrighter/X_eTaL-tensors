@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run lora.xtl"
+exit_code = 0

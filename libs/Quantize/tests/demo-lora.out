@@ -1,0 +1,15 @@
+full matrix parameters:  16,777,216
+LoRA rank 16 parameters: 131,072
+trainable ratio:         0.78%
+full matrix at FP16:     32.00 MiB
+LoRA at FP16:            0.250 MiB
+rank  parameters  ratio  FP16 MiB
+----  ----------  -----  --------
+   4      32,768  0.20%     0.063
+   8      65,536  0.39%     0.125
+  16     131,072  0.78%     0.250
+  32     262,144  1.56%     0.500
+  64     524,288  3.13%     1.000
+ 128   1,048,576  6.25%     2.000
+rank of B at LoRA rank 16:  2
+rank of B at LoRA rank 128: 2

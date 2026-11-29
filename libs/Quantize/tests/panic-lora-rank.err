@@ -1,0 +1,9 @@
+error[domain]: a LoRA rank is 1 or more, got 0
+   --> ../src/Quantize.xtl:157:11
+    |
+157 |   r < 1 ? "domain" []S_IGNAL "a LoRA rank is 1 or more, got " c_at f_ormat r
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-lora-rank.xtl:4:1
+    |
+  4 | 0 qz:l_oraParameters 4096 4096
+    | ------------------------------ called from the program here

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-channels-scalar.xtl"
+exit_code = 1

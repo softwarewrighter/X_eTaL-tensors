@@ -1,0 +1,17 @@
+l:r_oundEven : Float -> Int
+l:c_lamp : Num a => a -> a -> a
+l:s_cale : Num a => a -> Float
+l:q_uantize : Num a => Float -> a -> Int
+l:d_equantize : Num a => Float -> a -> Float
+l:s_ymmetric : Num a => a -> (Int, Float)
+l:a_ffineParams : Num a => a -> (Float, Int)
+l:q_uantizeAffine : Num a => (Float, Int) -> a -> Int
+l:d_equantizeAffine : Num a => (Float, a) -> a -> Float
+l:a_ffine : Num a => a -> (Int, Float, Int)
+l:s_cales : Num a => a -> Float
+l:q_uantizeChannels : Num a => Float -> a -> Int
+l:d_equantizeChannels : Num a => Float -> a -> Float
+l:p_erChannel : Num a => a -> (Int, Float)
+l:e_rrors : (Num a, Num b) => a -> b -> (Float, Float)
+l:l_oraParameters : Num a => a -> a -> a
+l:l_oraRatio : Num a => a -> a -> Float

@@ -1,0 +1,9 @@
+error[domain]: a scale is more than 0, got 0.0
+  --> ../src/Quantize.xtl:49:14
+   |
+49 |   s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-quantize-scale.xtl:4:1
+   |
+ 4 | 0.0 qz:q_uantize 1.0 2.0
+   | ------------------------ called from the program here

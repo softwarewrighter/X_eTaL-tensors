@@ -1,0 +1,164 @@
+## Quantize: int8 quantization (symmetric, affine, per channel), its error, LoRA parameter counts.
+## Import it with an alias of your choice: "qz:" u_se< "Quantize".
+## Put libs/Quantize/src on XETAL_PATH ("just path"); the reference is libs/Quantize/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Quantization stores a Float tensor as small integers and a scale:
+## q = round(x / scale), x is about scale * q. The integers are X_eTaL
+## Ints whose values fit in 8 bits; the type changes from Float to Int,
+## and only by an explicit call (the research: a tensor never changes
+## element type silently). Rounding is to the nearest integer, a half to
+## the even one (as PyTorch and NumPy round). The second half of the
+## library counts LoRA's parameters: a low-rank update B A beside a
+## frozen weight matrix.
+
+"tn:" u_se< "Tensor"
+
+### Rounding and clamping
+
+## r_oundEven x: each Float rounded to the nearest Int, a half to the
+## even one (2.5 to 2, 3.5 to 4, -2.5 to -2): round half to even, which
+## does not drift upward on average as rounding halves up does.
+l:r_oundEven := { x ->
+  f := f_loor x
+  d := x - f_loat f
+  f + (d > 0.5) m_ax (d = 0.5) m_in f m_od 2
+}
+
+## lo hi c_lamp q: each element moved into lo..hi.
+l:c_lamp := { lh q ->
+  2 != t_ally r_avel lh ? "length-mismatch" []S_IGNAL "c_lamp takes a low and a high bound, got " c_at f_ormat lh
+  (f_irst r_avel lh) m_ax (f_irst 1 d_rop r_avel lh) m_in q
+}
+
+### Symmetric
+
+## s_cale t: the symmetric int8 scale of t, its largest magnitude over
+## 127, so the largest element becomes 127 or -127; 1.0 for a tensor of
+## zeros (any scale quantizes it to zeros).
+l:s_cale := { t ->
+  m := 'm_ax r_/ r_avel a_bs f_loat t
+  m = 0.0 ? 1.0
+  m / 127.0
+}
+
+## scale q_uantize t: round(t / scale), clamped to -127..127 (the
+## symmetric int8 range, leaving -128 unused so that q and -q both
+## fit): Ints of t's shape.
+l:q_uantize := { s t ->
+  s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
+  -127 127 l:c_lamp l:r_oundEven (f_loat t) / s
+}
+
+## scale d_equantize q: scale * q, the Floats q stands for.
+l:d_equantize := { s q -> s * f_loat q }
+
+## s_ymmetric t: (q, scale): t quantized with its own symmetric scale.
+l:s_ymmetric := { t ->
+  s := l:s_cale t
+  (s l:q_uantize t, s)
+}
+
+### Affine
+
+## The range an affine scale covers: t's smallest and largest elements,
+## widened to include 0 so that 0 is exactly representable (as PyTorch's
+## observers do).
+h:r_ange0 := { t ->
+  v := r_avel f_loat t
+  (0.0 m_in 'm_in r_/ v) c_at 0.0 m_ax 'm_ax r_/ v
+}
+
+## The affine scale of a range w wide: w / 255, or 1.0 when w is 0.
+h:s_caleFor := { w ->
+  w = 0.0 ? 1.0
+  w / 255.0
+}
+
+## a_ffineParams t: (scale, zero point) of unsigned 8-bit affine
+## quantization: the range (widened to include 0) over 255, and the
+## Int in 0..255 that stands for 0.0. 1.0 and 0 for a tensor of zeros.
+l:a_ffineParams := { t ->
+  r := h:r_ange0 t
+  w := (f_irst 1 d_rop r) - f_irst r
+  s := h:s_caleFor w
+  (s, 0 255 l:c_lamp l:r_oundEven (n_eg f_irst r) / s)
+}
+
+## (scale, zero) q_uantizeAffine t: round(t / scale) + zero, clamped
+## to 0..255 (unsigned 8 bits): Ints of t's shape.
+l:q_uantizeAffine := { (s, z) t ->
+  s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
+  0 255 l:c_lamp z + l:r_oundEven (f_loat t) / s
+}
+
+## (scale, zero) d_equantizeAffine q: scale * (q - zero).
+l:d_equantizeAffine := { (s, z) q -> s * f_loat q - z }
+
+## a_ffine t: (q, scale, zero): t quantized with its own affine
+## parameters, which use the whole 0..255 range for a range that is not
+## centered on 0 (activations after ReLU, for instance).
+l:a_ffine := { t ->
+  (s, z) := l:a_ffineParams t
+  ((s, z) l:q_uantizeAffine t, s, z)
+}
+
+### Per channel
+
+## Each item along the first axis (each output channel of a weight
+## tensor) with its own scale: v, one value per channel, laid along
+## t's first axis and repeated over its other axes.
+h:a_long1 := { v t -> (s_hape t) tn:b_roadcastTo ((t_ally v) c_at ((n_eg 1) + tn:r_ankOf t) r_eshape 1) r_eshape v }
+
+## s_cales t: one symmetric scale per item along the first axis (per
+## output channel, as PyTorch's per-channel weight quantization with
+## axis 0): each channel's largest magnitude over 127.
+l:s_cales := { t ->
+  1 > tn:r_ankOf t ? "rank" []S_IGNAL "s_cales takes one scale per item along the first axis; a scalar has none"
+  -1 'l:s_cale r_ank t
+}
+
+## scales q_uantizeChannels t: each channel (item along the first
+## axis) quantized with its own scale; length-mismatch unless there is
+## one scale per channel.
+l:q_uantizeChannels := { s t ->
+  1 > tn:r_ankOf t ? "rank" []S_IGNAL "per-channel quantization works along the first axis; a scalar has none"
+  (t_ally r_avel s) != f_irst s_hape t ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel s) c_at " scales for " c_at (f_ormat f_irst s_hape t) c_at " channels (shape " c_at (f_ormat s_hape t) c_at ")"
+  '| r_/ r_avel s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
+  -127 127 l:c_lamp l:r_oundEven (f_loat t) / (r_avel s) h:a_long1 t
+}
+
+## scales d_equantizeChannels q: each channel times its scale.
+l:d_equantizeChannels := { s q -> (f_loat q) * (r_avel s) h:a_long1 q }
+
+## p_erChannel t: (q, scales): t quantized channel by channel.
+l:p_erChannel := { t ->
+  s := l:s_cales t
+  (s l:q_uantizeChannels t, s)
+}
+
+### Error
+
+## t e_rrors r: (largest, mean) absolute difference between a tensor t
+## and its reconstruction r (the dequantized tensor), as Floats;
+## shape-mismatch when their shapes differ.
+l:e_rrors := { t r ->
+  d := r_avel a_bs (f_loat t) - f_loat t tn:r_equireSame r
+  ('m_ax r_/ d, ('+ r_/ d) / f_loat t_ally d)
+}
+
+### LoRA
+
+## r l_oraParameters d_out d_in: the trainable parameters of a LoRA
+## update of rank r to a d_out by d_in weight matrix: B (d_out by r)
+## and A (r by d_in), r (d_in + d_out).
+l:l_oraParameters := { r s ->
+  2 != t_ally r_avel s ? "length-mismatch" []S_IGNAL "a weight matrix's shape is two lengths, d_out d_in, got " c_at f_ormat s
+  r < 1 ? "domain" []S_IGNAL "a LoRA rank is 1 or more, got " c_at f_ormat r
+  r * '+ r_/ r_avel s
+}
+
+## r l_oraRatio d_out d_in: LoRA's trainable parameters as a fraction
+## of the full matrix's d_out d_in (the research's 4096 4096 at rank
+## 16: 0.0078125, 0.78%).
+l:l_oraRatio := { r s -> (f_loat r l:l_oraParameters s) / f_loat '* r_/ r_avel s }

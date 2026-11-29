@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Quantize: LoRA's parameter counts, checked against the research's
+# table (4096 by 4096 at rank 16). Run with "just run Quantize lora".
+"qz:" u_se< "Quantize"
+"ly:" u_se< "Layout"
+"ch:" u_se< "Check"
+ch:r_eport ("the research: 4096 4096, rank 16" ch:t_est 131072 ch:i_s 16 qz:l_oraParameters 4096 4096) ch:a_nd ("full matrix" ch:t_est 16777216 ch:i_s '* r_/ 4096 4096) ch:a_nd ("ratio 0.78%" ch:t_est 0.0078125 ch:n_ear 16 qz:l_oraRatio 4096 4096) ch:a_nd ("not square: B 4096 by 8, A 8 by 1024" ch:t_est 40960 ch:i_s 8 qz:l_oraParameters 4096 1024) ch:a_nd ("rank 1" ch:t_est 8192 ch:i_s 1 qz:l_oraParameters 4096 4096) ch:a_nd ("the parameters are B and A" ch:t_est (16 qz:l_oraParameters 4096 4096) ch:i_s ('* r_/ 4096 16) + '* r_/ 16 4096) ch:a_nd ("32 MiB at FP16" ch:t_est 33554432 ch:i_s 16 ly:b_ytes 4096 4096) ch:a_nd ("0.25 MiB at FP16" ch:t_est 262144 ch:i_s 16 ly:b_ytes 131072)
+### Tensor rank and matrix rank differ: B and A are rank-2 tensors whatever the LoRA rank
+b := 4096 16 r_eshape 0.0
+a := 16 4096 r_eshape 0.0
+ch:r_eport ("B is a rank-2 tensor" ch:t_est 2 ch:i_s t_ally s_hape b) ch:a_nd ("A is a rank-2 tensor" ch:t_est 2 ch:i_s t_ally s_hape a) ch:a_nd ("at LoRA rank 128 too" ch:t_est 2 ch:i_s t_ally s_hape 4096 128 r_eshape 0.0)

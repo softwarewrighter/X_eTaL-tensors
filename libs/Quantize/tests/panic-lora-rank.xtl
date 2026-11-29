@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Quantize: an error, as it should be. Run with "just run Quantize panic-lora-rank".
+"qz:" u_se< "Quantize"
+0 qz:l_oraParameters 4096 4096

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Quantize: an error, as it should be. Run with "just run Quantize panic-lora-shape".
+"qz:" u_se< "Quantize"
+16 qz:l_oraParameters 4096

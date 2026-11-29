@@ -1,0 +1,9 @@
+error[length-mismatch]: 3 scales for 2 channels (shape 2 2)
+   --> ../src/Quantize.xtl:126:42
+    |
+126 |   (t_ally r_avel s) != f_irst s_hape t ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel s) c_at " scales for " c_at (f_ormat f_irst s_hape t) c_at " channels (shape " c_at (f_ormat s_hape t) c_at ")"
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-channels-count.xtl:4:1
+    |
+  4 | 1.0 2.0 3.0 qz:q_uantizeChannels 2 2 r_eshape 1.0
+    | ------------------------------------------------- called from the program here

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Quantize: an error, as it should be. Run with "just run Quantize panic-errors-shape".
+"qz:" u_se< "Quantize"
+1.0 2.0 qz:e_rrors 1.0 2.0 3.0

@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Quantize: rounding, symmetric, affine and per-channel int8, and the
+# round-trip error, each checked against values computed by hand
+# (Python, whose round also takes a half to the even integer). Run
+# with "just run Quantize quantize".
+"qz:" u_se< "Quantize"
+"ch:" u_se< "Check"
+t := 0.3 -1.0 0.123 0.77 0.0
+### Rounding: a half to the even integer
+ch:r_eport ("round half to even" ch:t_est 2 4 -2 0 0 1 -2 2 ch:i_s qz:r_oundEven 2.5 3.5 -2.5 -0.5 0.4 0.6 -1.6 1.5) ch:a_nd ("round keeps the shape" ch:t_est 2 2 ch:i_s s_hape qz:r_oundEven 2 2 r_eshape 0.5) ch:a_nd ("clamp" ch:t_est -127 5 127 ch:i_s -127 127 qz:c_lamp -300 5 300)
+### Symmetric: scale = largest magnitude / 127
+(q, s) := qz:s_ymmetric t
+ch:r_eport ("scale" ch:t_est 0.007874015748031496 ch:n_ear s) ch:a_nd ("q" ch:t_est 38 -127 16 98 0 ch:i_s q) ch:a_nd ("q by the scale" ch:t_est q ch:i_s s qz:q_uantize t) ch:a_nd ("back" ch:t_est 0.2992125984251969 -1.0 0.12598425196850394 0.7716535433070866 0.0 ch:n_ear s qz:d_equantize q) ch:a_nd ("clamped to 127" ch:t_est 127 -127 ch:i_s 0.01 qz:q_uantize 5.0 -5.0) ch:a_nd ("zeros: scale 1" ch:t_est 1.0 ch:n_ear qz:s_cale 3 r_eshape 0.0) ch:a_nd ("Ints quantize too" ch:t_est 127 -64 ch:i_s 1.0 qz:q_uantize 127 -64)
+(emax, emean) := t qz:e_rrors s qz:d_equantize q
+ch:r_eport ("error, largest" ch:t_est 0.002984251968503937 ch:n_ear emax) ch:a_nd ("error, mean" ch:t_est 0.0010850393700787219 ch:n_ear emean) ch:a_nd ("error at most half a step" ch:t_est ch:t_rue emax <= s / 2.0)
+### Affine (unsigned 8 bits): scale = range / 255, the zero point stands for 0.0
+u := 0.5 -1.27 0.02 1.0 -0.3 0.75
+(qa, sa, za) := qz:a_ffine u
+(e1, e2) := u qz:e_rrors (sa, za) qz:d_equantizeAffine qa
+r := 0.0 0.5 1.0 2.55 0.1
+(qr, sr, zr) := qz:a_ffine r
+ch:r_eport ("affine scale" ch:t_est 0.008901960784313726 ch:n_ear sa) ch:a_nd ("zero point" ch:t_est 143 ch:i_s za) ch:a_nd ("affine q" ch:t_est 199 0 145 255 109 227 ch:i_s qa) ch:a_nd ("affine error, largest" ch:t_est 0.0029803921568627434 ch:n_ear e1) ch:a_nd ("affine error, mean" ch:t_est 0.002424836601307195 ch:n_ear e2) ch:a_nd ("0.0 is exact" ch:t_est 0.0 ch:n_ear (sa, za) qz:d_equantizeAffine (sa, za) qz:q_uantizeAffine 0.0) ch:a_nd ("after ReLU: zero point 0" ch:t_est 0 ch:i_s zr) ch:a_nd ("after ReLU: all 256 levels for 0..2.55" ch:t_est 0 50 100 255 10 ch:i_s qr) ch:a_nd ("params" ch:t_est ch:t_rue (sa, za) m_atch qz:a_ffineParams u)
+### Per channel: one scale per item along the first axis
+w := 2 3 r_eshape 1.0 -2.0 0.5 0.01 0.02 -0.04
+(qc, sc) := qz:p_erChannel w
+(qt, st) := qz:s_ymmetric w
+(qv, sv) := qz:p_erChannel 0.5 -3.0 7.0
+ch:r_eport ("scales" ch:t_est 0.015748031496062992 0.00031496062992125983 ch:n_ear sc) ch:a_nd ("per channel q" ch:t_est (2 3 r_eshape 64 -127 32 32 64 -127) ch:i_s qc) ch:a_nd ("one scale crushes the small row" ch:t_est (2 3 r_eshape 64 -127 32 1 1 -3) ch:i_s qt) ch:a_nd ("q by the scales" ch:t_est qc ch:i_s sc qz:q_uantizeChannels w) ch:a_nd ("small row back, within half its step" ch:t_est 0.010078740157480314 0.02015748031496063 -0.04 ch:n_ear 2 s_elect sc qz:d_equantizeChannels qc) ch:a_nd ("rank 4 weights: a scale per output channel" ch:t_est 8 ch:i_s t_ally qz:s_cales 8 3 3 3 r_eshape f_loat r_ange 216) ch:a_nd ("a vector: a scale per element, every q 127 in size" ch:t_est 127 -127 127 ch:i_s qv)

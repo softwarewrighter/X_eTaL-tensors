@@ -1,0 +1,13 @@
+ok: the research: 4096 4096, rank 16
+ok: full matrix
+ok: ratio 0.78%
+ok: not square: B 4096 by 8, A 8 by 1024
+ok: rank 1
+ok: the parameters are B and A
+ok: 32 MiB at FP16
+ok: 0.25 MiB at FP16
+8 checks, all passed
+ok: B is a rank-2 tensor
+ok: A is a rank-2 tensor
+ok: at LoRA rank 128 too
+3 checks, all passed

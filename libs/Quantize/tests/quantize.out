@@ -1,0 +1,34 @@
+ok: round half to even
+ok: round keeps the shape
+ok: clamp
+3 checks, all passed
+ok: scale
+ok: q
+ok: q by the scale
+ok: back
+ok: clamped to 127
+ok: zeros: scale 1
+ok: Ints quantize too
+7 checks, all passed
+ok: error, largest
+ok: error, mean
+ok: error at most half a step
+3 checks, all passed
+ok: affine scale
+ok: zero point
+ok: affine q
+ok: affine error, largest
+ok: affine error, mean
+ok: 0.0 is exact
+ok: after ReLU: zero point 0
+ok: after ReLU: all 256 levels for 0..2.55
+ok: params
+9 checks, all passed
+ok: scales
+ok: per channel q
+ok: one scale crushes the small row
+ok: q by the scales
+ok: small row back, within half its step
+ok: rank 4 weights: a scale per output channel
+ok: a vector: a scale per element, every q 127 in size
+7 checks, all passed

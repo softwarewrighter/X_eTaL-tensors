@@ -1,6 +1,6 @@
 number = 9
 slug = "quantize"
-status = "pending"
+status = "in-progress"
 description = "libs/Quantize (alias qz:): symmetric int8 (scale from max abs, round, clamp t..."
 role = "production"
 context_files = []
