@@ -12,6 +12,34 @@ demos that connect the mathematics to array programs, static types and
 memory layout, and, later, shape analysis, a tensor inspector, a live
 site, and Rust-backed and GPU execution.
 
+## Two meanings of "tensor"
+
+The word means different things to a mathematician and to a machine
+learning engineer.
+
+- **In mathematics and physics**, a tensor is a multilinear map, or an
+  element of a tensor product of vector spaces, defined by how it
+  behaves under a change of basis. Its components form an array only
+  once a basis is chosen; it has a type (p, q) counting its
+  contravariant and covariant indices; and the metric raises and
+  lowers indices. A stress tensor or the metric of general relativity
+  is the same object in every coordinate system, while its array of
+  numbers changes.
+- **In machine learning** (PyTorch, NumPy, TensorFlow, JAX), a tensor is
+  a rectangular multidimensional array of numbers: a shape, an element
+  type and the data, often with strides and a device. There is no basis,
+  no transformation law and no upper or lower index. A batch of images
+  of shape `32 3 224 224` is a tensor because it has four axes, not
+  because it transforms in a particular way.
+
+**This repository is about the second meaning.** The libraries work
+with shapes, axes, broadcasting, reshaping, contraction, einsum,
+activations, layers, convolution, memory layout and quantization: the
+vocabulary of deep learning frameworks. Where the mathematics shows
+through, as in contraction and Einstein notation, the libraries keep to
+its index bookkeeping (which axes pair up and are summed) and leave out
+covariance, contravariance and metrics.
+
 ## What a tensor is here
 
 A tensor is an X_eTaL array. X_eTaL arrays are rectangular and of any
