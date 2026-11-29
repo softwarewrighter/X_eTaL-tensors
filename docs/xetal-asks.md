@@ -4,7 +4,7 @@ Features the tensor libraries need that X_eTaL does not have yet, and
 bugs they uncovered. This repository does not change X_eTaL: each ask
 is filed here (and taken to `../X_eTaL`), the library uses the
 workaround noted below or waits, and the workaround is removed when
-the ask lands in the known-good commit (`XETAL_COMMIT`, now 0249529).
+the ask lands in the known-good commit (`XETAL_COMMIT`, now bcdd353).
 
 Each entry: status (open, filed, landed, dropped), kind (feature, bug,
 speed or question), which library or libraries need it, why, a minimal
@@ -12,14 +12,14 @@ repro or example, and the workaround in use.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-| T1 | open (X_eTaL-libraries X17; upstream step 197 (T10, D204) answered part of it, a comparison's number in a function's result is Int, but at 0249529 `{ p q -> (p = 1) * q }` is still `(Num a, Num b, Truthy b) => a -> b -> b`) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
-| T2 | open (decided upstream: B30, step 219; not built at 0249529) | feature | `r_ankOf t`, the number of axes (`t_ally s_hape t`): X_eTaL's `r_ank` became the rank form (`k 'f r_ank x`, step 148), so Tensor's export of that name would shadow a built-in | Tensor | `tn:r_ankOf`, spelled as the decided built-in; removed when it lands |
-| T3 | open (new at 0249529: the Never type, step 199, T11, D205; not at 8c49bd8, where `[]S_IGNAL` was `Any a => ... -> a`) | bug | A guard whose value is a tuple, with an error (`[]S_IGNAL`, `p_anic<`) on another branch, types every part of the tuple `Never`: `u:g_ := { a b -> 1 = 1 ? (a, b); "x" []S_IGNAL "y" }` is `Never -> Never -> (Never, Never)` (expected `a -> b -> (a, b)`); the program still runs. An array result is fine (`{ a -> 1 = 1 ? a; ... }` is `a -> a`) | Layout (every function returning a view) | raise through `h:r_aise := { v (c, m) -> _ := c []S_IGNAL m; v }`, typed as returning v, so the guard's branches agree |
+| T1 | open (X_eTaL-libraries X17; upstream step 197 (T10, D204) answered part of it, a comparison's number in a function's result is Int, but at 0249529 and again at bcdd353 `{ p q -> (p = 1) * q }` is still `(Num a, Num b, Truthy b) => a -> b -> b`) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
+| T2 | open (decided upstream: B30, step 219; not built at 0249529 nor at bcdd353, where `r_ankOf` is still error[unknown-builtin]) | feature | `r_ankOf t`, the number of axes (`t_ally s_hape t`): X_eTaL's `r_ank` became the rank form (`k 'f r_ank x`, step 148), so Tensor's export of that name would shadow a built-in | Tensor | `tn:r_ankOf`, spelled as the decided built-in; removed when it lands |
+| T3 | open (new at 0249529: the Never type, step 199, T11, D205; not at 8c49bd8, where `[]S_IGNAL` was `Any a => ... -> a`; still so at bcdd353) | bug | A guard whose value is a tuple, with an error (`[]S_IGNAL`, `p_anic<`) on another branch, types every part of the tuple `Never`: `u:g_ := { a b -> 1 = 1 ? (a, b); "x" []S_IGNAL "y" }` is `Never -> Never -> (Never, Never)` (expected `a -> b -> (a, b)`); the program still runs. An array result is fine (`{ a -> 1 = 1 ? a; ... }` is `a -> a`) | Layout (every function returning a view) | raise through `h:r_aise := { v (c, m) -> _ := c []S_IGNAL m; v }`, typed as returning v, so the guard's branches agree |
 
 ## Checked and not needed
 
 What the research (docs/research.txt) expected might be missing, and
-what X_eTaL already does (checked at 8c49bd8 and again at 0249529):
+what X_eTaL already does (checked at 8c49bd8, again at 0249529 and at bcdd353):
 
 - A typed empty shape: `0 t_ake 1` (or `0 r_eshape 0`) is an empty
   Int vector, and `(0 t_ake 1) r_eshape 7.0` is the scalar 7.0.
