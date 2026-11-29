@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-matmul-inner.xtl"
+exit_code = 1

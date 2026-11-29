@@ -1,6 +1,6 @@
 number = 5
 slug = "contract"
-status = "pending"
+status = "in-progress"
 description = "libs/Contract (alias ct:): Hadamard h_adamard (same shapes only), d_ot (vecto..."
 role = "production"
 context_files = []

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-hadamard-shape".
+"ct:" u_se< "Contract"
+1 2 3 ct:h_adamard 1 2

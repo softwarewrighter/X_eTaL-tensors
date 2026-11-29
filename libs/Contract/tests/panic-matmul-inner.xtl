@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-matmul-inner".
+"ct:" u_se< "Contract"
+(2 3 r_eshape 1) ct:m_atmul 5 4 r_eshape 1

@@ -1,0 +1,12 @@
+Operation                      Input shapes      Output shape
+-----------------------------  ----------------  ------------
+Element-wise multiplication    [3], [3]          [3]         
+Dot product                    [3], [3]          []          
+Outer product                  [3], [4]          [3 4]       
+Matrix multiplication          [2 3], [3 4]      [2 4]       
+Batched matrix multiplication  [8 2 3], [8 3 4]  [8 2 4]     
+Sum over middle axis           [2 3 4]           [2 4]       
+Sum over all axes              [2 3 4]           []          
+ 6.0  6.0  6.0  6.0
+15.0 15.0 15.0 15.0
+14.0

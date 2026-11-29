@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-batch-mismatch.xtl"
+exit_code = 1

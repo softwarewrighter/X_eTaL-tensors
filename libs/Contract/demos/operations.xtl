@@ -1,0 +1,25 @@
+#!/usr/bin/env xetal
+# The research's table of tensor operations, each row computed: the
+# operation, its input shapes and the shape it gives.
+# Run with "just demo Contract operations".
+"ct:" u_se< "Contract"
+"f:" u_se< "Format"
+## The text of a shape: its lengths in brackets, [] for a scalar.
+h:s_h := { t -> "[" c_at (f_ormat s_hape t) c_at "]" }
+## One row of the table: the operation's name, its inputs' shapes, its result's.
+h:r_ow := { n (a, b, r) -> (e_nclose n) c_at (e_nclose (h:s_h a) c_at ", " c_at h:s_h b) c_at e_nclose h:s_h r }
+## A row for an operation on one tensor.
+h:r_owOne := { n (a, r) -> (e_nclose n) c_at (e_nclose h:s_h a) c_at e_nclose h:s_h r }
+u := 1.0 2.0 3.0
+v := 4 r_eshape 1.0
+m := 2 3 r_eshape f_loat r_ange 6
+k := 3 4 r_eshape 1.0
+x := 8 2 3 r_eshape 1.0
+y := 8 3 4 r_eshape 1.0
+c := 2 3 4 r_eshape f_loat r_ange 24
+rows := ("Element-wise multiplication" h:r_ow (u, u, u ct:h_adamard u)) c_at ("Dot product" h:r_ow (u, u, u ct:d_ot u)) c_at ("Outer product" h:r_ow (u, v, u ct:o_uter v)) c_at ("Matrix multiplication" h:r_ow (m, k, m ct:m_atmul k)) c_at ("Batched matrix multiplication" h:r_ow (x, y, x ct:b_atchMatmul y)) c_at ("Sum over middle axis" h:r_owOne (c, 2 ct:s_umAxes c)) c_at "Sum over all axes" h:r_owOne (c, 1 2 3 ct:s_umAxes c)
+f:t_able ("Operation" "Input shapes" "Output shape") c_at 7 3 r_eshape rows
+### Contraction generalizes them: matmul contracts axis 2 of m with axis 1 of k
+(2, 1) ct:c_ontract (m, k)
+### and the dot product contracts the only axis of each vector
+(1, 1) ct:c_ontract (u, u)

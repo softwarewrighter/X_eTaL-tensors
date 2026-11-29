@@ -1,0 +1,9 @@
+error[length-mismatch]: c_ontract pairs axes, one of a with one of b: got 2 and 1
+   --> ../src/Contract.xtl:120:44
+    |
+120 |   (t_ally r_avel xa) != t_ally r_avel xb ? "length-mismatch" []S_IGNAL "c_ontract pairs axes, one of a with one of b: got " c_at (f_ormat t_ally r_avel xa) c_at " and " c_at f_ormat t_ally r_avel xb
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-contract-count.xtl:4:1
+    |
+  4 | (1 2, 1) ct:c_ontract (2 3 r_eshape 1, 2 3 r_eshape 1)
+    | ------------------------------------------------------ called from the program here

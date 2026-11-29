@@ -1,0 +1,9 @@
+error[length-mismatch]: contracted lengths 3 and 2 differ: shapes 3 and 2
+  --> ../src/Contract.xtl:43:28
+   |
+43 |   (t_ally a) != t_ally b ? "length-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat t_ally a) c_at " and " c_at (f_ormat t_ally b) c_at " differ: " c_at a h:b_oth b
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-dot-length.xtl:4:1
+   |
+ 4 | 1 2 3 ct:d_ot 1 2
+   | ----------------- called from the program here

@@ -1,0 +1,9 @@
+error[shape-mismatch]: batch shapes 8 and 7 differ: shapes 8 2 3 and 7 3 4
+  --> ../src/Contract.xtl:72:31
+   |
+72 |   n_ot t m_atch -2 d_rop sb ? "shape-mismatch" []S_IGNAL "batch shapes " c_at (h:s_hown t) c_at " and " c_at (h:s_hown -2 d_rop sb) c_at " differ: " c_at a h:b_oth b
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-batch-mismatch.xtl:4:2
+   |
+ 4 | (8 2 3 r_eshape 1) ct:b_atchMatmul 7 3 4 r_eshape 1
+   |  -------------------------------------------------- called from the program here

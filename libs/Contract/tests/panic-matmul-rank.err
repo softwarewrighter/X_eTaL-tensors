@@ -1,0 +1,9 @@
+error[rank]: m_atmul takes two matrices, got shapes 3 and 3 2
+  --> ../src/Contract.xtl:55:45
+   |
+55 |   (2 != tn:r_ankOf a) | 2 != tn:r_ankOf b ? "rank" []S_IGNAL "m_atmul takes two matrices, got " c_at a h:b_oth b
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-matmul-rank.xtl:4:1
+   |
+ 4 | 1 2 3 ct:m_atmul 3 2 r_eshape 1    # matmul takes matrices
+   | ------------------------------- called from the program here

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-contract-count".
+"ct:" u_se< "Contract"
+(1 2, 1) ct:c_ontract (2 3 r_eshape 1, 2 3 r_eshape 1)

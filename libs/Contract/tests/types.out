@@ -1,0 +1,10 @@
+l:h_adamard : Num a => a -> a -> a
+l:d_ot : Num a => a -> a -> a
+l:o_uter : Num a => a -> a -> a
+l:m_atmul : Num a => a -> a -> a
+l:b_atchMatmul : Num a => a -> a -> a
+l:s_umAxes : Num a => Int -> a -> a
+l:m_axAxes : Num a => Int -> a -> a
+l:m_inAxes : Num a => Int -> a -> a
+l:m_eanAxes : Num a => Int -> a -> Float
+l:c_ontract : Num a => (Int, Int) -> (a, a) -> a

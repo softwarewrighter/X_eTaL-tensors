@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-axes-range".
+"ct:" u_se< "Contract"
+3 ct:s_umAxes 2 3 r_eshape 1

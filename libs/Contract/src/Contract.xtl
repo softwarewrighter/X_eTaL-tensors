@@ -1,0 +1,132 @@
+## Contract: tensor products and contractions: dot, outer, matmul, batched matmul, sums over axes, tensordot, einsum.
+## Import it with an alias of your choice: "ct:" u_se< "Contract".
+## Put libs/Contract/src on XETAL_PATH ("just path"); the reference is libs/Contract/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## The products that pair the elements of two tensors, and the sums
+## that contract axes away. Tensors are X_eTaL arrays; axes count from
+## 1. Every function checks the lengths it pairs and stops with an
+## error naming both shapes (shape-mismatch, length-mismatch, rank,
+## axis). Uses the Tensor library for shapes and axis moves.
+
+"tn:" u_se< "Tensor"
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## "shapes A and B", for a message about two tensors.
+h:b_oth := { a b -> "shapes " c_at (h:s_hown s_hape a) c_at " and " c_at h:s_hown s_hape b }
+
+## The axes ax (one number or a vector) of a rank-r tensor, as a
+## vector: each from 1 to r, none twice; axis otherwise.
+h:a_xesOk := { r ax ->
+  q := r_avel ax
+  ('& r_/ (q >= 1) & q <= r) & (t_ally q) = t_ally u_nique q ? q
+  "axis" []S_IGNAL "axes " c_at (f_ormat q) c_at " of a rank-" c_at (f_ormat r) c_at " tensor: each axis once, from 1 to " c_at f_ormat r
+}
+
+## The axes 1 to r that are not among q, in order.
+h:o_thers := { r q -> (n_ot (r_ange r) m_ember? q) r_eplicate r_ange r }
+
+### Products
+
+## a h_adamard b: the elementwise product of two tensors of one shape
+## (the Hadamard product); shape-mismatch otherwise, never broadcast.
+l:h_adamard := { a b -> a * a tn:r_equireSame b }
+
+## a d_ot b: the dot product of two vectors of one length, a rank-0
+## tensor: the sum of their elementwise product.
+l:d_ot := { a b ->
+  (1 != tn:r_ankOf a) | 1 != tn:r_ankOf b ? "rank" []S_IGNAL "d_ot takes two vectors, got " c_at a h:b_oth b
+  (t_ally a) != t_ally b ? "length-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat t_ally a) c_at " and " c_at (f_ormat t_ally b) c_at " differ: " c_at a h:b_oth b
+  '+ r_/ a * b
+}
+
+## a o_uter b: every element of a times every element of b; its shape
+## is a's shape then b's.
+l:o_uter := { a b -> a '* t_able b }
+
+## a m_atmul b: the matrix product of an n by k and a k by m matrix,
+## n by m: each row of a with each column of b. The inner lengths must
+## match (the research's "contracted lengths 3 and 5 differ").
+l:m_atmul := { a b ->
+  (2 != tn:r_ankOf a) | 2 != tn:r_ankOf b ? "rank" []S_IGNAL "m_atmul takes two matrices, got " c_at a h:b_oth b
+  k := f_irst -1 t_ake s_hape a
+  j := f_irst s_hape b
+  k = j ? a '+ '* i_nner b
+  "shape-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat k) c_at " and " c_at (f_ormat j) c_at " differ: " c_at a h:b_oth b
+}
+
+## a b_atchMatmul b: the matrix product of each pair of matrices along
+## the leading (batch) axes, which must be equal: 8 2 3 with 8 3 4
+## gives 8 2 4 (PyTorch bmm and matmul, without broadcasting the batch
+## axes). Computed as the sum over k of a[..., i, k, *] * b[..., *, k, j],
+## each side broadcast explicitly over the axis it lacks.
+l:b_atchMatmul := { a b ->
+  sa := s_hape a
+  sb := s_hape b
+  ((t_ally sa) < 2) | (t_ally sb) != t_ally sa ? "rank" []S_IGNAL "b_atchMatmul takes two tensors of one rank, 2 or more, got " c_at a h:b_oth b
+  t := -2 d_rop sa
+  n_ot t m_atch -2 d_rop sb ? "shape-mismatch" []S_IGNAL "batch shapes " c_at (h:s_hown t) c_at " and " c_at (h:s_hown -2 d_rop sb) c_at " differ: " c_at a h:b_oth b
+  (f_irst -1 t_ake sa) != f_irst -2 t_ake sb ? "shape-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat f_irst -1 t_ake sa) c_at " and " c_at (f_ormat f_irst -2 t_ake sb) c_at " differ: " c_at a h:b_oth b
+  n := '* r_/ t
+  z := n c_at (-2 t_ake sa) c_at f_irst -1 t_ake sb
+  x := z tn:b_roadcastTo 4 tn:i_nsertAxis (n c_at -2 t_ake sa) r_eshape a
+  y := z tn:b_roadcastTo 2 tn:i_nsertAxis (n c_at -2 t_ake sb) r_eshape b
+  (t c_at (f_irst -2 t_ake sa) c_at f_irst -1 t_ake sb) r_eshape '+ r_/_3 x * y
+}
+
+### Reductions over axes
+
+## f_ reduced over the axes of t in ax, any order: those axes moved to
+## the front, joined into one and reduced, the others kept in order.
+h:r_educe := { f_ (ax, t) ->
+  r := tn:r_ankOf t
+  q := r h:a_xesOk ax
+  o := r h:o_thers q
+  k := '* r_/ q s_elect s_hape t
+  'f_ r_/ (k c_at o s_elect s_hape t) r_eshape (q c_at o) tn:p_ermute t
+}
+
+## axes s_umAxes t: t summed over those axes (one or several, any
+## order; all of them give a rank-0 tensor, none change nothing)
+## (NumPy sum with a tuple of axes).
+l:s_umAxes := { ax t -> '+ h:r_educe (ax, t) }
+
+## axes m_axAxes t: the largest element over those axes.
+l:m_axAxes := { ax t -> 'm_ax h:r_educe (ax, t) }
+
+## axes m_inAxes t: the smallest element over those axes.
+l:m_inAxes := { ax t -> 'm_in h:r_educe (ax, t) }
+
+## axes m_eanAxes t: the mean over those axes, a Float.
+l:m_eanAxes := { ax t ->
+  q := (tn:r_ankOf t) h:a_xesOk ax
+  (f_loat ax l:s_umAxes t) / f_loat '* r_/ q s_elect s_hape t
+}
+
+### Contraction
+
+## (axesA, axesB) c_ontract (a, b): the sum over each pair of axes, an
+## axis of a with the matching axis of b, of the products of their
+## elements (NumPy tensordot with two axis lists): the result's axes are
+## a's other axes, then b's. No pairs is the outer product; (2, 1) of
+## two matrices is m_atmul. Computed as one matrix product: a permuted
+## to (its other axes, the paired axes) and flattened to a matrix, b to
+## (the paired axes, its other axes).
+l:c_ontract := { (xa, xb) (a, b) ->
+  (t_ally r_avel xa) != t_ally r_avel xb ? "length-mismatch" []S_IGNAL "c_ontract pairs axes, one of a with one of b: got " c_at (f_ormat t_ally r_avel xa) c_at " and " c_at f_ormat t_ally r_avel xb
+  sa := s_hape a
+  sb := s_hape b
+  p := (t_ally sa) h:a_xesOk xa
+  q := (t_ally sb) h:a_xesOk xb
+  n_ot (p s_elect sa) m_atch q s_elect sb ? "shape-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat p s_elect sa) c_at " and " c_at (f_ormat q s_elect sb) c_at " differ: " c_at a h:b_oth b
+  fa := (t_ally sa) h:o_thers p
+  fb := (t_ally sb) h:o_thers q
+  k := '* r_/ p s_elect sa
+  x := (('* r_/ fa s_elect sa) c_at k) r_eshape (fa c_at p) tn:p_ermute a
+  y := (k c_at '* r_/ fb s_elect sb) r_eshape (q c_at fb) tn:p_ermute b
+  ((fa s_elect sa) c_at fb s_elect sb) r_eshape x '+ '* i_nner y
+}

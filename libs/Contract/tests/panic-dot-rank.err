@@ -1,0 +1,9 @@
+error[rank]: d_ot takes two vectors, got shapes 2 2 and 2
+  --> ../src/Contract.xtl:42:45
+   |
+42 |   (1 != tn:r_ankOf a) | 1 != tn:r_ankOf b ? "rank" []S_IGNAL "d_ot takes two vectors, got " c_at a h:b_oth b
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-dot-rank.xtl:4:2
+   |
+ 4 | (2 2 r_eshape 1) ct:d_ot 1 2       # dot takes vectors
+   |  --------------------------- called from the program here

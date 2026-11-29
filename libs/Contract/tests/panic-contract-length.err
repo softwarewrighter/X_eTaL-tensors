@@ -1,0 +1,9 @@
+error[shape-mismatch]: contracted lengths 3 and 4 differ: shapes 2 3 and 4 2
+   --> ../src/Contract.xtl:125:45
+    |
+125 |   n_ot (p s_elect sa) m_atch q s_elect sb ? "shape-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat p s_elect sa) c_at " and " c_at (f_ormat q s_elect sb) c_at " differ: " c_at a h:b_oth b
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-contract-length.xtl:4:1
+    |
+  4 | (2, 1) ct:c_ontract (2 3 r_eshape 1, 4 2 r_eshape 1)
+    | ---------------------------------------------------- called from the program here

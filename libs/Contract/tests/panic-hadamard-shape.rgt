@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-hadamard-shape.xtl"
+exit_code = 1

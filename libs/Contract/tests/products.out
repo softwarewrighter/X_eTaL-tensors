@@ -1,0 +1,33 @@
+ok: hadamard
+ok: dot
+ok: dot is rank 0
+ok: outer shape
+ok: outer
+ok: matmul shape
+ok: matmul by hand
+ok: matmul is the inner product
+8 checks, all passed
+ok: batch shape
+ok: item 1
+ok: item 5
+ok: two batch axes
+ok: no batch axes is matmul
+5 checks, all passed
+ok: sum over axis 2
+ok: shape 2 4
+ok: sum over all
+ok: is rank 0
+ok: axes 3 1, any order
+ok: no axes changes nothing
+ok: max over axis 3
+ok: min over 1 2
+ok: mean over axis 1
+ok: mean of all
+10 checks, all passed
+ok: 2 with 1 is matmul
+ok: both axes: a scalar
+ok: no axes: the outer product
+ok: axes 3 and 1 of [2,3,4] with [4,5]
+ok: axis 1 of each
+ok: two pairs, out of order
+6 checks, all passed

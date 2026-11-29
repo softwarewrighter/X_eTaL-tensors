@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-dot-rank".
+"ct:" u_se< "Contract"
+(2 2 r_eshape 1) ct:d_ot 1 2       # dot takes vectors

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-batch-mismatch".
+"ct:" u_se< "Contract"
+(8 2 3 r_eshape 1) ct:b_atchMatmul 7 3 4 r_eshape 1

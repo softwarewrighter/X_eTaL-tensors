@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-dot-length".
+"ct:" u_se< "Contract"
+1 2 3 ct:d_ot 1 2

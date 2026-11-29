@@ -1,0 +1,23 @@
+#!/usr/bin/env xetal
+# Contract: products, reductions over axes and contractions, each
+# checked against values written out by hand or the native operation
+# it equals. Run with "just run Contract products".
+"ct:" u_se< "Contract"
+"ch:" u_se< "Check"
+u := 1 2 3
+w := 4 5 6
+a := 2 3 r_eshape r_ange 6
+b := 3 4 r_eshape r_ange 12
+c := 2 3 4 r_eshape r_ange 24
+e := 0 t_ake 1
+### The research's table: elementwise [3],[3] -> [3]; dot -> []; outer [3],[4] -> [3,4]; matmul [2,3],[3,4] -> [2,4]
+ch:r_eport ("hadamard" ch:t_est 4 10 18 ch:i_s u ct:h_adamard w) ch:a_nd ("dot" ch:t_est 32 ch:i_s u ct:d_ot w) ch:a_nd ("dot is rank 0" ch:t_est e ch:i_s s_hape u ct:d_ot w) ch:a_nd ("outer shape" ch:t_est 3 4 ch:i_s s_hape u ct:o_uter 1 2 3 4) ch:a_nd ("outer" ch:t_est (u '* t_able w) ch:i_s u ct:o_uter w) ch:a_nd ("matmul shape" ch:t_est 2 4 ch:i_s s_hape a ct:m_atmul b) ch:a_nd ("matmul by hand" ch:t_est (2 2 r_eshape 7 10 15 22) ch:i_s (2 2 r_eshape 1 2 3 4) ct:m_atmul 2 2 r_eshape 1 2 3 4) ch:a_nd ("matmul is the inner product" ch:t_est (a '+ '* i_nner b) ch:i_s a ct:m_atmul b)
+### Batched matmul: [8,2,3],[8,3,4] -> [8,2,4], each batch item its own product
+x := 8 2 3 r_eshape f_loat r_ange 48
+y := 8 3 4 r_eshape f_loat r_ange 96
+z := x ct:b_atchMatmul y
+ch:r_eport ("batch shape" ch:t_est 8 2 4 ch:i_s s_hape z) ch:a_nd ("item 1" ch:t_est ((1 s_elect x) ct:m_atmul 1 s_elect y) ch:i_s 1 s_elect z) ch:a_nd ("item 5" ch:t_est ((5 s_elect x) ct:m_atmul 5 s_elect y) ch:i_s 5 s_elect z) ch:a_nd ("two batch axes" ch:t_est 2 4 2 5 ch:i_s s_hape (2 4 2 3 r_eshape 1) ct:b_atchMatmul 2 4 3 5 r_eshape 1) ch:a_nd ("no batch axes is matmul" ch:t_est (a ct:m_atmul b) ch:i_s a ct:b_atchMatmul b)
+### Reductions over axes: sum over the middle axis [2,3,4] -> [2,4]; over all -> []
+ch:r_eport ("sum over axis 2" ch:t_est ('+ r_/_2 c) ch:i_s 2 ct:s_umAxes c) ch:a_nd ("shape 2 4" ch:t_est 2 4 ch:i_s s_hape 2 ct:s_umAxes c) ch:a_nd ("sum over all" ch:t_est 300 ch:i_s 1 2 3 ct:s_umAxes c) ch:a_nd ("is rank 0" ch:t_est e ch:i_s s_hape 1 2 3 ct:s_umAxes c) ch:a_nd ("axes 3 1, any order" ch:t_est ('+ r_/ '+ r_/_3 c) ch:i_s 3 1 ct:s_umAxes c) ch:a_nd ("no axes changes nothing" ch:t_est c ch:i_s e ct:s_umAxes c) ch:a_nd ("max over axis 3" ch:t_est ('m_ax r_/_3 c) ch:i_s 3 ct:m_axAxes c) ch:a_nd ("min over 1 2" ch:t_est 1 2 3 4 ch:i_s 1 2 ct:m_inAxes c) ch:a_nd ("mean over axis 1" ch:t_est (2 r_eshape 2.0 5.0) ch:i_s 1 ct:m_eanAxes o_\ a) ch:a_nd ("mean of all" ch:t_est 12.5 ch:i_s 1 2 3 ct:m_eanAxes c)
+### Contraction of axis pairs (tensordot): the free axes of a, then of b
+ch:r_eport ("2 with 1 is matmul" ch:t_est (a ct:m_atmul b) ch:i_s (2, 1) ct:c_ontract (a, b)) ch:a_nd ("both axes: a scalar" ch:t_est 91 ch:i_s (1 2, 1 2) ct:c_ontract (a, a)) ch:a_nd ("no axes: the outer product" ch:t_est (u '* t_able w) ch:i_s (e, e) ct:c_ontract (u, w)) ch:a_nd ("axes 3 and 1 of [2,3,4] with [4,5]" ch:t_est 2 3 5 ch:i_s s_hape (3, 1) ct:c_ontract (c, 4 5 r_eshape 1)) ch:a_nd ("axis 1 of each" ch:t_est ((o_\ a) ct:m_atmul 2 4 r_eshape r_ange 8) ch:i_s (1, 1) ct:c_ontract (a, 2 4 r_eshape r_ange 8)) ch:a_nd ("two pairs, out of order" ch:t_est ((2 12 r_eshape c) '+ '* i_nner r_avel o_\ 4 3 r_eshape 1) ch:i_s (3 2, 1 2) ct:c_ontract (c, 4 3 r_eshape 1))

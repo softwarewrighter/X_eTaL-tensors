@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-axes-duplicate.xtl"
+exit_code = 1
