@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Neural: an error, as it should be. Run with "just run Neural panic-argmax-empty".
+"nn:" u_se< "Neural"
+nn:a_rgmax 2 0 r_eshape 1

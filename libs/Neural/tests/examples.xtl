@@ -1,0 +1,16 @@
+#!/usr/bin/env xetal
+# Neural: the examples on the reference page (docs/README.md), each
+# printed as the page shows it. Run with "just run Neural examples".
+"nn:" u_se< "Neural"
+nn:r_elu -2.0 0.0 1.5
+nn:s_igmoid -2 0 1
+nn:g_elu -1 0 1 2
+nn:s_oftmax 1 2 3
+nn:s_oftmax 1000 1001 1002
+nn:l_ogSoftmax 1 2 3
+nn:a_rgmax 2 3 r_eshape 1 5 2 9 0 0
+nn:d_ense (2 3 r_eshape 1.0 2.0 3.0 4.0 5.0 6.0, 3 2 r_eshape 1.0 0.0 0.0 1.0 1.0 -1.0, 10.0 20.0)
+((e_nclose (3 2 r_eshape 1.0 -1.0 1.0 -1.0 1.0 -1.0, 0.0 0.0)) c_at e_nclose (2 1 r_eshape 1.0 1.0, 1 r_eshape -1.0)) nn:m_lp 2 3 r_eshape 1.0 2.0 3.0 4.0 5.0 6.0
+nn:p_arameters (e_nclose (784 128 r_eshape 0.0, 128 r_eshape 0.0)) c_at e_nclose (128 10 r_eshape 0.0, 10 r_eshape 0.0)
+1.5 2.0 1.0 nn:m_se 1.0 2.0 3.0
+(2 3 r_eshape 2.0 1.0 0.0 0.0 0.0 3.0) nn:c_rossEntropy 1 3

@@ -1,0 +1,12 @@
+ok: mse
+ok: mse is rank 0
+ok: mse of equals is 0
+ok: mse of Ints
+ok: mse of matrices
+5 checks, all passed
+ok: cross-entropy
+ok: cross-entropy is rank 0
+ok: is -log softmax at the label
+ok: one example: a vector and a label
+ok: uniform logits: log of the classes
+5 checks, all passed

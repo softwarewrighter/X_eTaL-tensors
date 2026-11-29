@@ -1,6 +1,6 @@
 number = 7
 slug = "neural"
-status = "pending"
+status = "in-progress"
 description = "libs/Neural (alias nn:): r_elu, s_igmoid, t_anh (built-in at 8c49bd8? use it)..."
 role = "production"
 context_files = []

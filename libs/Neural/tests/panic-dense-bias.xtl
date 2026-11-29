@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Neural: an error, as it should be. Run with "just run Neural panic-dense-bias".
+"nn:" u_se< "Neural"
+nn:d_ense (2 3 r_eshape 1.0, 3 4 r_eshape 1.0, 1.0 2.0 3.0)

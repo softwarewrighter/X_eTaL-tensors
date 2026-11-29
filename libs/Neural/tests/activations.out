@@ -1,0 +1,25 @@
+ok: relu
+ok: relu of Ints
+ok: relu keeps the shape
+ok: sigmoid
+ok: sigmoid of a scalar is a scalar
+ok: sigmoid far out
+ok: tanh is built in
+ok: gelu
+8 checks, all passed
+ok: softmax
+ok: softmax of each row
+ok: stable: 1000 1001 1002 as 1 2 3
+ok: rows sum to 1
+ok: rank 3: the last axis
+ok: one class is certain
+ok: log softmax
+ok: log softmax is the log of softmax
+ok: log softmax where softmax underflows
+9 checks, all passed
+ok: argmax
+ok: argmax of a vector is a scalar
+ok: argmax of each row
+ok: the first of equals
+ok: argmax of softmax
+5 checks, all passed

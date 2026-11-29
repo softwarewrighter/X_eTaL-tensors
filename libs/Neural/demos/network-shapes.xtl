@@ -1,0 +1,31 @@
+#!/usr/bin/env xetal
+# The research's network, layer by layer: a batch of 32 flattened
+# 28 by 28 images (784 values each) through a dense layer of 128 with
+# ReLU, then a dense layer of 10 class scores (the logits), then the
+# cross-entropy loss, a single number. The input and weights are small
+# seeded random numbers (run with --seed 1, as "just demo" does), so
+# the loss is near log 10, as for a network that has not learned yet.
+# Run with "just demo Neural network-shapes".
+"nn:" u_se< "Neural"
+## shape u_niform! scale: random Floats of that shape, evenly spread
+## between -scale and scale (in steps of a thousandth of scale).
+h:u_niform! := { s k -> s r_eshape k * ((f_loat r_oll! ('* r_/ s) r_eshape 2001) - 1001.0) / 1000.0 }
+## The text of a tensor's shape: its lengths in brackets, [] for a scalar.
+h:s_h := { t -> "[" c_at (f_ormat s_hape t) c_at "]" }
+x := 32 784 h:u_niform! 1.0
+w1 := 784 128 h:u_niform! 0.05
+b1 := 128 r_eshape 0.0
+w2 := 128 10 h:u_niform! 0.05
+b2 := 10 r_eshape 0.0
+y := 32 r_eshape 1 2 3 4 5 6 7 8 9 10
+h := nn:r_elu nn:d_ense (x, w1, b1)
+z := nn:d_ense (h, w2, b2)
+loss := z nn:c_rossEntropy y
+"input          " c_at h:s_h x
+"hidden (ReLU)  " c_at h:s_h h
+"logits         " c_at h:s_h z
+"predictions    " c_at h:s_h nn:a_rgmax z
+"loss           " c_at (h:s_h loss) c_at " " c_at f_ormat loss
+"log 10         " c_at f_ormat l_og 10.0
+"parameters     " c_at f_ormat nn:p_arameters (e_nclose (w1, b1)) c_at e_nclose (w2, b2)
+"same logits    " c_at f_ormat '& r_/ r_avel z = ((e_nclose (w1, b1)) c_at e_nclose (w2, b2)) nn:m_lp x

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Neural: an error, as it should be. Run with "just run Neural panic-softmax-scalar".
+"nn:" u_se< "Neural"
+nn:s_oftmax 3.0

@@ -1,0 +1,8 @@
+input          [32 784]
+hidden (ReLU)  [32 128]
+logits         [32 10]
+predictions    [32]
+loss           [] 2.319028732729183
+log 10         2.302585092994046
+parameters     101770
+same logits    1

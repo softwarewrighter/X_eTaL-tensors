@@ -1,0 +1,9 @@
+error[shape-mismatch]: labels of shape 3 for logits of shape 2 3: one label for each row, shape 2
+   --> ../src/Neural.xtl:143:28
+    |
+143 |   n_ot s m_atch s_hape y ? "shape-mismatch" []S_IGNAL "labels of shape " c_at (h:s_hown s_hape y) c_at " for logits of shape " c_at (h:s_hown s_hape z) c_at ": one label for each row, shape " c_at h:s_hown s
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-ce-labels-shape.xtl:4:2
+    |
+  4 | (2 3 r_eshape 0.0) nn:c_rossEntropy 1 2 3
+    |  ---------------------------------------- called from the program here

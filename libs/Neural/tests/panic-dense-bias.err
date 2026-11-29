@@ -1,0 +1,9 @@
+error[shape-mismatch]: a bias of shape 3 for a layer of 4 outputs (weights of shape 3 4), which needs shape 4
+   --> ../src/Neural.xtl:100:41
+    |
+100 |   n_ot (s_hape b) m_atch 1 r_eshape o ? "shape-mismatch" []S_IGNAL "a bias of shape " c_at (h:s_hown s_hape b) c_at " for a layer of " c_at (f_ormat o) c_at " outputs (weights of shape " c_at (h:s_hown s_hape w) c_at "), which needs shape " c_at f_ormat o
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-dense-bias.xtl:4:1
+    |
+  4 | nn:d_ense (2 3 r_eshape 1.0, 3 4 r_eshape 1.0, 1.0 2.0 3.0)
+    | ----------------------------------------------------------- called from the program here

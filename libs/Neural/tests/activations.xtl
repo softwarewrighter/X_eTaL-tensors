@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Neural: activations, softmax, log softmax and argmax, each checked
+# against values computed by hand (Python's math module, to the last
+# digit). Run with "just run Neural activations".
+"nn:" u_se< "Neural"
+"ch:" u_se< "Check"
+e := 0 t_ake 1
+### Elementwise: the shape is kept
+ch:r_eport ("relu" ch:t_est 0.0 0.0 1.5 ch:i_s nn:r_elu -2.0 0.0 1.5) ch:a_nd ("relu of Ints" ch:t_est 0 3 ch:i_s nn:r_elu -1 3) ch:a_nd ("relu keeps the shape" ch:t_est 2 3 ch:i_s s_hape nn:r_elu 2 3 r_eshape -1.0) ch:a_nd ("sigmoid" ch:t_est 0.11920292202211755 0.5 0.7310585786300049 ch:n_ear nn:s_igmoid -2 0 1) ch:a_nd ("sigmoid of a scalar is a scalar" ch:t_est e ch:i_s s_hape nn:s_igmoid 0.0) ch:a_nd ("sigmoid far out" ch:t_est 0.0 1.0 ch:n_ear nn:s_igmoid -1000.0 1000.0) ch:a_nd ("tanh is built in" ch:t_est 0.46211715726000974 ch:n_ear t_anh 0.5) ch:a_nd ("gelu" ch:t_est -0.1588080093917233 0.0 0.8411919906082768 1.954597694087775 ch:n_ear nn:g_elu -1 0 1 2)
+### Softmax along the last axis, any rank
+m := 2 3 r_eshape 1.0 2.0 3.0 1000.0 1001.0 1002.0
+p := 0.09003057317038046 0.24472847105479764 0.6652409557748218
+ch:r_eport ("softmax" ch:t_est p ch:n_ear nn:s_oftmax 1 2 3) ch:a_nd ("softmax of each row" ch:t_est (2 3 r_eshape p) ch:n_ear nn:s_oftmax m) ch:a_nd ("stable: 1000 1001 1002 as 1 2 3" ch:t_est (nn:s_oftmax 1 2 3) ch:n_ear 2 s_elect nn:s_oftmax m) ch:a_nd ("rows sum to 1" ch:t_est 1.0 1.0 ch:n_ear '+ r_/_2 nn:s_oftmax m) ch:a_nd ("rank 3: the last axis" ch:t_est (2 2 r_eshape 1.0) ch:n_ear '+ r_/_3 nn:s_oftmax 2 2 5 r_eshape f_loat r_ange 20) ch:a_nd ("one class is certain" ch:t_est (1 r_eshape 1.0) ch:n_ear nn:s_oftmax 1 r_eshape 7.0) ch:a_nd ("log softmax" ch:t_est -2.4076059644443806 -1.4076059644443804 -0.4076059644443804 ch:n_ear nn:l_ogSoftmax 1 2 3) ch:a_nd ("log softmax is the log of softmax" ch:t_est (l_og nn:s_oftmax m) ch:n_ear nn:l_ogSoftmax m) ch:a_nd ("log softmax where softmax underflows" ch:t_est -1000.0 0.0 ch:n_ear nn:l_ogSoftmax 0.0 1000.0)
+### Argmax along the last axis: one axis fewer, counted from 1
+ch:r_eport ("argmax" ch:t_est 2 ch:i_s nn:a_rgmax 1 5 2) ch:a_nd ("argmax of a vector is a scalar" ch:t_est e ch:i_s s_hape nn:a_rgmax 1 5 2) ch:a_nd ("argmax of each row" ch:t_est 3 1 ch:i_s nn:a_rgmax m * 2 3 r_eshape 1 1 1 -1 -1 -1) ch:a_nd ("the first of equals" ch:t_est 2 ch:i_s nn:a_rgmax 0 4 4) ch:a_nd ("argmax of softmax" ch:t_est (nn:a_rgmax m) ch:i_s nn:a_rgmax nn:s_oftmax m)

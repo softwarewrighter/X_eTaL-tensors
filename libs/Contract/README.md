@@ -4,7 +4,7 @@ Tensor products and contractions: dot, outer, matmul, batched matmul,
 sums over axes, tensordot, einsum.
 
 ```
-"ly:" u_se< "Contract"
+"ct:" u_se< "Contract"
 ```
 
 | Directory | What |

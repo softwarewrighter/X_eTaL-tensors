@@ -1,0 +1,9 @@
+error[rank]: s_oftmax works along the last axis; a scalar has none
+  --> ../src/Neural.xtl:60:22
+   |
+60 |   0 = tn:r_ankOf t ? "rank" []S_IGNAL n c_at " works along the last axis; a scalar has none"
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-softmax-scalar.xtl:4:1
+   |
+ 4 | nn:s_oftmax 3.0
+   | --------------- called from the program here

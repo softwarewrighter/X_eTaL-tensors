@@ -1,0 +1,23 @@
+#!/usr/bin/env xetal
+# Neural: dense layers and the MLP forward pass, by hand and at the
+# research's sizes (a 32 784 batch to 32 128 to 32 10). Run with
+# "just run Neural layers".
+"nn:" u_se< "Neural"
+"ct:" u_se< "Contract"
+"ch:" u_se< "Check"
+x := 2 3 r_eshape 1.0 2.0 3.0 4.0 5.0 6.0
+w := 3 2 r_eshape 1.0 0.0 0.0 1.0 1.0 -1.0
+b := 10.0 20.0
+### A dense layer: x matmul w, the bias added to every row
+ch:r_eport ("dense by hand" ch:t_est (2 2 r_eshape 14.0 19.0 20.0 19.0) ch:n_ear nn:d_ense (x, w, b)) ch:a_nd ("dense is matmul plus bias rows" ch:t_est ((x ct:m_atmul w) + 2 2 r_eshape b) ch:n_ear nn:d_ense (x, w, b)) ch:a_nd ("a zero bias is matmul" ch:t_est (x ct:m_atmul w) ch:n_ear nn:d_ense (x, w, 0.0 0.0))
+### An MLP: dense, relu, dense; no relu after the last layer
+l1 := (3 2 r_eshape 1.0 -1.0 1.0 -1.0 1.0 -1.0, 0.0 0.0)
+l2 := (2 1 r_eshape 1.0 1.0, 1 r_eshape -1.0)
+ls := (e_nclose l1) c_at e_nclose l2
+ch:r_eport ("mlp by hand" ch:t_est (2 1 r_eshape 5.0 14.0) ch:n_ear ls nn:m_lp x) ch:a_nd ("mlp is dense relu dense" ch:t_est (nn:d_ense (nn:r_elu nn:d_ense (x, 3 2 r_eshape 1.0 -1.0 1.0 -1.0 1.0 -1.0, 0.0 0.0), 2 1 r_eshape 1.0 1.0, 1 r_eshape -1.0)) ch:n_ear ls nn:m_lp x) ch:a_nd ("one layer: no relu" ch:t_est (nn:d_ense (x, w, -100.0 0.0)) ch:n_ear (e_nclose (w, -100.0 0.0)) nn:m_lp x) ch:a_nd ("no layers: x" ch:t_est x ch:i_s (0 t_ake ls) nn:m_lp x) ch:a_nd ("parameters: 6 + 2 + 2 + 1" ch:t_est 11 ch:i_s nn:p_arameters ls)
+### The research's network: [32,784] -> [32,128] -> [32,10] -> loss []
+big := (e_nclose (784 128 r_eshape 0.001, 128 r_eshape 0.0)) c_at e_nclose (128 10 r_eshape 0.01, 10 r_eshape 0.0)
+inp := 32 784 r_eshape 1.0
+h := nn:d_ense (inp, 784 128 r_eshape 0.001, 128 r_eshape 0.0)
+z := big nn:m_lp inp
+ch:r_eport ("hidden 32 128" ch:t_est 32 128 ch:i_s s_hape h) ch:a_nd ("logits 32 10" ch:t_est 32 10 ch:i_s s_hape z) ch:a_nd ("loss is rank 0" ch:t_est (0 t_ake 1) ch:i_s s_hape z nn:c_rossEntropy 32 r_eshape 1 2 3 4 5 6 7 8 9 10) ch:a_nd ("equal logits: loss log 10" ch:t_est (l_og 10.0) ch:n_ear z nn:c_rossEntropy 32 r_eshape 1 2 3 4 5 6 7 8 9 10) ch:a_nd ("parameters 101770" ch:t_est 101770 ch:i_s nn:p_arameters big)

@@ -1,0 +1,149 @@
+## Neural: activations, softmax, dense layers, an MLP forward pass, losses.
+## Import it with an alias of your choice: "nn:" u_se< "Neural".
+## Put libs/Neural/src on XETAL_PATH ("just path"); the reference is libs/Neural/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array (the Tensor library). A batch of inputs
+## is a matrix, one row per example: the research's network takes a
+## 32 784 batch to 32 128, then to 32 10 logits, then to a rank-0 loss.
+## Functions that work along an axis (softmax, argmax, the losses) use
+## the last axis, the classes, for a tensor of any rank, through
+## X_eTaL's rank form (k 'f r_ank t). The activations return Floats.
+## Only the forward pass is here: there are no gradients.
+
+"tn:" u_se< "Tensor"
+"ct:" u_se< "Contract"
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+### Activations
+
+## r_elu t: each element, or 0 when it is negative (max(0, x)).
+l:r_elu := { t -> 0 m_ax t }
+
+## s_igmoid t: 1 / (1 + e^-x) for each element, between 0 and 1.
+l:s_igmoid := { t ->
+  x := f_loat t
+  1.0 / 1.0 + e_xp n_eg x
+}
+
+## g_elu t: the Gaussian error linear unit in its tanh approximation
+## (as in GPT-2 and BERT, PyTorch gelu with approximate='tanh'):
+## 0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3))).
+l:g_elu := { t ->
+  x := f_loat t
+  0.5 * x * 1.0 + t_anh (s_qrt 2.0 / p_i @) * x + 0.044715 * x * x * x
+}
+
+### Along the last axis
+
+## A vector's softmax: e^(v - max v), divided by its sum.
+h:s_oftmax1 := { v ->
+  e := e_xp v - 'm_ax r_/ v
+  e / '+ r_/ e
+}
+
+## A vector's log softmax: v - max v - log(sum of e^(v - max v)).
+h:l_ogSoftmax1 := { v ->
+  d := v - 'm_ax r_/ v
+  d - l_og '+ r_/ e_xp d
+}
+
+## The position (from 1) of a vector's first largest item.
+h:a_rgmax1 := { v -> f_irst w_here v = 'm_ax r_/ v }
+
+## Stops with a rank error unless t has an axis for name to work along.
+h:a_xisNeeded := { n t ->
+  0 = tn:r_ankOf t ? "rank" []S_IGNAL n c_at " works along the last axis; a scalar has none"
+  t
+}
+
+## s_oftmax t: along the last axis, each row's e^x divided by the row's
+## sum, so every row is positive and sums to 1. The row's maximum is
+## subtracted first, which changes nothing in exact arithmetic and keeps
+## e^x from overflowing (1000 1001 1002 gives what 1 2 3 gives).
+l:s_oftmax := { t ->
+  x := f_loat "s_oftmax" h:a_xisNeeded t
+  1 'h:s_oftmax1 r_ank x
+}
+
+## l_ogSoftmax t: the logarithm of s_oftmax along the last axis,
+## computed without taking the logarithm of a tiny number.
+l:l_ogSoftmax := { t ->
+  x := f_loat "l_ogSoftmax" h:a_xisNeeded t
+  1 'h:l_ogSoftmax1 r_ank x
+}
+
+## a_rgmax t: along the last axis, the position (counted from 1) of
+## each row's largest element, the first if several are equal; the
+## result has one axis fewer (the predicted class of each example).
+l:a_rgmax := { t ->
+  x := "a_rgmax" h:a_xisNeeded t
+  0 = f_irst -1 t_ake s_hape x ? "domain" []S_IGNAL "a_rgmax of an empty axis, shape " c_at h:s_hown s_hape x
+  1 'h:a_rgmax1 r_ank x
+}
+
+### Layers
+
+## d_ense (x, w, b): a fully connected layer, x matmul w plus b on every
+## row: x is a batch (n by i), w the weights (i by o), b the bias (o
+## values), the result n by o. The bias is broadcast over the batch by
+## name (Tensor's b_roadcastTo), never implicitly; a bias of the wrong
+## length is a shape-mismatch, and so are weights whose input length
+## is not x's (from Contract's m_atmul).
+l:d_ense := { (x, w, b) ->
+  y := x ct:m_atmul w
+  o := f_irst -1 t_ake s_hape y
+  n_ot (s_hape b) m_atch 1 r_eshape o ? "shape-mismatch" []S_IGNAL "a bias of shape " c_at (h:s_hown s_hape b) c_at " for a layer of " c_at (f_ormat o) c_at " outputs (weights of shape " c_at (h:s_hown s_hape w) c_at "), which needs shape " c_at f_ormat o
+  y + (s_hape y) tn:b_roadcastTo b
+}
+
+## layers m_lp x: a multilayer perceptron's forward pass. layers is a
+## vector of boxed (weights, bias) tuples, first layer first, as
+## (e_nclose (w1, b1)) c_at e_nclose (w2, b2); each layer is d_ense,
+## followed by r_elu on every layer but the last, whose outputs are the
+## logits. No layers leave x as it is.
+l:m_lp := { ls x ->
+  0 = t_ally ls ? x
+  (w, b) := d_isclose f_irst ls
+  y := l:d_ense (x, w, b)
+  1 = t_ally ls ? y
+  (1 d_rop ls) l:m_lp l:r_elu y
+}
+
+## p_arameters layers: the number of weights and biases in those layers
+## (the elements of every w and b), as a model's parameter count.
+l:p_arameters := { ls ->
+  0 = t_ally ls ? 0
+  (w, b) := d_isclose f_irst ls
+  (tn:s_ize w) + (tn:s_ize b) + l:p_arameters 1 d_rop ls
+}
+
+### Losses
+
+## p m_se y: the mean squared error of predictions p against targets y
+## of the same shape, a rank-0 tensor; shape-mismatch when they differ.
+l:m_se := { p y ->
+  d := p - p tn:r_equireSame y
+  (f_loat '+ r_/ r_avel d * d) / f_loat t_ally r_avel d
+}
+
+## z c_rossEntropy y: the cross-entropy of logits z (one row of class
+## scores per example) against labels y (one class number, counted from
+## 1, per row), averaged over the rows: the mean of -log softmax at each
+## row's label, a rank-0 tensor (PyTorch cross_entropy, its classes
+## counted from 1 here). y has z's shape without its last axis.
+l:c_rossEntropy := { z y ->
+  _ := "c_rossEntropy" h:a_xisNeeded z
+  s := -1 d_rop s_hape z
+  c := f_irst -1 t_ake s_hape z
+  n_ot s m_atch s_hape y ? "shape-mismatch" []S_IGNAL "labels of shape " c_at (h:s_hown s_hape y) c_at " for logits of shape " c_at (h:s_hown s_hape z) c_at ": one label for each row, shape " c_at h:s_hown s
+  k := r_avel y
+  n_ot '& r_/ (k >= 1) & k <= c ? "domain" []S_IGNAL "a label is a class from 1 to " c_at (f_ormat c) c_at ", got " c_at f_ormat k
+  n := t_ally k
+  p := (k + c * (r_ange n) - 1) s_elect r_avel l:l_ogSoftmax z
+  (n_eg '+ r_/ p) / f_loat n
+}

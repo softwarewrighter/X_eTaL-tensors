@@ -1,0 +1,9 @@
+error[shape-mismatch]: shapes 2 and 3 differ
+  --> ../../Tensor/src/Tensor.xtl:61:3
+   |
+61 |   "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown s_hape a) c_at " and " c_at (h:s_hown s_hape b) c_at " differ"
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-mse-shapes.xtl:4:1
+   |
+ 4 | 1.0 2.0 nn:m_se 1.0 2.0 3.0
+   | --------------------------- called from the program here

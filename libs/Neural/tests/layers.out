@@ -1,0 +1,16 @@
+ok: dense by hand
+ok: dense is matmul plus bias rows
+ok: a zero bias is matmul
+3 checks, all passed
+ok: mlp by hand
+ok: mlp is dense relu dense
+ok: one layer: no relu
+ok: no layers: x
+ok: parameters: 6 + 2 + 2 + 1
+5 checks, all passed
+ok: hidden 32 128
+ok: logits 32 10
+ok: loss is rank 0
+ok: equal logits: loss log 10
+ok: parameters 101770
+5 checks, all passed

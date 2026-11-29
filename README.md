@@ -91,7 +91,7 @@ pinned types, reference page and demos:
 | [Tensor](libs/Tensor/docs/README.md) | `tn:` | rank, size, creation, checks, shape transformations, explicit broadcasting |
 | [Layout](libs/Layout/docs/README.md) | `ly:` | flat and strided representations, views without copying, memory sizes |
 | [Contract](libs/Contract/docs/README.md) | `ct:` | dot, outer, matrix products, sums over axes, contraction, einsum (the spec checked when the program is compiled) |
-| Neural | `nn:` | activations, softmax, dense layers, losses |
+| [Neural](libs/Neural/docs/README.md) | `nn:` | activations, softmax, dense layers, an MLP forward pass, losses |
 | Conv | `cv:` | convolution and pooling |
 | Quantize | `qz:` | int8 quantization, LoRA parameter counts |
 

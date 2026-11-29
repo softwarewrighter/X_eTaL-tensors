@@ -1,0 +1,9 @@
+error[shape-mismatch]: contracted lengths 4 and 5 differ: shapes 2 4 and 5 2
+  --> ../../Contract/src/Contract.xtl:59:3
+   |
+59 |   "shape-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat k) c_at " and " c_at (f_ormat j) c_at " differ: " c_at a h:b_oth b
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-mlp-layers.xtl:4:3
+   |
+ 4 | ((e_nclose (3 4 r_eshape 1.0, 4 r_eshape 0.0)) c_at e_nclose (5 2 r_eshape 1.0, 2 r_eshape 0.0)) nn:m_lp 2 3 r_eshape 1.0
+   |   ----------------------------------------------------------------------------------------------------------------------- called from the program here

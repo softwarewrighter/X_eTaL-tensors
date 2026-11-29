@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Neural: an error, as it should be. Run with "just run Neural panic-ce-labels-shape".
+"nn:" u_se< "Neural"
+(2 3 r_eshape 0.0) nn:c_rossEntropy 1 2 3

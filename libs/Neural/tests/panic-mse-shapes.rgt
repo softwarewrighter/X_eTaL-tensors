@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-mse-shapes.xtl"
+exit_code = 1

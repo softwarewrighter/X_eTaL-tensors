@@ -1,0 +1,9 @@
+error[domain]: a_rgmax of an empty axis, shape 2 0
+  --> ../src/Neural.xtl:85:34
+   |
+85 |   0 = f_irst -1 t_ake s_hape x ? "domain" []S_IGNAL "a_rgmax of an empty axis, shape " c_at h:s_hown s_hape x
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-argmax-empty.xtl:4:1
+   |
+ 4 | nn:a_rgmax 2 0 r_eshape 1
+   | ------------------------- called from the program here

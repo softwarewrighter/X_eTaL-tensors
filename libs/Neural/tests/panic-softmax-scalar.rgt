@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-softmax-scalar.xtl"
+exit_code = 1

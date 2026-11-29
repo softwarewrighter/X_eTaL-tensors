@@ -1,0 +1,9 @@
+#!/usr/bin/env xetal
+# Neural: the losses, each a rank-0 tensor, checked against values
+# computed by hand. Run with "just run Neural losses".
+"nn:" u_se< "Neural"
+"ch:" u_se< "Check"
+e := 0 t_ake 1
+z := 2 3 r_eshape 2.0 1.0 0.0 0.0 0.0 3.0
+ch:r_eport ("mse" ch:t_est 1.4166666666666667 ch:n_ear 1.5 2.0 1.0 nn:m_se 1.0 2.0 3.0) ch:a_nd ("mse is rank 0" ch:t_est e ch:i_s s_hape 1.5 2.0 1.0 nn:m_se 1.0 2.0 3.0) ch:a_nd ("mse of equals is 0" ch:t_est 0.0 ch:n_ear z nn:m_se z) ch:a_nd ("mse of Ints" ch:t_est 2.5 ch:n_ear 1 2 nn:m_se 2 4) ch:a_nd ("mse of matrices" ch:t_est 1.0 ch:n_ear z nn:m_se z + 1.0)
+ch:r_eport ("cross-entropy" ch:t_est 0.25126446043267064 ch:n_ear z nn:c_rossEntropy 1 3) ch:a_nd ("cross-entropy is rank 0" ch:t_est e ch:i_s s_hape z nn:c_rossEntropy 1 3) ch:a_nd ("is -log softmax at the label" ch:t_est (n_eg l_og 3 s_elect nn:s_oftmax 0.0 0.0 3.0) ch:n_ear (1 3 r_eshape 0.0 0.0 3.0) nn:c_rossEntropy 1 r_eshape 3) ch:a_nd ("one example: a vector and a label" ch:t_est (n_eg l_og 3 s_elect nn:s_oftmax 0.0 0.0 3.0) ch:n_ear 0.0 0.0 3.0 nn:c_rossEntropy 3) ch:a_nd ("uniform logits: log of the classes" ch:t_est (l_og 4.0) ch:n_ear (3 4 r_eshape 0.0) nn:c_rossEntropy 1 2 4)

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-ce-label-range.xtl"
+exit_code = 1

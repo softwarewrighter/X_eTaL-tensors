@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Neural: an error, as it should be. Run with "just run Neural panic-mse-shapes".
+"nn:" u_se< "Neural"
+1.0 2.0 nn:m_se 1.0 2.0 3.0

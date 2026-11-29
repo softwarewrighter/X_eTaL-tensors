@@ -1,0 +1,11 @@
+l:r_elu : Num a => a -> a
+l:s_igmoid : Num a => a -> Float
+l:g_elu : Num a => a -> Float
+l:s_oftmax : Num a => a -> Float
+l:l_ogSoftmax : Num a => a -> Float
+l:a_rgmax : Num a => a -> Int
+l:d_ense : Num a => (a, a, a) -> a
+l:m_lp : Num a => Box (a, a) -> a -> a
+l:p_arameters : Box (a, b) -> Int
+l:m_se : Num a => a -> a -> Float
+l:c_rossEntropy : Num a => a -> Int -> Float
