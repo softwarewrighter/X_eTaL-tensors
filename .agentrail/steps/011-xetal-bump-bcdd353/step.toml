@@ -1,0 +1,12 @@
+number = 11
+slug = "xetal-bump-bcdd353"
+status = "completed"
+description = "Move the X_eTaL pin (XETAL_COMMIT) from 0249529 to bcdd353 (X_eTaL main 2026-..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T18:40:57"
+completed_at = "2026-11-29T18:41:12"
+commits = [
+    "e912034d4fb9618e07ffbf10f6ff58932709e8e1",
+    "5582624a3d17d96f0964a56de5ed90ac6d3355f7",
+]
