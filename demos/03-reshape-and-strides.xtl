@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+# 03. Reshape and strides: a tensor in memory is one row of elements
+# and a stride for each axis; reshaping and transposing change the
+# strides, not the data. Run with "just demos 03".
+"tn:" u_se< "Tensor"
+"ly:" u_se< "Layout"
+m := 2 3 r_eshape 1 2 3 4 5 6
+### The same six elements in three shapes
+3 2 tn:r_eshapeTo m
+6 tn:r_eshapeTo m
+### Row-major strides: one row down is 3 elements, one column right is 1
+ly:s_trides s_hape m
+ly:a_ddresses ly:v_iew m
+### The transpose is a view with the strides swapped: the same memory, read in another order
+t := ly:t_ransposeView ly:v_iew m
+t
+ly:a_ddresses t
+ly:m_aterialize t
+### A transposed view is not contiguous, so a reshape of it needs a copy first
+ly:c_ontiguous? t

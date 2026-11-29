@@ -1,6 +1,6 @@
 number = 10
 slug = "reference-retro"
-status = "pending"
+status = "in-progress"
 description = "Close Saga 1: top-level demos/ with the numbered educational programs from th..."
 role = "production"
 context_files = []

@@ -140,6 +140,21 @@ checked against the compiler; T1-T3 record what was checked.
   (`ij,jk->ik` to `m_atmul`) is left for later: it would duplicate the
   functions' semantics in the macro, and the general function is the
   reference.
+- **T14 A static site now, the interactive site later** (the user,
+  2026-11-29: "add the static Pages site in step 10"). `scripts/pages.py`
+  (`just pages`) writes `pages/` (gitignored) from tracked files only:
+  the README as the index, each library's reference page, and a page
+  per demo with the program drawn as X_eTaL shows it (`xetal render
+  --html` at the pinned commit) beside the output its baseline
+  recorded, so the site shows nothing the tests do not produce. Plain
+  HTML and CSS, no JavaScript. The gate builds it into a temporary
+  directory and checks that every demo has a page and every link
+  resolves. `just publish` force-pushes `pages/` as one orphan commit to
+  `gh-pages` from a clean, pushed `main` (X_eTaL's own
+  `publish-pages.sh`), which GitHub Pages serves at
+  softwarewrighter.github.io/X_eTaL-tensors. No GitHub Actions: the
+  site needs the pinned xetal, built locally, as X_eTaL's does. Saga 3
+  replaces the demo pages with interactive ones.
 
 ## Library catalog (Saga 1)
 
@@ -152,7 +167,7 @@ checked against the compiler; T1-T3 record what was checked.
 | Conv | `cv:` | 2-D convolution as ML libraries define it (cross-correlation; `f_lip` for the textbook form) with stride, padding, channels and batches, the output-size formula, padding, im2col, max and average pooling | 8 |
 | Quantize | `qz:` | symmetric (-127..127), affine (unsigned 0..255 with a zero point) and per-channel int8 quantization, dequantization, round-half-to-even, the round-trip error; LoRA parameter counts and ratio | 9 |
 
-## Saga 1 -- reference  [ACTIVE]
+## Saga 1 -- reference  [DONE 2026-11-29]
 
 X_eTaL-only reference tensor libraries (the research's phases 1-4),
 showing how far the language goes before any Rust-backed acceleration.
@@ -170,7 +185,49 @@ showing how far the language goes before any Rust-backed acceleration.
 | 9 | quantize | Quantize: int8 quantization and LoRA parameter accounting; the research's LoRA table reproduced (131,072 parameters, 0.78%) |
 | 10 | reference-retro | the numbered educational demos (01 scalar to tensor ... 12 quantization) as programs, the README tour, a static GitHub Pages site generated from the sources and their recorded baselines (the user's choice, 2026-11-29; the interactive site stays Saga 3), a retro, Saga 2's steps |
 
-## Saga 2 -- shape analysis and the inspector
+### Retro
+
+*Delivered.* Six libraries (Tensor, Layout, Contract, Neural, Conv,
+Quantize) with 120 baselines, pinned types for every export, reference
+pages whose every example is recorded output, and 22 demos (the
+research's twelve numbered ones and ten in the libraries), on a static
+site. Every phase-1 to phase-4 item of the research is a function or a
+demo, done in X_eTaL alone, with no new type.
+
+*What X_eTaL did well.*
+- Arrays of any rank are tensors already: a scalar is rank 0 with one
+  element, and `0 t_ake 1` is the scalar's shape. T1 held: no tensor
+  type was ever wanted.
+- The static type says Int or Float and nothing about shape, so one
+  function serves every rank; runtime shape errors, named, were enough.
+- Scalar extension without implicit broadcasting made every
+  broadcast visible in the code (`d_ense`'s bias, the batched matmul).
+- The rank form `k 'f r_ank t` gave "along the last axis, any rank"
+  for free (softmax, argmax, padding); `s_elect` with an index array of
+  any rank gave convolution as one gather and one tensordot.
+- Macros were the right tool for einsum: a malformed spec stops the
+  compiler at the spec (T13), even in code that never runs.
+- The type checker found real bugs: `m_eanAxes` typed Int -> Float, a
+  reversed `m_od`, Int and Float mixed in demos.
+
+*The asks.* X_eTaL: T1 (a comparison in arithmetic leaves the type
+open; `m_ax`/`m_in` instead), T2 (`r_ankOf`, planned upstream), T3
+(a tuple guard with an error branch types `Never`; Layout's
+`h:r_aise`), T4 (no rounding built-in; `qz:r_oundEven`).
+X_eTaL-libraries: L1 (Check on tuples), and the offers L2 to L4.
+
+*What moved.* The X_eTaL pin went 8c49bd8 -> 0249529 -> bcdd353; the
+built-in `r_ank` arrived and the export took the name `r_ankOf`.
+Einsum gained a macro (T13). The live site split into a static site
+now (T14) and the interactive one later.
+
+*What to watch.* Right-to-left evaluation with no precedence was the
+most common source of wrong test expectations (an application not
+parenthesized); `r_/` reduces the first axis, which surprised more
+than once. Both are X_eTaL as designed, not asks; the libraries' doc
+comments show the parentheses.
+
+## Saga 2 -- shape analysis and the inspector  [PROPOSED]
 
 External tooling first (T4): a Rust crate that reads a program through
 X_eTaL's own front end (at the pinned commit) and tracks known shapes
@@ -178,9 +235,23 @@ through the tensor libraries' calls, reporting "contracted lengths 3
 and 5 differ" before the program runs; a tensor inspector (shape,
 rank, element type, bytes, strides, producing operation) for the CLI.
 
+Proposed steps, for the user to confirm or reorder (Saga 3, the
+interactive site, may come first):
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
+| 2 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit (an ask if no API exposes the parsed program) |
+| 3 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |
+| 4 | rules | the shape rules applied to library calls: matmul, broadcasting, contraction, convolution's output size, einsum specs |
+| 5 | diagnostics | errors before the program runs, at the call, in X_eTaL's error format; the panic programs here as its test cases |
+| 6 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
+| 7 | retro | the analyzer on every demo, the page for it, offers and asks |
+
 ## Saga 3 -- the live site
 
-Rust, Yew and WASM, minimal JavaScript, published to GitHub Pages:
+The static site (T14) shows each demo and its recorded output; this
+saga makes it interactive. Rust, Yew and WASM, minimal JavaScript, published to GitHub Pages:
 each demo with its X_eTaL source, inferred types, shapes, equations
 and step-by-step execution; the tensor playground and memory explorer
 of the research first.

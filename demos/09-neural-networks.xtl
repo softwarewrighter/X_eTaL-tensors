@@ -1,0 +1,21 @@
+#!/usr/bin/env xetal
+# 09. A neural network as a succession of tensor shapes: a batch of 32
+# flattened 28 by 28 images (784 values) through a dense layer of 128
+# with ReLU, a dense layer of 10 class scores, and a loss of rank 0.
+# Run with "just demos 09".
+"nn:" u_se< "Neural"
+"tn:" u_se< "Tensor"
+x := 32 784 r_eshape 0.01 * f_loat r_ange 784
+w1 := 784 128 r_eshape 0.001
+w2 := 128 10 r_eshape 0.01 * f_loat r_ange 1280
+h := nn:r_elu nn:d_ense (x, w1, 128 r_eshape 0.0)
+z := nn:d_ense (h, w2, 10 r_eshape 0.0)
+loss := z nn:c_rossEntropy 32 r_eshape 1 2 3 4 5 6 7 8 9 10
+"input   " c_at tn:d_escribe x
+"hidden  " c_at tn:d_escribe h
+"logits  " c_at tn:d_escribe z
+"loss    " c_at tn:d_escribe loss
+### Softmax turns each row of scores into probabilities summing to 1
+"rows sum to 1: " c_at f_ormat '& r_/ 1.0 e_q~ '+ r_/_2 nn:s_oftmax z
+### The parameters: 784 by 128 + 128, then 128 by 10 + 10
+nn:p_arameters (e_nclose (w1, 128 r_eshape 0.0)) c_at e_nclose (w2, 10 r_eshape 0.0)

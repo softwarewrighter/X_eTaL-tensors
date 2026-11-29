@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+# 12. Quantization: Floats stored as 8-bit integers and a scale, a
+# quarter of the memory of FP32, at the cost of a small, bounded error.
+# The type changes from Float to Int only by an explicit call. Run with
+# "just demos 12".
+"qz:" u_se< "Quantize"
+"ly:" u_se< "Layout"
+w := 0.3 -1.0 0.123 0.77 0.0
+### Symmetric: the scale makes the largest magnitude 127
+(q, s) := qz:s_ymmetric w
+q
+s
+### Back to Floats, and the error: at most half a step
+s qz:d_equantize q
+w qz:e_rrors s qz:d_equantize q
+### Affine: all 256 levels for a range that is not centered on 0 (after ReLU)
+qz:a_ffine 0.0 0.5 1.0 2.55 0.1
+### Memory: a 4096 by 4096 matrix at FP32 and at INT8
+32 ly:b_ytes 4096 4096
+8 ly:b_ytes 4096 4096

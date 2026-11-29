@@ -1,0 +1,17 @@
+#!/usr/bin/env xetal
+# 04. Scalar extension and broadcasting: one number extends over any
+# tensor by itself, but two tensors of different shapes never combine
+# silently: the program says how one is broadcast. Run with
+# "just demos 04".
+"tn:" u_se< "Tensor"
+m := 2 3 r_eshape 1 2 3 4 5 6
+### A scalar extends: every element doubled, every element plus 10
+2 * m
+m + 10
+### A bias row added to every row: broadcast by name
+bias := 100 200 300
+m + (s_hape m) tn:b_roadcastTo bias
+### A column added to every column: a length-1 axis repeats
+m + (s_hape m) tn:b_roadcastTo 2 1 r_eshape 10 20
+### The shape two shapes broadcast to, by NumPy's rules
+(8 1 6 1) tn:b_roadcastShape 7 1 5

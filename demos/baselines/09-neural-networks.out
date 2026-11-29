@@ -1,0 +1,6 @@
+input   shape 32 784, rank 2, 25088 elements
+hidden  shape 32 128, rank 2, 4096 elements
+logits  shape 32 10, rank 2, 320 elements
+loss    shape (scalar), rank 0, 1 element
+rows sum to 1: 1
+101770

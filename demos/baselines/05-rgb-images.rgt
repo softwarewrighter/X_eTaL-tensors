@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../05-rgb-images.xtl"
+exit_code = 0

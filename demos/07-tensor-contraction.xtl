@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+# 07. Contraction: the dot product, the outer product and matrix
+# multiplication are one idea, multiplying along paired axes and
+# summing them away; einsum names the axes with letters, and its spec
+# is checked when the program is compiled. Run with "just demos 07".
+"ct:" u_se< "Contract"
+u := 1 2 3
+v := 4 5 6
+a := 2 3 r_eshape 1 2 3 4 5 6
+b := 3 2 r_eshape 1 0 0 1 1 1
+### Dot: [3],[3] -> [], outer: [3],[3] -> [3,3], matmul: [2,3],[3,2] -> [2,2]
+u ct:d_ot v
+u ct:o_uter v
+a ct:m_atmul b
+### The same three in Einstein notation
+"i,i->" ct:e_insum< c"(u, v)"
+"i,j->ij" ct:e_insum< c"(u, v)"
+"ij,jk->ik" ct:e_insum< c"(a, b)"
+### Contraction of any axis pairs (tensordot): axis 2 of a with axis 1 of b is matmul
+(2, 1) ct:c_ontract (a, b)

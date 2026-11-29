@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../06-tensor-arithmetic.xtl"
+exit_code = 0

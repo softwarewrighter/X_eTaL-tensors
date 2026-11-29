@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../03-reshape-and-strides.xtl"
+exit_code = 0

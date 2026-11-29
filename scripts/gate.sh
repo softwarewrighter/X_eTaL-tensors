@@ -3,8 +3,10 @@
 # X_eTaL (scripts/check-xetal.sh) and X_eTaL-libraries
 # (scripts/libraries.sh), the library tooling checking itself
 # (scripts/selftest-libs.sh), every library's baselines and pinned types
-# (scripts/test-libs.sh, reg-rs), every example on a library page found
-# in its baselines (scripts/check-examples.py), American spellings and the CHANGES.md
+# (scripts/test-libs.sh, reg-rs), the numbered demos' baselines
+# (scripts/test-demos.sh), every example on a library page found
+# in its baselines (scripts/check-examples.py), the static site built and
+# its links checked (scripts/pages.py --check), American spellings and the CHANGES.md
 # form (each checker with its self-test first), then ASCII-only markdown
 # for the docs we own.
 #   scripts/gate.sh
@@ -16,7 +18,9 @@ cd "$root"
 echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 "$root/scripts/selftest-libs.sh"
 "$root/scripts/test-libs.sh"
+"$root/scripts/test-demos.sh"
 "$root/scripts/check-examples.py"
+"$root/scripts/pages.py" --check
 "$root/scripts/check-spelling.py" --self-test
 "$root/scripts/check-spelling.py"
 "$root/scripts/check-changes.py" --self-test

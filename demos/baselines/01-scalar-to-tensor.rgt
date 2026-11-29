@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../01-scalar-to-tensor.xtl"
+exit_code = 0

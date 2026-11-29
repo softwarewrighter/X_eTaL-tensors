@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../02-shape-and-rank.xtl"
+exit_code = 0

@@ -372,7 +372,7 @@ repository follows), `../X_eTaL-extensions` and `../X_eTaL-graphics`.
 
 Read before working:
 
-- `docs/plan.md` -- decisions T1-T13, the library catalog and the saga
+- `docs/plan.md` -- decisions T1-T14, the library catalog and the saga
   roadmap (governs)
 - `docs/xetal-asks.md` -- what the tensor libraries need from X_eTaL
 - `docs/xetal-libraries-asks.md` -- what they need from X_eTaL-libraries
@@ -446,7 +446,8 @@ Read before working:
 ## Every step ends with
 
 1. `just gate` passes (the pinned X_eTaL, every library's baselines and
-   pinned types, the spelling and CHANGES checks, markdown).
+   pinned types, the numbered demos' baselines, the site's links, the
+   spelling and CHANGES checks, markdown).
 2. Docs updated: README (catalog), the library's README, its docs page
    and demos, `CHANGES.md`, `docs/plan.md`, the asks docs as needed.
 3. `.gitignore` covers new build output (`git status` shows nothing
@@ -462,7 +463,10 @@ Read before working:
 just                      # list recipes
 just gate                 # the gate
 just test-lib Tensor      # one library's baselines
-just eval "tn:r_ank 2 3 r_eshape 0"   # an expression, every library on XETAL_PATH
+just demos 07             # a numbered demo (demos/); just test-demos, just bless-demos
+just pages                # the static site into pages/ (gitignored), links checked
+just publish              # pages/ to gh-pages (GitHub Pages), from a clean, pushed main
+just eval "tn:r_ankOf 2 3 r_eshape 0"   # an expression, every library on XETAL_PATH
 agentrail status          # current saga state
 agentrail next            # current step + context
 agentrail plan            # the saga plan

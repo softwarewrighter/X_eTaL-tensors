@@ -9,8 +9,12 @@ eXperimental Extensible Typed Array Language -- built from the three
 kinds of value the language already has, scalars, arrays and tuples,
 with no new type: tensor libraries written in X_eTaL, educational
 demos that connect the mathematics to array programs, static types and
-memory layout, and, later, shape analysis, a tensor inspector, a live
-site, and Rust-backed and GPU execution.
+memory layout, and, later, shape analysis, a tensor inspector, an
+interactive site, and Rust-backed and GPU execution.
+
+**Site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
+-- every demo drawn as X_eTaL shows it, beside the output its test
+recorded, and each library's reference page.
 
 ## Two meanings of "tensor"
 
@@ -62,6 +66,51 @@ A single number extends over an array (`2 * M` doubles every
 element); arrays of two different shapes are an error, never silently
 broadcast. Broadcasting is something a program asks for by name.
 
+## A short tour
+
+With `m := 2 3 r_eshape 1 2 3 4 5 6`, `a := 2 3 r_eshape 1 2 3 4 5 6`,
+`b := 3 2 r_eshape 1 0 0 1 1 1`, and the research's 5 by 5 image `img`
+and Laplacian kernel `lap` (each line is from a demo, and its result is
+a recorded test output):
+
+```
+      tn:d_escribe 4 3 32 32 r_eshape 0.0
+shape 4 3 32 32, rank 4, 12288 elements
+      m + (s_hape m) tn:b_roadcastTo 100 200 300
+101 202 303
+104 205 306
+      "ij,jk->ik" ct:e_insum< c"(a, b)"
+ 4  5
+10 11
+      img cv:c_onv2d lap
+-18 27 -18
+ 27  0  27
+-18 27 -18
+      16 qz:l_oraParameters 4096 4096
+131072
+```
+
+## Demos
+
+The research's educational demos, each a short program using the
+libraries (`just demos` runs them all, `just demos 07` one), each with
+its output recorded and checked by the gate:
+
+1. [Scalar to tensor](demos/01-scalar-to-tensor.xtl): a number, a vector, a matrix, a batch of images
+2. [Shape and rank](demos/02-shape-and-rank.xtl): lengths, axes, empty tensors, element types
+3. [Reshape and strides](demos/03-reshape-and-strides.xtl): memory, strides, a transpose that moves no data
+4. [Scalar extension](demos/04-scalar-extension.xtl): one number over a tensor; broadcasting by name
+5. [RGB images](demos/05-rgb-images.xtl): HWC to CHW, gray as a contraction, batches, bytes
+6. [Tensor arithmetic](demos/06-tensor-arithmetic.xtl): elementwise operations and reductions over axes
+7. [Contraction](demos/07-tensor-contraction.xtl): dot, outer, matmul, einsum, tensordot
+8. [Convolution](demos/08-convolution.xtl): the Laplacian kernel, padding, stride, channels, pooling
+9. [Neural networks](demos/09-neural-networks.xtl): 32 784 to 32 128 to 32 10 to a scalar loss
+10. [Transformer tensors](demos/10-transformer-tensors.xtl): attention's Q, K, V, scores and softmax
+11. [LoRA](demos/11-lora.xtl): 131,072 trainable parameters for a 4096 by 4096 matrix, 0.78%
+12. [Quantization](demos/12-quantization.xtl): int8, its scale and its error
+
+Each library has demos of its own, listed on its reference page.
+
 ## Start here
 
 ```sh
@@ -71,7 +120,9 @@ just xetal          # X_eTaL at the known-good commit (XETAL_COMMIT): work/xetal
 just libraries      # X_eTaL-libraries at LIBRARIES_COMMIT: work/libraries
 just eval "s_hape 2 3 r_eshape r_ange 6"   # an expression, every library on XETAL_PATH
 just libs           # the libraries here: name, alias, what
-just gate           # every check: baselines, pinned types, spelling, CHANGES, markdown
+just demos          # the numbered demos
+just pages          # the site, into pages/ (just publish puts it on GitHub Pages)
+just gate           # every check: baselines, pinned types, the site, spelling, CHANGES, markdown
 ```
 
 ([`just`](https://github.com/casey/just) runs the recipes; `just` alone
@@ -81,10 +132,10 @@ baselines; the scripts run Python only through
 programs, put their directories on `XETAL_PATH`:
 `export XETAL_PATH="$(just path)"`.
 
-## Status
+## Libraries
 
-The libraries are being written, one at a time, each with its tests,
-pinned types, reference page and demos:
+Six libraries, each with its tests, pinned types, reference page and
+demos:
 
 | Library | Alias | What |
 | ------- | ----- | ---- |
@@ -102,8 +153,9 @@ libs/<Name>/src/        a library, <Name>.xtl
 libs/<Name>/tests/      reg-rs baselines: test programs, pinned export types, demos
 libs/<Name>/docs/       its reference page
 libs/<Name>/demos/      programs that use it
+demos/                  the numbered demos; demos/baselines/ their recorded outputs
 templates/Library/      what just new-lib starts a library from
-scripts/                the gate, the tests, the pinned clones
+scripts/                the gate, the tests, the site, the pinned clones
 docs/                   the plan, the asks, the research
 ```
 

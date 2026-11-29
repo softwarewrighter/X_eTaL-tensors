@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../12-quantization.xtl"
+exit_code = 0

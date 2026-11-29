@@ -24,7 +24,7 @@ xetal-version: xetal
 check-xetal:
     scripts/check-xetal.sh
 
-# Evaluate an expression with the known-good xetal, every library on XETAL_PATH: just eval "tn:r_ank 2 3 r_eshape 0"
+# Evaluate an expression with the known-good xetal, every library on XETAL_PATH: just eval "tn:r_ankOf 2 3 r_eshape 0"
 eval expr:
     @scripts/xt eval --ascii -e "$1"
 
@@ -67,6 +67,26 @@ test-lib name:
 # Create missing baselines and accept new output for one library (review the diff!)
 bless name:
     XETAL_BLESS=1 scripts/test-libs.sh "$1"
+
+# Run the numbered educational demos (or one, by number): just demos 07
+demos num="":
+    @cd demos && for p in ${1:-[0-9][0-9]}-*.xtl; do [ -n "$1" ] || echo "== $p"; ../scripts/xt run "$p"; done
+
+# Test the numbered demos with reg-rs (demos/baselines/)
+test-demos:
+    scripts/test-demos.sh
+
+# Create missing baselines and accept new output for the numbered demos (review the diff!)
+bless-demos:
+    XETAL_BLESS=1 scripts/test-demos.sh
+
+# Build the static site into pages/ (untracked) from the sources and their recorded outputs, and check its links
+pages:
+    scripts/pages.py
+
+# Publish pages/ to the gh-pages branch (GitHub Pages), from a clean, pushed main; --dry-run builds the commit only
+publish *ARGS:
+    scripts/publish-pages.sh {{ARGS}}
 
 # American spellings only: every tracked file we own, British forms flagged
 spelling:

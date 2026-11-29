@@ -15,6 +15,7 @@ repro or example, and the workaround in use.
 | T1 | open (X_eTaL-libraries X17; upstream step 197 (T10, D204) answered part of it, a comparison's number in a function's result is Int, but at 0249529 and again at bcdd353 `{ p q -> (p = 1) * q }` is still `(Num a, Num b, Truthy b) => a -> b -> b`) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
 | T2 | open (decided upstream: B30, step 219; not built at 0249529 nor at bcdd353, where `r_ankOf` is still error[unknown-builtin]) | feature | `r_ankOf t`, the number of axes (`t_ally s_hape t`): X_eTaL's `r_ank` became the rank form (`k 'f r_ank x`, step 148), so Tensor's export of that name would shadow a built-in | Tensor | `tn:r_ankOf`, spelled as the decided built-in; removed when it lands |
 | T3 | open (new at 0249529: the Never type, step 199, T11, D205; not at 8c49bd8, where `[]S_IGNAL` was `Any a => ... -> a`; still so at bcdd353) | bug | A guard whose value is a tuple, with an error (`[]S_IGNAL`, `p_anic<`) on another branch, types every part of the tuple `Never`: `u:g_ := { a b -> 1 = 1 ? (a, b); "x" []S_IGNAL "y" }` is `Never -> Never -> (Never, Never)` (expected `a -> b -> (a, b)`); the program still runs. An array result is fine (`{ a -> 1 = 1 ? a; ... }` is `a -> a`) | Layout (every function returning a view) | raise through `h:r_aise := { v (c, m) -> _ := c []S_IGNAL m; v }`, typed as returning v, so the guard's branches agree |
+| T4 | open (found at bcdd353) | feature | A rounding built-in: `r_ound 2.5` is `error[unknown-builtin]: there is no built-in r_ound`; `f_loor` and `c_eiling` exist. Quantization rounds to the nearest integer, and ML libraries round a half to the even integer (PyTorch `round`, NumPy `rint`), which does not drift upward on average. A built-in would say which halves rule it follows | Quantize | `qz:r_oundEven`, built from `f_loor`, `m_od` and comparisons through `m_ax`/`m_in` (T1): `f + (d > 0.5) m_ax (d = 0.5) m_in f m_od 2` with `f := f_loor x`, `d := x - f_loat f` |
 
 ## Checked and not needed
 
@@ -28,3 +29,10 @@ what X_eTaL already does (checked at 8c49bd8, again at 0249529 and at bcdd353):
   destructured by `(s, d) := ...` and in lambda parameters.
 - Permuting axes by a runtime value: `t_ranspose` takes its
   permutation as an ordinary Int vector.
+- Working along the last axis of any rank: the rank form `1 'f r_ank t`
+  (Neural's softmax and argmax, Conv's padding).
+- A list of differently shaped layers: a vector of boxed tuples,
+  `(e_nclose (w1, b1)) c_at e_nclose (w2, b2)`, opened by `d_isclose`;
+  and recursion over it by a function calling itself (Neural's m_lp).
+- Gathering many windows at once: `s_elect` with an index array of any
+  rank gives a result of that shape (Conv's index tensor).

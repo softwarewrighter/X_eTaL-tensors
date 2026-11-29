@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# 10. Transformer tensors: self-attention on a batch of 2 sequences of
+# 4 tokens, 2 heads of dimension 3. Queries, keys and values are
+# [B,H,T,D]; the scores Q K^T / sqrt(D) are [B,H,T,T]; softmax over the
+# last axis weighs the values. Run with "just demos 10".
+"tn:" u_se< "Tensor"
+"ct:" u_se< "Contract"
+"nn:" u_se< "Neural"
+q := 2 2 4 3 r_eshape 0.1 * f_loat r_ange 48
+k := 2 2 4 3 r_eshape 0.05 * f_loat r_ange 48
+v := 2 2 4 3 r_eshape f_loat r_ange 48
+### K^T: swap the last two axes
+kt := 1 2 4 3 tn:p_ermute k
+s_hape kt
+### Scores: one T by T matrix per batch item and head
+s := (q ct:b_atchMatmul kt) / s_qrt 3.0
+s_hape s
+### Attention weights: each row a probability distribution over the tokens
+a := nn:s_oftmax s
+"every row sums to 1: " c_at f_ormat '& r_/ r_avel 1.0 e_q~ '+ r_/_4 a
+### The output: the values weighted, back to [B,H,T,D]
+o := a ct:b_atchMatmul v
+s_hape o
+### The same scores in Einstein notation, for batch item 1 and head 1
+q11 := 1 s_elect 1 s_elect q
+k11 := 1 s_elect 1 s_elect k
+e := ("td,sd->ts" ct:e_insum2 ((q11, k11)))
+s_hape e
+"the same as the batched product: " c_at f_ormat '& r_/ r_avel (e / s_qrt 3.0) e_q~ 1 s_elect 1 s_elect s
+

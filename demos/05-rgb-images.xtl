@@ -1,0 +1,18 @@
+#!/usr/bin/env xetal
+# 05. RGB images: a color image is a rank-3 tensor. Stored height,
+# width, channels (HWC) it moves to channels first (CHW) for a
+# convolution; a batch adds an axis in front. Run with "just demos 05".
+"tn:" u_se< "Tensor"
+"ct:" u_se< "Contract"
+"ly:" u_se< "Layout"
+### A 2 by 3 image, HWC: each pixel's red, green and blue
+hwc := 2 3 3 r_eshape 255 0 0  0 255 0  0 0 255  255 255 0  0 255 255  255 255 255
+tn:d_escribe hwc
+### Channels first: the red, green and blue planes
+chw := 3 1 tn:m_oveAxis hwc
+chw
+### Gray as a weighted sum over the channel axis (a contraction)
+(1, 1) ct:c_ontract (0.299 0.587 0.114, f_loat chw)
+### A batch of 8 such images, and the bytes of 8 photos of 224 by 224 at 8 bits
+tn:d_escribe 1 tn:i_nsertAxis chw
+8 ly:b_ytes 8 3 224 224

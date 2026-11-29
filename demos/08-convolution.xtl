@@ -1,0 +1,16 @@
+#!/usr/bin/env xetal
+# 08. Convolution: a kernel slides over an image, each output the sum
+# of the kernel times the window under it (cross-correlation, as ML
+# libraries define it). Run with "just demos 08".
+"cv:" u_se< "Conv"
+### The research's case: a 5 by 5 image, the Laplacian kernel, stride 1, no padding -> 3 by 3
+img := 5 5 r_eshape 0 0 0 0 0  0 0 9 0 0  0 9 9 9 0  0 0 9 0 0  0 0 0 0 0
+lap := 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+img cv:c_onv2d lap
+### Padding 1 keeps the size; stride 2 halves it
+s_hape 1 1 cv:c_onv (img, lap)
+s_hape 2 1 cv:c_onv (img, lap)
+### Channels and batches: [B,3,H,W] with weights [O,3,KH,KW] -> [B,O,Hout,Wout]
+s_hape 1 1 cv:c_onv (2 3 8 8 r_eshape 1.0, 4 3 3 3 r_eshape 0.1)
+### Max pooling halves each side
+2 2 cv:m_axPool 4 4 r_eshape r_ange 16
