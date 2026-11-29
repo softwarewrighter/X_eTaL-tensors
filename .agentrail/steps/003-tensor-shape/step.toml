@@ -1,9 +1,10 @@
 number = 3
 slug = "tensor-shape"
-status = "in-progress"
+status = "completed"
 description = "Tensor: shape transformations (tests first; axes count from 1, runtime axes b..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-28T18:01:32"
 task_type = "lib"
-commits = []
+commits = ["994051d5b23e4c5856b0cd37d5939a11d25bb4a3"]

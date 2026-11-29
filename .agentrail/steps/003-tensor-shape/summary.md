@@ -1,0 +1,1 @@
+Tensor shape functions: r_eshapeTo, f_latten, s_queeze, i_nsertAxis, r_emoveAxis, p_ermute, m_oveAxis, b_roadcastShape, b_roadcastTo, e_xpandAs, r_epeatAxis; 40 checks, 11 panic tests, demo, page; ask T1 filed. Gate passes.
