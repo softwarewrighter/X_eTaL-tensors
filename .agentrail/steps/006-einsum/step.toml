@@ -1,9 +1,10 @@
 number = 6
 slug = "einsum"
-status = "in-progress"
+status = "completed"
 description = "Contract: einsum for one and two operands from a spec string ('ij,jk->ik', 'i..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T10:00:51"
 task_type = "lib"
-commits = []
+commits = ["e8c2d144bc75f641e956c4445fa01b395147275f"]

@@ -1,0 +1,1 @@
+Einsum: macro e_insum< validates spec at compile time (bad-einsum at the spec, even in uncalled code) and dispatches to e_insum1/e_insum2 (general index-grid evaluator, runtime shape checks); s_pecProblem shared checker; T13 decision recorded; 17 spec checks, macro expansion baselines, 8 error programs. Gate passes.
