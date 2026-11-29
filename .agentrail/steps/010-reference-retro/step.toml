@@ -1,9 +1,10 @@
 number = 10
 slug = "reference-retro"
-status = "in-progress"
+status = "completed"
 description = "Close Saga 1: top-level demos/ with the numbered educational programs from th..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T12:54:45"
 task_type = "plan"
-commits = []
+commits = ["4dce25e6c7c0acd40a7a6ec2ddcffa16aac28d98"]
