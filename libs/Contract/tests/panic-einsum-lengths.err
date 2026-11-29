@@ -1,0 +1,9 @@
+error[shape-mismatch]: letter j has lengths 3 and 4: shapes 2 3 and 4 2
+   --> ../src/Contract.xtl:201:20
+    |
+201 |   0 < t_ally bad ? "shape-mismatch" []S_IGNAL "letter " c_at ((f_irst bad) s_elect x c_at y) c_at " has lengths " c_at (f_ormat (f_irst bad) s_elect P s_elect len) c_at " and " c_at (f_ormat (f_irst bad) s_elect V) c_at ": " c_at a h:b_oth b
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-einsum-lengths.xtl:4:1
+    |
+  4 | "ij,jk->ik" ct:e_insum2 (2 3 r_eshape 1, 4 2 r_eshape 1)    # j is 3 in one, 4 in the other
+    | -------------------------------------------------------- called from the program here

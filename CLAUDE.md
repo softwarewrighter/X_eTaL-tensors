@@ -372,7 +372,7 @@ repository follows), `../X_eTaL-extensions` and `../X_eTaL-graphics`.
 
 Read before working:
 
-- `docs/plan.md` -- decisions T1-T12, the library catalog and the saga
+- `docs/plan.md` -- decisions T1-T13, the library catalog and the saga
   roadmap (governs)
 - `docs/xetal-asks.md` -- what the tensor libraries need from X_eTaL
 - `docs/xetal-libraries-asks.md` -- what they need from X_eTaL-libraries

@@ -1,6 +1,6 @@
 number = 6
 slug = "einsum"
-status = "pending"
+status = "in-progress"
 description = "Contract: einsum for one and two operands from a spec string ('ij,jk->ik', 'i..."
 role = "production"
 context_files = []

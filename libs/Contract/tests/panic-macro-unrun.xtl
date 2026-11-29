@@ -1,0 +1,8 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-macro-unrun".
+"ct:" u_se< "Contract"
+_ := p_rint! "running"                       # printed only if the program runs
+a := 2 2 r_eshape 1
+## A function nothing calls: its bad spec still stops the compiler.
+u:n_ever := { t -> "ij,jk->ik,i" ct:e_insum< c"(t, t)" }
+"ij,jk->ik" ct:e_insum< c"(a, a)"

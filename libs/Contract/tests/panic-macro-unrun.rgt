@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-macro-unrun.xtl"
+exit_code = 1

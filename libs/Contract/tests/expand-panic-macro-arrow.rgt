@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand panic-macro-arrow.xtl"
+exit_code = 1

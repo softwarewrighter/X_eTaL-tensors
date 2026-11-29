@@ -1,0 +1,9 @@
+error[bad-einsum]: a spec gives its output after ->, like ij,jk->ik: got ij,jk
+   --> ../src/Contract.xtl:191:33
+    |
+191 |   0 < t_ally l:s_pecProblem s ? "bad-einsum" []S_IGNAL l:s_pecProblem s
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-einsum-runtime-spec.xtl:5:1
+    |
+  5 | "ij,jk" ct:e_insum2 (2 2 r_eshape 1, 2 2 r_eshape 1)      # the function finds it only when it runs
+    | ---------------------------------------------------- called from the program here

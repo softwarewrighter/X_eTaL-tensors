@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Contract: the e_insum< macro, its spec checked when the program is
+# compiled; each call becomes the e_insum1 or e_insum2 call its spec's
+# terms ask for (expand-einsum-macro.rgt pins what each becomes).
+# Run with "just run Contract einsum-macro".
+"ct:" u_se< "Contract"
+"ch:" u_se< "Check"
+a := 2 3 r_eshape r_ange 6
+b := 3 4 r_eshape r_ange 12
+q := 3 3 r_eshape r_ange 9
+ch:r_eport ("matmul" ch:t_est (a ct:m_atmul b) ch:i_s "ij,jk->ik" ct:e_insum< c"(a, b)") ch:a_nd ("trace" ch:t_est 15 ch:i_s "ii->" ct:e_insum< c"q") ch:a_nd ("transpose" ch:t_est (o_\ a) ch:i_s "ij->ji" ct:e_insum< c"a") ch:a_nd ("an expression operand" ch:t_est 91 ch:i_s "ij,ij->" ct:e_insum< c"(a, 2 3 r_eshape r_ange 6)")

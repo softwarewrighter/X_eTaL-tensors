@@ -1,0 +1,5 @@
+error[bad-einsum]: only lowercase letters name axes, and a comma parts two terms: got " " in i J->i
+ --> panic-macro-letter.xtl:5:1
+  |
+5 | "i J->i" ct:e_insum< c"a"                  # letters only
+  | ^^^^^^^^

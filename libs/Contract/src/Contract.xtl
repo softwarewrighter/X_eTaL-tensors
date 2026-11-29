@@ -130,3 +130,91 @@ l:c_ontract := { (xa, xb) (a, b) ->
   y := (k c_at '* r_/ fb s_elect sb) r_eshape (q c_at fb) tn:p_ermute b
   ((fa s_elect sa) c_at fb s_elect sb) r_eshape x '+ '* i_nner y
 }
+
+### Einsum
+
+## The lowercase letters, which name axes in a spec.
+h:l_etters := { @ -> []U_CHAR 97 + o_ffsets 26 }
+
+## The character c in double quotes, for a message.
+h:q_uoted := { c -> (f_irst "\"") c_at c c_at f_irst "\"" }
+
+## Where "->" starts in the spec s (none, one, or more positions).
+h:a_rrows := { s -> w_here (-1 d_rop s = f_irst "-") & 1 d_rop s = f_irst ">" }
+
+## s_pecProblem spec: "" for a well-formed einsum spec, else what is
+## wrong with it, found from the text alone: one or two terms of
+## lowercase letters, a comma between them, "->", the output's letters,
+## each in some term and none twice. The e_insum< macro rejects a spec
+## with it when the program is compiled; e_insum1 and e_insum2 when
+## they run.
+l:s_pecProblem := { s ->
+  p := h:a_rrows s
+  0 = t_ally p ? "a spec gives its output after ->, like ij,jk->ik: got " c_at s
+  1 < t_ally p ? "a spec has one ->, got " c_at s
+  l := (-1 + f_irst p) t_ake s
+  o := (1 + f_irst p) d_rop s
+  0 < t_ally w_here n_ot l m_ember? (h:l_etters @) c_at "," ? "only lowercase letters name axes, and a comma parts two terms: got " c_at (h:q_uoted f_irst (n_ot l m_ember? (h:l_etters @) c_at ",") r_eplicate l) c_at " in " c_at s
+  0 < t_ally w_here n_ot o m_ember? h:l_etters @ ? "only lowercase letters name the output's axes: got " c_at (h:q_uoted f_irst (n_ot o m_ember? h:l_etters @) r_eplicate o) c_at " in " c_at s
+  2 < 1 + t_ally w_here l = f_irst "," ? "one or two terms before ->, got " c_at (f_ormat 1 + t_ally w_here l = f_irst ",") c_at " in " c_at s
+  0 < t_ally w_here n_ot o m_ember? l ? "output letter " c_at (f_irst (n_ot o m_ember? l) r_eplicate o) c_at " is in no term of " c_at s
+  (t_ally o) != t_ally u_nique o ? "an output letter is written twice in " c_at s
+  ""
+}
+
+## The parts of a well-formed spec: (first term, second term or "",
+## output, number of terms).
+h:p_arts := { s ->
+  k := f_irst h:a_rrows s
+  l := (k - 1) t_ake s
+  c := w_here l = f_irst ","
+  x := (-1 + f_irst c c_at 1 + t_ally l) t_ake l
+  ((x, (1 + t_ally x) d_rop l), (k + 1) d_rop s, 1 + t_ally c)
+}
+
+## The row-major strides of the shape s; none for a scalar.
+h:s_trides := { s -> (n_eg t_ally s) t_ake (1 d_rop r_ev '* s_\ r_ev s) c_at 1 }
+
+## spec e_insum2 (a, b): Einstein summation of two tensors (NumPy and
+## PyTorch einsum with an explicit output): each letter names an axis,
+## a letter in both terms pairs those axes, a letter not in the output
+## is summed, and the output's letters give its axes in their order.
+## "ij,jk->ik" is m_atmul, "i,i->" d_ot, "i,j->ij" o_uter, "bij,bjk->bik"
+## b_atchMatmul. Computed over the grid of every letter's index: each
+## operand's elements gathered by their letters' indexes (a letter
+## repeated in a term reads its diagonal), multiplied, and summed over
+## the letters not in the output. A malformed spec is bad-einsum (the
+## e_insum< macro finds it at compile time instead); a letter whose
+## lengths differ is shape-mismatch, a term with other than its
+## operand's rank in letters rank.
+l:e_insum2 := { s (a, b) ->
+  0 < t_ally l:s_pecProblem s ? "bad-einsum" []S_IGNAL l:s_pecProblem s
+  ((x, y), o, n) := h:p_arts s
+  2 != n ? "bad-einsum" []S_IGNAL "e_insum2 takes a spec with two terms, like ij,jk->ik: got " c_at s
+  (t_ally x) != tn:r_ankOf a ? "rank" []S_IGNAL "term " c_at x c_at " has " c_at (f_ormat t_ally x) c_at " letters for a tensor of shape " c_at h:s_hown s_hape a
+  (t_ally y) != tn:r_ankOf b ? "rank" []S_IGNAL "term " c_at y c_at " has " c_at (f_ormat t_ally y) c_at " letters for a tensor of shape " c_at h:s_hown s_hape b
+  L := u_nique x c_at y
+  P := L i_ndexOf x c_at y
+  V := (s_hape a) c_at s_hape b
+  len := (P i_ndexOf r_ange t_ally L) s_elect V
+  bad := w_here V != P s_elect len
+  0 < t_ally bad ? "shape-mismatch" []S_IGNAL "letter " c_at ((f_irst bad) s_elect x c_at y) c_at " has lengths " c_at (f_ormat (f_irst bad) s_elect P s_elect len) c_at " and " c_at (f_ormat (f_irst bad) s_elect V) c_at ": " c_at a h:b_oth b
+  r := (L i_ndexOf o) c_at w_here n_ot L m_ember? o
+  g := r s_elect len
+  d := g e_ncode o_ffsets '* r_/ g
+  va := (1 + (h:s_trides s_hape a) '+ '* i_nner (r i_ndexOf L i_ndexOf x) s_elect d) s_elect r_avel a
+  vb := (1 + (h:s_trides s_hape b) '+ '* i_nner (r i_ndexOf L i_ndexOf y) s_elect d) s_elect r_avel b
+  k := t_ally o
+  (k t_ake g) r_eshape '+ r_/_2 (('* r_/ k t_ake g) c_at '* r_/ k d_rop g) r_eshape va * vb
+}
+
+## spec e_insum1 t: Einstein summation of one tensor: "ii->" is the
+## trace, "ii->i" the diagonal, "ij->ji" the transpose, "ij->j" the sum
+## of the rows, "ijk->" the sum of all. Computed as e_insum2 with a
+## second operand of rank 0, the number 1.
+l:e_insum1 := { s t ->
+  0 < t_ally l:s_pecProblem s ? "bad-einsum" []S_IGNAL l:s_pecProblem s
+  ((x, y), o, n) := h:p_arts s
+  1 != n ? "bad-einsum" []S_IGNAL "e_insum1 takes a spec with one term, like ij->ji: got " c_at s
+  (x c_at ",->" c_at o) l:e_insum2 (t, 1)
+}

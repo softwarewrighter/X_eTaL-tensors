@@ -1,0 +1,5 @@
+error[bad-einsum]: a spec gives its output after ->, like ij,jk->ik: got ij,jk
+ --> panic-macro-arrow.xtl:5:1
+  |
+5 | "ij,jk" ct:e_insum< c"(a, a)"                # stops the compiler: no arrow
+  | ^^^^^^^

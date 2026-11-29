@@ -1,0 +1,9 @@
+error[bad-einsum]: e_insum2 takes a spec with two terms, like ij,jk->ik: got ij->ji
+   --> ../src/Contract.xtl:193:12
+    |
+193 |   2 != n ? "bad-einsum" []S_IGNAL "e_insum2 takes a spec with two terms, like ij,jk->ik: got " c_at s
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-einsum-terms.xtl:4:1
+    |
+  4 | "ij->ji" ct:e_insum2 (2 2 r_eshape 1, 2 2 r_eshape 1)     # one term, two operands
+    | ----------------------------------------------------- called from the program here

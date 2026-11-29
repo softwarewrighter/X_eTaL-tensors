@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Contract: einsum, the functions, each spec checked against the
+# function it equals. Run with "just run Contract einsum".
+"ct:" u_se< "Contract"
+"tn:" u_se< "Tensor"
+"ch:" u_se< "Check"
+u := 1 2 3
+w := 4 5 6
+a := 2 3 r_eshape r_ange 6
+b := 3 4 r_eshape r_ange 12
+q := 3 3 r_eshape r_ange 9
+x := 8 2 3 r_eshape r_ange 48
+y := 8 3 4 r_eshape r_ange 96
+c := 2 3 4 r_eshape r_ange 24
+### Two operands
+ch:r_eport ("ij,jk->ik is matmul" ch:t_est (a ct:m_atmul b) ch:i_s "ij,jk->ik" ct:e_insum2 (a, b)) ch:a_nd ("i,i-> is dot" ch:t_est (u ct:d_ot w) ch:i_s "i,i->" ct:e_insum2 (u, w)) ch:a_nd ("i,j->ij is outer" ch:t_est (u ct:o_uter w) ch:i_s "i,j->ij" ct:e_insum2 (u, w)) ch:a_nd ("i,i->i is hadamard" ch:t_est (u ct:h_adamard w) ch:i_s "i,i->i" ct:e_insum2 (u, w)) ch:a_nd ("bij,bjk->bik is batched matmul" ch:t_est (x ct:b_atchMatmul y) ch:i_s "bij,bjk->bik" ct:e_insum2 (x, y)) ch:a_nd ("ij,kj->ik is a times b's transpose" ch:t_est (a ct:m_atmul o_\ 4 3 r_eshape r_ange 12) ch:i_s "ij,kj->ik" ct:e_insum2 (a, 4 3 r_eshape r_ange 12)) ch:a_nd ("ijk,kl->ijl is tensordot" ch:t_est ((3, 1) ct:c_ontract (c, 4 5 r_eshape r_ange 20)) ch:i_s "ijk,kl->ijl" ct:e_insum2 (c, 4 5 r_eshape r_ange 20)) ch:a_nd ("ij,ij-> sums the products" ch:t_est 91 ch:i_s "ij,ij->" ct:e_insum2 (a, a)) ch:a_nd ("the output order is the spec's: ij,jk->ki" ch:t_est (o_\ a ct:m_atmul b) ch:i_s "ij,jk->ki" ct:e_insum2 (a, b))
+### One operand
+ch:r_eport ("ii-> is the trace" ch:t_est 15 ch:i_s "ii->" ct:e_insum1 q) ch:a_nd ("ii->i is the diagonal" ch:t_est 1 5 9 ch:i_s "ii->i" ct:e_insum1 q) ch:a_nd ("ij->ji is the transpose" ch:t_est (o_\ a) ch:i_s "ij->ji" ct:e_insum1 a) ch:a_nd ("ij->j sums the rows" ch:t_est (1 ct:s_umAxes a) ch:i_s "ij->j" ct:e_insum1 a) ch:a_nd ("ijk-> sums all" ch:t_est 300 ch:i_s "ijk->" ct:e_insum1 c) ch:a_nd ("ijk->kij permutes" ch:t_est (3 1 2 tn:p_ermute c) ch:i_s "ijk->kij" ct:e_insum1 c) ch:a_nd ("ij->ij is the identity" ch:t_est a ch:i_s "ij->ij" ct:e_insum1 a) ch:a_nd ("a scalar: ->" ch:t_est 7 ch:i_s "->" ct:e_insum1 7)
+### The checker the macro uses: "" for a good spec, else what is wrong
+ct:s_pecProblem "ij,jk->ik"
+ct:s_pecProblem "ij,jk"
+ct:s_pecProblem "iJ->i"
+ct:s_pecProblem "i,j,k->ijk"
+ct:s_pecProblem "ij->k"
+ct:s_pecProblem "ij->ii"
+ct:s_pecProblem "i->j->i"

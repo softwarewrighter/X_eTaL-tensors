@@ -108,6 +108,37 @@ checked against the compiler; T1-T3 record what was checked.
   (the user's choice). `CHANGES.md` gets a line per commit. Docs are
   ASCII-only markdown; American spellings only. User-facing docs say
   what and how; saga and step talk lives only in this file.
+- **T13 Einsum: a macro that checks the spec, over functions that
+  compute it** (the user, 2026-11-29: "if a macro has benefits, such
+  as earlier detection of bad code, prefer it").
+
+  *The problem.* An einsum spec (`"ij,jk->ik"`) is a small language
+  inside a string: terms of axis letters, a comma between operands, an
+  arrow, the output's letters. Two kinds of error are possible. A
+  malformed spec (no arrow, a character that is not a letter, three
+  terms, an output letter in no term or written twice) is visible in
+  the text alone. A shape error (a letter whose lengths differ between
+  operands, a term with more letters than its operand has axes) needs
+  the operands' shapes, which X_eTaL knows only when the program runs
+  (T2: ranks and lengths are not in types).
+
+  | Choice | For | Against |
+  | ------ | --- | ------- |
+  | A function, `spec ct:e_insum2 (a, b)` | a spec may be computed; one implementation; no macro machinery | a malformed spec is found only when that line runs -- in a branch the tests miss, or never; the error points into the library, not at the spec |
+  | A macro, `spec ct:e_insum< c"a, b"` | a malformed spec stops the compiler at the spec's own file, line and column (X_eTaL now locates a macro's error there), even in code that never runs; the spec's term count picks the one-operand or two-operand function, which a function could not (no dispatch, T11); `xetal expand` shows the plain call each spec becomes | the spec must be written out, not computed; parsing code in a `.xtlm`; shape errors are still found when the program runs |
+  | Both | the macro for every spec written out, the functions for computed specs and as the one definition of what a spec means | two names to learn |
+
+  *Decision: both.* `m:e_insum<` (X_eTaL-libraries' macro rule 2:
+  check an embedded notation when the program is compiled) validates
+  the spec with the same exported checker the functions use
+  (`ct:s_pecProblem`), rejects a malformed one with `error[bad-einsum]`
+  at the spec, and expands to `ct:e_insum1` or `ct:e_insum2`, which
+  check the shapes when they run. The arrow is required (NumPy's
+  implicit output is not supported: the output is always said).
+  Lowering a spec at compile time to the specific function it equals
+  (`ij,jk->ik` to `m_atmul`) is left for later: it would duplicate the
+  functions' semantics in the macro, and the general function is the
+  reference.
 
 ## Library catalog (Saga 1)
 
@@ -132,7 +163,7 @@ showing how far the language goes before any Rust-backed acceleration.
 | 3 | tensor-shape | Tensor: reshape with an inferred length, flatten, squeeze, insert and remove axes, move and permute axes, explicit broadcasting |
 | 4 | layout | Layout: flat and strided tuples, strides, offsets, views, materialization, contiguity, memory sizes |
 | 5 | contract | Contract: Hadamard, dot, outer, matmul, batched matmul, sum over axes, contraction |
-| 6 | einsum | Contract: einsum for one and two operands from a spec string (a macro only if it checks the spec at compile time) |
+| 6 | einsum | Contract: einsum for one and two operands from a spec string; the `e_insum<` macro checks the spec at compile time (T13) |
 | 7 | neural | Neural: activations, softmax, dense layers, MLP forward, losses |
 | 8 | convolution | Conv: 2-D convolution and pooling, single and multi-channel, batched |
 | 9 | quantize | Quantize: int8 quantization and LoRA parameter accounting |

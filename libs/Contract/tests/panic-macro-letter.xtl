@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-macro-letter".
+"ct:" u_se< "Contract"
+a := 2 2 r_eshape 1
+"i J->i" ct:e_insum< c"a"                  # letters only

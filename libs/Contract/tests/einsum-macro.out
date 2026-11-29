@@ -1,0 +1,5 @@
+ok: matmul
+ok: trace
+ok: transpose
+ok: an expression operand
+4 checks, all passed

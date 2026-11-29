@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-einsum-rank.xtl"
+exit_code = 1

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-einsum-lengths".
+"ct:" u_se< "Contract"
+"ij,jk->ik" ct:e_insum2 (2 3 r_eshape 1, 4 2 r_eshape 1)    # j is 3 in one, 4 in the other

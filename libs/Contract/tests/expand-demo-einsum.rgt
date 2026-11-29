@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand ../demos/einsum.xtl"
+exit_code = 0

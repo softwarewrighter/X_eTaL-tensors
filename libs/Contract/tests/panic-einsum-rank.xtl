@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-einsum-rank".
+"ct:" u_se< "Contract"
+"ij->ji" ct:e_insum1 1 2 3                                # two letters, one axis

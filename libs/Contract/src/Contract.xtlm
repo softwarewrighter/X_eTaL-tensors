@@ -1,0 +1,31 @@
+## Contract: its macro library -- e_insum<, an einsum spec checked when the program is compiled.
+## Imported with the functions, under one alias: "ct:" u_se< "Contract".
+## A macro is a function from the source text written left and right of
+## its call to the source that replaces the call, run before the program
+## is compiled (X_eTaL MC10). Names with m: are macros; those under h: are
+## private to this file.
+##
+## Why a macro (docs/plan.md T13; X_eTaL-libraries' macro rule 2, an
+## embedded notation checked at compile time): a malformed spec stops
+## the compiler at the spec itself, even in code that never runs, where
+## the functions e_insum1 and e_insum2 would find it only when called;
+## and the spec's number of terms picks which of the two the call
+## becomes, which no function can do. Shapes are still checked when the
+## program runs, by the function the call becomes.
+
+"cc:" u_se< "Contract.xtl"                   # this library's functions, by path (MC23)
+
+## The number of terms in a well-formed spec: 1, or 2 with a comma.
+h:t_erms := { s -> 1 + t_ally w_here s = f_irst "," }
+
+## "spec" ct:e_insum< c"(a, b)": the spec checked by ct:s_pecProblem when
+## the program is compiled -- a malformed one stops the compiler at the
+## spec, error[bad-einsum] -- then written as "spec" ct:e_insum1 (a)
+## for a spec with one term, "spec" ct:e_insum2 ((a, b)) for two. The
+## right side is the operands as code, a code string: one tensor, or a
+## tuple of two.
+## takes: text code
+m:e_insum< := { s c ->
+  0 < t_ally cc:s_pecProblem s ? "bad-einsum left" []R_EJECT cc:s_pecProblem s
+  (f_irst "\"") c_at s c_at (f_irst "\"") c_at " m:e_insum" c_at (f_ormat h:t_erms s) c_at " (" c_at c c_at ")"
+}

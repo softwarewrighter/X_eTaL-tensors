@@ -48,6 +48,46 @@ product `C_ik = A_ij B_jk` and the trace `A_ii`.
 | `axes ct:m_eanAxes t` | `Num a => Int -> a -> Float` | the mean over those axes |
 | `(axesA, axesB) ct:c_ontract (a, b)` | `Num a => (Int, Int) -> (a, a) -> a` | the sum over each pair of axes (NumPy `tensordot`): a's other axes, then b's |
 
+### Einsum
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `"spec" ct:e_insum< c"(a, b)"` | a macro | the spec checked when the program is compiled, then the call below that its terms ask for |
+| `spec ct:e_insum2 (a, b)` | `Num a => Char -> (a, a) -> a` | Einstein summation of two tensors |
+| `spec ct:e_insum1 t` | `Num a => Char -> a -> a` | Einstein summation of one tensor |
+| `ct:s_pecProblem spec` | `Char -> Char` | `""` for a well-formed spec, else what is wrong with it |
+
+A spec is one or two terms of lowercase letters, a comma between
+them, `->` and the output's letters. Each letter names an axis; a
+letter in both terms pairs those axes (their lengths must match); a
+letter left out of the output is summed; the output's letters give its
+axes in their order; a letter repeated in one term reads its diagonal.
+The arrow is required: the output is always said, never inferred.
+
+| Spec | Equals |
+| ---- | ------ |
+| `ij,jk->ik` | `ct:m_atmul` |
+| `i,i->` | `ct:d_ot` |
+| `i,j->ij` | `ct:o_uter` |
+| `i,i->i` | `ct:h_adamard` |
+| `bij,bjk->bik` | `ct:b_atchMatmul` |
+| `ijk,kl->ijl` | `(3, 1) ct:c_ontract` |
+| `ii->` | the trace |
+| `ii->i` | the diagonal |
+| `ij->ji` | `o_\` |
+| `ij->j` | `1 ct:s_umAxes` |
+
+**Write a spec with the macro.** `"ij,jk->ik" ct:e_insum< c"(a, b)"`
+checks the spec when the program is compiled: a malformed spec stops
+the compiler with `error[bad-einsum]` underlining the spec, even in a
+function that is never called, and a correct one becomes
+`"ij,jk->ik" ct:e_insum2 ((a, b))` (one operand, `c"t"`, becomes
+`ct:e_insum1`): `xetal expand` shows it. The operands are a code
+string, one tensor or a tuple of two. The function the call becomes
+checks the shapes when it runs, since X_eTaL knows shapes only then.
+Use `ct:e_insum1` and `ct:e_insum2` directly only for a spec computed
+while the program runs; they check it then.
+
 Both tensors of a product have one element type: X_eTaL does not mix
 Int and Float, so `f_loat` one of them first.
 
@@ -86,6 +126,27 @@ From `../tests/examples.xtl` (each also checked in
 2 3 5
 ```
 
+Einsum, from the same program (each spec also checked against the
+function it equals in `../tests/einsum.xtl` and, through the macro, in
+`../tests/einsum-macro.xtl`):
+
+```
+      "ij,jk->ik" ct:e_insum2 (2 3 r_eshape r_ange 6, 3 2 r_eshape r_ange 6)
+22 28
+49 64
+      "ii->" ct:e_insum1 3 3 r_eshape r_ange 9
+15
+      "ij->ji" ct:e_insum1 2 3 r_eshape r_ange 6
+1 4
+2 5
+3 6
+      "ij,jk->ik" ct:e_insum< c"(2 3 r_eshape r_ange 6, 3 2 r_eshape r_ange 6)"
+22 28
+49 64
+      ct:s_pecProblem "ij,jk->il"
+output letter l is in no term of ij,jk->il
+```
+
 The errors, from the `../tests/panic-*.xtl` programs:
 
 ```
@@ -111,10 +172,41 @@ error[shape-mismatch]: contracted lengths 3 and 4 differ: shapes 2 3 and 4 2
 error[length-mismatch]: c_ontract pairs axes, one of a with one of b: got 2 and 1
 ```
 
+Einsum's errors. The macro's stop the compiler, at the spec, before
+anything runs:
+
+```
+      "ij,jk" ct:e_insum< c"(a, a)"
+error[bad-einsum]: a spec gives its output after ->, like ij,jk->ik: got ij,jk
+      "ij,jk->il" ct:e_insum< c"(a, a)"
+error[bad-einsum]: output letter l is in no term of ij,jk->il
+      "i J->i" ct:e_insum< c"a"
+error[bad-einsum]: only lowercase letters name axes, and a comma parts two terms: got " " in i J->i
+      u:n_ever := { t -> "ij,jk->ik,i" ct:e_insum< c"(t, t)" }
+error[bad-einsum]: only lowercase letters name the output's axes: got "," in ij,jk->ik,i
+```
+
+The functions' are found when the call runs:
+
+```
+      "ij,jk" ct:e_insum2 (2 2 r_eshape 1, 2 2 r_eshape 1)
+error[bad-einsum]: a spec gives its output after ->, like ij,jk->ik: got ij,jk
+      "ij,jk->ik" ct:e_insum2 (2 3 r_eshape 1, 4 2 r_eshape 1)
+error[shape-mismatch]: letter j has lengths 3 and 4: shapes 2 3 and 4 2
+      "ij->ji" ct:e_insum1 1 2 3
+error[rank]: term ij has 2 letters for a tensor of shape 3
+      "ij->ji" ct:e_insum2 (2 2 r_eshape 1, 2 2 r_eshape 1)
+error[bad-einsum]: e_insum2 takes a spec with two terms, like ij,jk->ik: got ij->ji
+```
+
 ## Demos
 
 - [`demos/operations.xtl`](../demos/operations.xtl): the table above,
   each row computed, and contraction giving the matrix and dot products.
+- [`demos/einsum.xtl`](../demos/einsum.xtl): matrix and dot products,
+  outer product, trace, diagonal, transpose and column sums, each one
+  spec checked when the program is compiled; and a spec computed at run
+  time, given to the function.
 
 ## Provenance
 
@@ -123,6 +215,9 @@ Written for X_eTaL-tensors from the documented behavior of NumPy
 tuple of axes, `tensordot`) and PyTorch (`mul`, `dot`, `outer`, `mm`,
 `bmm`, `tensordot`), and the research behind this repository
 (`docs/research.txt`, section 8, demo 3: tensor operations and
-contractions). `m_atmul` is X_eTaL's inner product `'+ '* i_nner`;
+contractions, and its suggestion of Einstein notation); einsum after
+NumPy's and PyTorch's `einsum` with an explicit output. Why einsum has
+a macro: docs/plan.md T13 (a spec is checked when the program is
+compiled, X_eTaL-libraries' macro rule 2). `m_atmul` is X_eTaL's inner product `'+ '* i_nner`;
 `c_ontract` is one matrix product after a permute and a reshape, as
 `tensordot` is usually computed.

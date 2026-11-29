@@ -8,3 +8,6 @@ l:m_axAxes : Num a => Int -> a -> a
 l:m_inAxes : Num a => Int -> a -> a
 l:m_eanAxes : Num a => Int -> a -> Float
 l:c_ontract : Num a => (Int, Int) -> (a, a) -> a
+l:s_pecProblem : Char -> Char
+l:e_insum2 : Num a => Char -> (a, a) -> a
+l:e_insum1 : Num a => Char -> a -> a

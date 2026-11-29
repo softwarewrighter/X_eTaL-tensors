@@ -1,0 +1,5 @@
+error[bad-einsum]: only lowercase letters name the output's axes: got "," in ij,jk->ik,i
+ --> panic-macro-unrun.xtl:7:20
+  |
+7 | u:n_ever := { t -> "ij,jk->ik,i" ct:e_insum< c"(t, t)" }
+  |                    ^^^^^^^^^^^^^

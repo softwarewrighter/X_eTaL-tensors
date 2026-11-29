@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-macro-arrow".
+"ct:" u_se< "Contract"
+a := 2 2 r_eshape 1
+"ij,jk" ct:e_insum< c"(a, a)"                # stops the compiler: no arrow

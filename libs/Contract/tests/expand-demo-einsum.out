@@ -1,0 +1,27 @@
+#!/usr/bin/env xetal
+# Einstein summation: one notation for every product in this library.
+# A letter names an axis; a letter in two terms pairs those axes; a
+# letter missing from the output is summed. The specs are checked when
+# the program is compiled (try changing one to "ij,jk->il").
+# Run with "just demo Contract einsum".
+"ct:" u_se< "Contract"
+a := 2 3 r_eshape r_ange 6
+b := 3 2 r_eshape r_ange 6
+q := 3 3 r_eshape r_ange 9
+v := 1 2 3
+### ij,jk->ik: C_ik = sum over j of A_ij B_jk, the matrix product
+"ij,jk->ik" ct:e_insum2 ((a, b))
+### i,i->: the dot product, a rank-0 result
+"i,i->" ct:e_insum2 ((v, v))
+### i,j->ij: the outer product
+"i,j->ij" ct:e_insum2 ((v, v))
+### ii->: the trace, the sum of the diagonal; ii->i: the diagonal itself
+"ii->" ct:e_insum1 (q)
+"ii->i" ct:e_insum1 (q)
+### ij->ji: the transpose; ij->j: the sum down each column
+"ij->ji" ct:e_insum1 (a)
+"ij->j" ct:e_insum1 (a)
+### A spec computed while the program runs goes to the function itself, checked when it runs
+s := "ij,jk" c_at "->ik"
+s ct:e_insum2 (a, b)
+

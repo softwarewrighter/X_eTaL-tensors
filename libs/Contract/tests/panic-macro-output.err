@@ -1,0 +1,5 @@
+error[bad-einsum]: output letter l is in no term of ij,jk->il
+ --> panic-macro-output.xtl:5:1
+  |
+5 | "ij,jk->il" ct:e_insum< c"(a, a)"            # l is in no term
+  | ^^^^^^^^^^^

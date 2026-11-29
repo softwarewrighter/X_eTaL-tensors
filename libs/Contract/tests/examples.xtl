@@ -13,3 +13,8 @@ s_hape (8 2 3 r_eshape 1) ct:b_atchMatmul 8 3 4 r_eshape 1
 1 ct:m_eanAxes 2 3 r_eshape r_ange 6
 (2, 1) ct:c_ontract (2 3 r_eshape r_ange 6, 3 2 r_eshape 1)
 s_hape (3, 1) ct:c_ontract (2 3 4 r_eshape 1, 4 5 r_eshape 1)
+"ij,jk->ik" ct:e_insum2 (2 3 r_eshape r_ange 6, 3 2 r_eshape r_ange 6)
+"ii->" ct:e_insum1 3 3 r_eshape r_ange 9
+"ij->ji" ct:e_insum1 2 3 r_eshape r_ange 6
+"ij,jk->ik" ct:e_insum< c"(2 3 r_eshape r_ange 6, 3 2 r_eshape r_ange 6)"
+ct:s_pecProblem "ij,jk->il"

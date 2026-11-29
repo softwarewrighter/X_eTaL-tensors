@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Contract: an error, as it should be. Run with "just run Contract panic-einsum-runtime-spec".
+"ct:" u_se< "Contract"
+_ := p_rint! "running"                       # printed only if the program runs
+"ij,jk" ct:e_insum2 (2 2 r_eshape 1, 2 2 r_eshape 1)      # the function finds it only when it runs

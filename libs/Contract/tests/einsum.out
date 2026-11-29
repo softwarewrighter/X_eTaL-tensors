@@ -1,0 +1,26 @@
+ok: ij,jk->ik is matmul
+ok: i,i-> is dot
+ok: i,j->ij is outer
+ok: i,i->i is hadamard
+ok: bij,bjk->bik is batched matmul
+ok: ij,kj->ik is a times b's transpose
+ok: ijk,kl->ijl is tensordot
+ok: ij,ij-> sums the products
+ok: the output order is the spec's: ij,jk->ki
+9 checks, all passed
+ok: ii-> is the trace
+ok: ii->i is the diagonal
+ok: ij->ji is the transpose
+ok: ij->j sums the rows
+ok: ijk-> sums all
+ok: ijk->kij permutes
+ok: ij->ij is the identity
+ok: a scalar: ->
+8 checks, all passed
+
+a spec gives its output after ->, like ij,jk->ik: got ij,jk
+only lowercase letters name axes, and a comma parts two terms: got "J" in iJ->i
+one or two terms before ->, got 3 in i,j,k->ijk
+output letter k is in no term of ij->k
+an output letter is written twice in ij->ii
+a spec has one ->, got i->j->i

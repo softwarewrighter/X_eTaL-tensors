@@ -1,0 +1,9 @@
+error[rank]: term ij has 2 letters for a tensor of shape 3
+   --> ../src/Contract.xtl:194:32
+    |
+194 |   (t_ally x) != tn:r_ankOf a ? "rank" []S_IGNAL "term " c_at x c_at " has " c_at (f_ormat t_ally x) c_at " letters for a tensor of shape " c_at h:s_hown s_hape a
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-einsum-rank.xtl:4:1
+    |
+  4 | "ij->ji" ct:e_insum1 1 2 3                                # two letters, one axis
+    | -------------------------- called from the program here
