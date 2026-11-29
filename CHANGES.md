@@ -20,10 +20,15 @@ TAG` gives its notes).
 
 | Version | Commit | Date | Built against X_eTaL | What |
 | ------- | ------ | ---- | -------------------- | ---- |
-| (untagged) | main | since 2026-11-28 | 8c49bd8 | everything below |
+| (untagged) | main | since 2026-11-28 | 0249529 (8c49bd8 until 2026-11-29) | everything below |
+
+## 2026-11-29
+
+- 09:44 `vendor` XETAL_COMMIT 8c49bd8 to 0249529 (X_eTaL main 2026-11-29, 93 commits; the user: pick up the latest fixes): the rank form, mix, amend, n-wise reduction, without and enlist, a_ssert< that stops and c_heck<, the Never type, the debugger. Every library baseline unchanged but one collision: X_eTaL's new built-in `r_ank` (the rank form) is the name of Tensor's rank export, renamed `tn:r_ankOf` after X_eTaL's decided built-in (B30, not yet built; ask T2: the export goes when it lands); the rebased baselines differ only by the name and two error columns (reviewed). scripts/libs.py check (in the gate) now fails an export named like a built-in, so the next pin move finds such a collision itself. Ask T1 rechecked: still open at 0249529. X_eTaL-libraries' Check runs unchanged. docs/plan.md T1 and T9, the Versions table and docs/xetal-asks.md updated.
 
 ## 2026-11-28
 
+- 18:01 `chore` agentrail: step 3 (tensor-shape) complete.
 - 18:01 `lib` Tensor shapes and explicit broadcasting (Saga 1 step 3, tensor-shape), tests first (40 checks in tests/shape.xtl, against hand-written values or the native operation each equals): r_eshapeTo (one -1 inferred; never repeats or drops an element), f_latten, s_queeze, i_nsertAxis, r_emoveAxis, p_ermute (PyTorch's order; the built-in t_ranspose takes the inverse, documented), m_oveAxis, b_roadcastShape, b_roadcastTo (NumPy's rules, by index arithmetic for every rank: e_ncode of each target index, offsets by strides with 0 on a repeated axis), e_xpandAs, r_epeatAxis; runtime axes by t_ranspose (plan T5); an axis given as a vector is an axis error of our own, not X_eTaL's not-a-scalar. The tests caught two right-to-left parsing bugs (s_queeze and r_emoveAxis reshaped before replicating; s_queeze typed Int -> Int). Eleven new panic programs; demos/reshape-and-broadcast.xtl (HWC to CHW, a bias row broadcast by name); the page's Shapes and Broadcasting sections with every example in tests/examples.xtl. Ask T1 filed (an open comparison type, X_eTaL-libraries X17): b_roadcastShape computes with m_ax and m_in instead.
 - 17:54 `chore` agentrail: step 2 (tensor-core) complete.
 - 17:53 `lib` Tensor (Saga 1 step 2, tensor-core): libs/Tensor, alias tn:, tests first with Check (X_eTaL-libraries): r_ank, s_ize, s_calar?, a_xes, d_escribe, s_ameShape?, r_equireSame, f_ill, z_eros, z_erosF, o_nes, o_nesF, a_range, f_romData; scalars, one-element tensors and empty axes tested explicitly; one length alone is a one-axis shape, as r_eshape takes it; every error names its shapes (`[]S_IGNAL` with xetal's own codes: shape-mismatch, length-mismatch, rank, domain), five panic programs; demos/scalar-to-tensor.xtl (the research's table); the reference page, with every example in tests/examples.xtl; scripts/check-examples.py (copied from X_eTaL-libraries) in the gate: a page cannot show a result its baselines do not hold. README catalog links the page.

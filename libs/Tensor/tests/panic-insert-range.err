@@ -1,7 +1,7 @@
 error[axis]: a new axis goes at position 1 to 3 of a rank-2 tensor, got 4
-   --> ../src/Tensor.xtl:172:3
+   --> ../src/Tensor.xtl:175:3
     |
-172 |   "axis" []S_IGNAL "a new axis goes at position 1 to " c_at (f_ormat r + 1) c_at " of a rank-" c_at (f_ormat r) c_at " tensor, got " c_at f_ormat a
+175 |   "axis" []S_IGNAL "a new axis goes at position 1 to " c_at (f_ormat r + 1) c_at " of a rank-" c_at (f_ormat r) c_at " tensor, got " c_at f_ormat a
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-insert-range.xtl:4:1
     |

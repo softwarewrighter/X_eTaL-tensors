@@ -1,7 +1,7 @@
 error[length-mismatch]: shape 2 2 has 4 places for 6 elements
-   --> ../src/Tensor.xtl:145:3
+   --> ../src/Tensor.xtl:148:3
     |
-145 |   "length-mismatch" []S_IGNAL "shape " c_at (h:s_hown z) c_at " has " c_at (f_ormat '* r_/ z) c_at " places for " c_at (f_ormat n) c_at h:e_lements n
+148 |   "length-mismatch" []S_IGNAL "shape " c_at (h:s_hown z) c_at " has " c_at (f_ormat '* r_/ z) c_at " places for " c_at (f_ormat n) c_at h:e_lements n
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-reshape-places.xtl:4:1
     |

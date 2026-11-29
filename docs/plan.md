@@ -23,7 +23,7 @@ checked against the compiler; T1-T3 record what was checked.
 - **T1 No tensor type.** A tensor is an X_eTaL array: X_eTaL arrays
   are already rectangular and of any rank, so the research's
   "Approach A" holds with nothing added. A number is a rank-0 tensor
-  as it stands. Checked at XETAL_COMMIT 8c49bd8:
+  as it stands. Checked at XETAL_COMMIT 8c49bd8, and again at 0249529:
 
   | Expression | Result | Meaning |
   | ---------- | ------ | ------- |
@@ -83,8 +83,9 @@ checked against the compiler; T1-T3 record what was checked.
   written from documented behavior (NumPy, PyTorch, APL, the research)
   and cited, never copied.
 - **T9 Pinned dependencies.** X_eTaL is used only at `XETAL_COMMIT`
-  (8c49bd8, the commit X_eTaL-libraries and X_eTaL-extensions are
-  pinned to, so their libraries run unchanged) and X_eTaL-libraries
+  (0249529, X_eTaL main of 2026-11-29, moved from 8c49bd8 for the
+  latest fixes; X_eTaL-libraries' Check runs unchanged on it) and
+  X_eTaL-libraries
   only at `LIBRARIES_COMMIT` (c7e812e): `just xetal` and
   `just libraries` clone them into `work/` (gitignored); never edit a
   clone. The libraries used from there are listed in

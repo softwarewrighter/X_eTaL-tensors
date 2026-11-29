@@ -1,8 +1,8 @@
 error[rank]: f_ill takes one value, got shape 2
-  --> ../src/Tensor.xtl:74:20
+  --> ../src/Tensor.xtl:77:22
    |
-74 |   0 != l:r_ank v ? "rank" []S_IGNAL "f_ill takes one value, got shape " c_at h:s_hown s_hape v
-   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |   0 != l:r_ankOf v ? "rank" []S_IGNAL "f_ill takes one value, got shape " c_at h:s_hown s_hape v
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-fill-rank.xtl:4:1
    |
  4 | 2 2 tn:f_ill 1 2                  # fill takes one value

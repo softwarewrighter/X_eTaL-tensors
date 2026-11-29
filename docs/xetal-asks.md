@@ -4,7 +4,7 @@ Features the tensor libraries need that X_eTaL does not have yet, and
 bugs they uncovered. This repository does not change X_eTaL: each ask
 is filed here (and taken to `../X_eTaL`), the library uses the
 workaround noted below or waits, and the workaround is removed when
-the ask lands in the known-good commit (`XETAL_COMMIT`, now 8c49bd8).
+the ask lands in the known-good commit (`XETAL_COMMIT`, now 0249529).
 
 Each entry: status (open, filed, landed, dropped), kind (feature, bug,
 speed or question), which library or libraries need it, why, a minimal
@@ -12,12 +12,13 @@ repro or example, and the workaround in use.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-| T1 | open (the same as X_eTaL-libraries X17, filed there; unanswered upstream at 8c49bd8) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
+| T1 | open (X_eTaL-libraries X17; upstream step 197 (T10, D204) answered part of it, a comparison's number in a function's result is Int, but at 0249529 `{ p q -> (p = 1) * q }` is still `(Num a, Num b, Truthy b) => a -> b -> b`) | question | A comparison's result has an open numeric type (`(Num b, Truthy b)`), so a shape computed with one infers a result type the caller must fix: `p + (p = 1) * q - p` (the broadcast length) made `tn:b_roadcastShape` `(Num a, Truthy a) => a -> a -> a` | Tensor | the same length by `m_ax` and `m_in` only, `(p m_ax q) * 1 m_in p m_in q`: `Num a => a -> a -> a` |
+| T2 | open (decided upstream: B30, step 219; not built at 0249529) | feature | `r_ankOf t`, the number of axes (`t_ally s_hape t`): X_eTaL's `r_ank` became the rank form (`k 'f r_ank x`, step 148), so Tensor's export of that name would shadow a built-in | Tensor | `tn:r_ankOf`, spelled as the decided built-in; removed when it lands |
 
 ## Checked and not needed
 
 What the research (docs/research.txt) expected might be missing, and
-what X_eTaL 8c49bd8 already does:
+what X_eTaL already does (checked at 8c49bd8 and again at 0249529):
 
 - A typed empty shape: `0 t_ake 1` (or `0 r_eshape 0`) is an empty
   Int vector, and `(0 t_ake 1) r_eshape 7.0` is the scalar 7.0.

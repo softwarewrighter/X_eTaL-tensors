@@ -1,7 +1,7 @@
 error[domain]: a length is 0 or more, got shape 2 -1
-  --> ../src/Tensor.xtl:66:3
+  --> ../src/Tensor.xtl:69:3
    |
-66 |   "domain" []S_IGNAL "a length is 0 or more, got shape " c_at f_ormat s
+69 |   "domain" []S_IGNAL "a length is 0 or more, got shape " c_at f_ormat s
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-zeros-negative.xtl:4:1
    |

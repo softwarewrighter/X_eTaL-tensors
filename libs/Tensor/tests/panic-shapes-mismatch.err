@@ -1,7 +1,7 @@
 error[shape-mismatch]: shapes 2 3 and 4 do not broadcast: lengths 3 and 4 at axis 2
-   --> ../src/Tensor.xtl:221:3
+   --> ../src/Tensor.xtl:224:3
     |
-221 |   "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown r_avel a) c_at " and " c_at (h:s_hown r_avel b) c_at " do not broadcast: lengths " c_at (f_ormat i s_elect p) c_at " and " c_at (f_ormat i s_elect q) c_at " at axis " c_at f_ormat i
+224 |   "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown r_avel a) c_at " and " c_at (h:s_hown r_avel b) c_at " do not broadcast: lengths " c_at (f_ormat i s_elect p) c_at " and " c_at (f_ormat i s_elect q) c_at " at axis " c_at f_ormat i
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-shapes-mismatch.xtl:4:1
     |

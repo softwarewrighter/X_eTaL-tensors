@@ -1,4 +1,4 @@
-l:r_ank : a -> Int
+l:r_ankOf : a -> Int
 l:s_ize : a -> Int
 l:s_calar? : Truthy b => a -> b
 l:a_xes : a -> Int

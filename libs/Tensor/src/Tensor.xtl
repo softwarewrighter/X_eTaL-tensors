@@ -22,8 +22,11 @@ h:e_lements := { n -> 1 = n ? " element"; " elements" }
 
 ### Inspection
 
-## r_ank t: the number of axes; 0 for a scalar (PyTorch dim, NumPy ndim).
-l:r_ank := { t -> t_ally s_hape t }
+## r_ankOf t: the number of axes; 0 for a scalar (PyTorch dim, NumPy ndim).
+## X_eTaL has decided on a built-in of this name and meaning (B30, not
+## yet built at XETAL_COMMIT; docs/xetal-asks.md T2): this export goes
+## when it lands. (The built-in r_ank is the rank form, k 'f r_ank x.)
+l:r_ankOf := { t -> t_ally s_hape t }
 
 ## s_ize t: the number of elements, the product of the shape: 1 for a
 ## scalar (the product of no lengths), 0 when an axis is empty
@@ -31,17 +34,17 @@ l:r_ank := { t -> t_ally s_hape t }
 l:s_ize := { t -> '* r_/ s_hape t }
 
 ## s_calar? t: whether t has rank 0.
-l:s_calar? := { t -> 0 = l:r_ank t }
+l:s_calar? := { t -> 0 = l:r_ankOf t }
 
-## a_xes t: the axis numbers 1 to r_ank t (none for a scalar), as the
+## a_xes t: the axis numbers 1 to r_ankOf t (none for a scalar), as the
 ## functions that take an axis count them.
-l:a_xes := { t -> r_ange l:r_ank t }
+l:a_xes := { t -> r_ange l:r_ankOf t }
 
 ## d_escribe t: one line saying what t is: its shape, rank and number
 ## of elements.
 l:d_escribe := { t ->
   n := l:s_ize t
-  "shape " c_at (h:s_hown s_hape t) c_at ", rank " c_at (f_ormat l:r_ank t) c_at ", " c_at (f_ormat n) c_at h:e_lements n
+  "shape " c_at (h:s_hown s_hape t) c_at ", rank " c_at (f_ormat l:r_ankOf t) c_at ", " c_at (f_ormat n) c_at h:e_lements n
 }
 
 ### Checks
@@ -71,7 +74,7 @@ h:s_hapeOk := { s ->
 ## shape f_ill v: a tensor of that shape, every element v (a scalar;
 ## NumPy full). The empty shape gives the scalar v.
 l:f_ill := { s v ->
-  0 != l:r_ank v ? "rank" []S_IGNAL "f_ill takes one value, got shape " c_at h:s_hown s_hape v
+  0 != l:r_ankOf v ? "rank" []S_IGNAL "f_ill takes one value, got shape " c_at h:s_hown s_hape v
   (h:s_hapeOk s) r_eshape v
 }
 
@@ -96,7 +99,7 @@ l:a_range := { n -> o_ffsets n }
 ## has places; length-mismatch otherwise, where r_eshape would repeat
 ## or drop items (PyTorch tensor(data).reshape).
 l:f_romData := { s d ->
-  1 != l:r_ank d ? "rank" []S_IGNAL "f_romData takes a vector of data, got shape " c_at h:s_hown s_hape d
+  1 != l:r_ankOf d ? "rank" []S_IGNAL "f_romData takes a vector of data, got shape " c_at h:s_hown s_hape d
   n := '* r_/ h:s_hapeOk s
   n = t_ally d ? s r_eshape d
   "length-mismatch" []S_IGNAL (f_ormat t_ally d) c_at " values for shape " c_at (h:s_hown s) c_at " (" c_at (f_ormat n) c_at " places)"
@@ -162,7 +165,7 @@ l:f_latten := { t -> r_avel t }
 l:s_queeze := { t -> (((s_hape t) != 1) r_eplicate s_hape t) r_eshape t }
 
 ## axis i_nsertAxis t: t with a new length-1 axis at that position, 1
-## to r_ank t + 1 (PyTorch unsqueeze, NumPy expand_dims); the elements
+## to r_ankOf t + 1 (PyTorch unsqueeze, NumPy expand_dims); the elements
 ## do not move.
 l:i_nsertAxis := { a t ->
   s := s_hape t
@@ -187,15 +190,15 @@ l:r_emoveAxis := { a t ->
 ## p_ermute t is (g_rade perm) t_ranspose t.
 l:p_ermute := { p t ->
   q := r_avel p
-  (r_ange l:r_ank t) m_atch s_ort q ? (g_rade q) t_ranspose t
-  "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat l:r_ank t) c_at " once, got " c_at f_ormat q
+  (r_ange l:r_ankOf t) m_atch s_ort q ? (g_rade q) t_ranspose t
+  "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat l:r_ankOf t) c_at " once, got " c_at f_ormat q
 }
 
 ## from to m_oveAxis t: t with axis from moved to position to, the
 ## other axes in their order (NumPy moveaxis, PyTorch movedim).
 l:m_oveAxis := { ft t ->
   2 != t_ally r_avel ft ? "length-mismatch" []S_IGNAL "m_oveAxis takes two axes, from and to, got " c_at f_ormat ft
-  r := l:r_ank t
+  r := l:r_ankOf t
   f := r h:a_xisOk f_irst r_avel ft
   d := r h:a_xisOk f_irst 1 d_rop r_avel ft
   o := ((r_ange r) != f) r_eplicate r_ange r
@@ -244,7 +247,7 @@ l:e_xpandAs := { a b -> (s_hape a) l:b_roadcastTo b }
 ## times (NumPy repeat with an axis; 0 empties the axis).
 l:r_epeatAxis := { an t ->
   2 != t_ally r_avel an ? "length-mismatch" []S_IGNAL "r_epeatAxis takes an axis and a count, got " c_at f_ormat an
-  r := l:r_ank t
+  r := l:r_ankOf t
   a := r h:a_xisOk f_irst r_avel an
   n := f_irst 1 d_rop r_avel an
   n < 0 ? "domain" []S_IGNAL "a count is 0 or more, got " c_at f_ormat n

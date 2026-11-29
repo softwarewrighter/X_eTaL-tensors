@@ -28,7 +28,7 @@ as `r_eshape` takes it (`tn:z_eros 3`), and the empty shape, written
 
 | Function | Type | What |
 | -------- | ---- | ---- |
-| `tn:r_ank t` | `a -> Int` | the number of axes; 0 for a scalar |
+| `tn:r_ankOf t` | `a -> Int` | the number of axes; 0 for a scalar |
 | `tn:s_ize t` | `a -> Int` | the number of elements: the product of the shape, 1 for a scalar, 0 with an empty axis |
 | `tn:s_calar? t` | `Truthy b => a -> b` | whether t has rank 0 |
 | `tn:a_xes t` | `a -> Int` | the axis numbers, 1 to the rank |
@@ -82,6 +82,11 @@ The rules are NumPy's: `m + (s_hape m) tn:b_roadcastTo bias` adds a
 bias row to every row of m, where NumPy would write `m + bias` and
 broadcast without being asked.
 
+`tn:r_ankOf` is spelled as X_eTaL's planned built-in for the same thing
+(its decision B30, not yet built at the pinned commit) and will give
+way to it; X_eTaL's own `r_ank` is the rank form, `k 'f r_ank x`, which
+applies a function to each rank-k cell.
+
 The built-in `r_equireShape` checks a tensor against a shape written
 out (`2 3 r_equireShape t`), and `xetal lint` reads it as a fact
 about t's shape from there on.
@@ -92,7 +97,7 @@ From `../tests/core.xtl`, each checked against the value written out
 (`ok: ...` is the Check library's report):
 
 ```
-      tn:r_ank 7.0
+      tn:r_ankOf 7.0
 0
       tn:s_ize 4 3 3 4 r_eshape 0.0
 144

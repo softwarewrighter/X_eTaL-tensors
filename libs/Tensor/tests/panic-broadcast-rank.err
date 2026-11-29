@@ -1,7 +1,7 @@
 error[rank]: broadcasting never removes an axis: shape 2 3 to 3
-   --> ../src/Tensor.xtl:234:27
+   --> ../src/Tensor.xtl:237:27
     |
-234 |   (t_ally v) > t_ally z ? "rank" []S_IGNAL "broadcasting never removes an axis: shape " c_at (h:s_hown v) c_at " to " c_at h:s_hown z
+237 |   (t_ally v) > t_ally z ? "rank" []S_IGNAL "broadcasting never removes an axis: shape " c_at (h:s_hown v) c_at " to " c_at h:s_hown z
     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-broadcast-rank.xtl:4:1
     |

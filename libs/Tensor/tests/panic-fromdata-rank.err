@@ -1,9 +1,9 @@
 error[rank]: f_romData takes a vector of data, got shape 2 2
-  --> ../src/Tensor.xtl:99:20
-   |
-99 |   1 != l:r_ank d ? "rank" []S_IGNAL "f_romData takes a vector of data, got shape " c_at h:s_hown s_hape d
-   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  ::: panic-fromdata-rank.xtl:4:1
-   |
- 4 | 2 2 tn:f_romData 2 2 r_eshape 1   # data is a vector
-   | ------------------------------- called from the program here
+   --> ../src/Tensor.xtl:102:22
+    |
+102 |   1 != l:r_ankOf d ? "rank" []S_IGNAL "f_romData takes a vector of data, got shape " c_at h:s_hown s_hape d
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-fromdata-rank.xtl:4:1
+    |
+  4 | 2 2 tn:f_romData 2 2 r_eshape 1   # data is a vector
+    | ------------------------------- called from the program here

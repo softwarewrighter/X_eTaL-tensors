@@ -30,6 +30,10 @@ ROOT = Path(os.environ.get("XETAL_LIBS_ROOT", REPO))
 if not (REPO / "work/xetal/lib").is_dir():
     sys.exit("libs.py: no work/xetal (run just xetal)")
 STANDARD = {p.stem for p in (REPO / "work/xetal/lib").glob("*.xtl")}
+# The built-ins' names at XETAL_COMMIT (no export may shadow one: a pin
+# move that adds a built-in of an export's name fails the check).
+CATALOG = REPO / "work/xetal/components/base/crates/xetal-catalog/builtins.toml"
+BUILTINS = set(re.findall(r'^\s*\["([^"]+)",', CATALOG.read_text(), re.M)) if CATALOG.exists() else set()
 
 
 def names():
@@ -91,6 +95,8 @@ def check():
         else:
             text = page.read_text()
             for e in exports(name):
+                if e in BUILTINS:
+                    errors.append(f"{where}: export {e} shadows the built-in {e}")
                 if f"{alias or ''}{e}" not in text:
                     errors.append(f"{where}/docs/README.md: export {alias or ''}{e} not documented")
     for e in errors:
