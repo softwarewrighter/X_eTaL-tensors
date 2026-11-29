@@ -1,5 +1,5 @@
 # cargo (the later Rust tooling)
-/target/
+target/
 **/*.rs.bk
 
 # reg-rs: .rgt + .out/.err baselines are committed; .tdb* files are caches

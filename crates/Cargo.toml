@@ -1,0 +1,21 @@
+# The site's Rust crates (docs/plan.md T15): one Cargo workspace. X_eTaL's
+# own crates come by path from the pinned clone work/xetal (XETAL_COMMIT;
+# `just xetal` makes it; never edited), so the browser runs the language
+# at the same commit the tests run.
+
+[workspace]
+resolver = "3"
+members = ["tensors-play"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-tensors"
+
+[workspace.dependencies]
+xetal-play = { path = "../work/xetal/components/web/crates/xetal-play" }
+xetal-macro = { path = "../work/xetal/components/macro/crates/xetal-macro" }
+xetal-store = { path = "../work/xetal/components/base/crates/xetal-store" }
+xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }

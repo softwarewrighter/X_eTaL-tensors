@@ -155,6 +155,7 @@ libs/<Name>/docs/       its reference page
 libs/<Name>/demos/      programs that use it
 demos/                  the numbered demos; demos/baselines/ their recorded outputs
 templates/Library/      what just new-lib starts a library from
+crates/                 the live site's Rust crates (the engine: X_eTaL's own, with these libraries)
 scripts/                the gate, the tests, the site, the pinned clones
 docs/                   the plan, the asks, the research
 ```

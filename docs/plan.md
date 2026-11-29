@@ -155,6 +155,22 @@ checked against the compiler; T1-T3 record what was checked.
   softwarewrighter.github.io/X_eTaL-tensors. No GitHub Actions: the
   site needs the pinned xetal, built locally, as X_eTaL's does. Saga 3
   replaces the demo pages with interactive ones.
+- **T15 The browser runs X_eTaL's own engine** (Saga 3). The live site
+  does not reimplement anything: `crates/tensors-play` depends by path
+  on X_eTaL's live-demo engine (`xetal-play`, with `xetal-macro`,
+  `xetal-store`, `xetal-grid`) in the pinned clone `work/xetal`, so the
+  browser runs the language at `XETAL_COMMIT`, exactly as the tests do
+  (seed 1, ASCII pictures); a path, not a git dependency, keeps one pin
+  (`XETAL_COMMIT`) and builds from the same clone the gate checks.
+  `build.rs` embeds this repository's libraries and the X_eTaL-libraries
+  ones used here (from `work/libraries` at `LIBRARIES_COMMIT`), found
+  by file name after the standard libraries (X_eTaL's
+  `add_collection`), and the demos with their recorded outputs. A
+  conformance test runs every demo through the engine and requires its
+  baseline's output exactly: the browser shows what the gate checks.
+  Every interactive control (Saga 3's explorers) writes an X_eTaL
+  program, shown to the user, and runs it, so the libraries stay the
+  only definition of what an operation does.
 
 ## Library catalog (Saga 1)
 

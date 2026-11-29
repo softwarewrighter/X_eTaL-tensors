@@ -80,6 +80,10 @@ test-demos:
 bless-demos:
     XETAL_BLESS=1 scripts/test-demos.sh
 
+# Test the site's Rust crates: every demo through the browser's engine equals its baseline
+web-test:
+    scripts/web-test.sh
+
 # Build the static site into pages/ (untracked) from the sources and their recorded outputs, and check its links
 pages:
     scripts/pages.py
