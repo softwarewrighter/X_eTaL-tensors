@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-11-29
 
+- 13:42 `chore` agentrail: Saga 3 step 1 (engine) complete.
 - 13:40 `feat` The site's engine (Saga 3 step 1, engine): crates/, a Cargo workspace; crates/tensors-play wraps X_eTaL's own live-demo engine (xetal-play, by path from the pinned clone work/xetal) with this repository's libraries and Check, Strings, Parsing, Format and Lists (work/libraries) embedded by build.rs and installed as the engine's collection, runs as the tests do (seed 1, ASCII pictures), and lists the demos with their recorded outputs. Conformance test first: every numbered and library demo (22) through the engine prints exactly its baseline (checked to fail on a changed baseline); it also builds for wasm32. scripts/web-test.sh (just web-test) in the gate. docs/plan.md T15; .gitignore covers crates/target.
 - 13:36 `plan` Saga 3 (live-site) before Saga 2, the user's choice: Saga 1 archived (.agentrail-archive/reference-*), the live-site saga created with nine steps (engine, app-shell, editor, notebook, playground, rgb-images, explorers, networks, live-retro), built on X_eTaL's own live-demo engine (xetal-play) by path from the pinned clone; docs/plan.md marks Saga 3 active with its steps and Saga 2 next.
 - 12:54 `chore` agentrail: step 10 (reference-retro) complete, Saga 1 done; the site published to gh-pages from 4dce25e (https://softwarewrighter.github.io/X_eTaL-tensors/).

@@ -1,0 +1,1 @@
+crates/tensors-play: X_eTaL's xetal-play engine by path from work/xetal at the pin, our libraries + Check/Strings/Parsing/Format/Lists embedded via add_collection; conformance test: all 22 demos equal their baselines; builds for wasm32; just web-test in gate; plan T15.
