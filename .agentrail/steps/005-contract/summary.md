@@ -1,0 +1,1 @@
+Contract library: h_adamard, d_ot, o_uter, m_atmul, b_atchMatmul, s_umAxes/m_axAxes/m_inAxes/m_eanAxes, c_ontract; 29 checks, 10 panics, operations demo (research table). Gate passes.

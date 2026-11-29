@@ -1,9 +1,10 @@
 number = 5
 slug = "contract"
-status = "in-progress"
+status = "completed"
 description = "libs/Contract (alias ct:): Hadamard h_adamard (same shapes only), d_ot (vecto..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T09:54:43"
 task_type = "lib"
-commits = []
+commits = ["d77341cc2130ba332716bb789a635b8a4394ecd0"]
