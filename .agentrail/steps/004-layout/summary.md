@@ -1,0 +1,1 @@
+Layout library: flat and strided views (f_lat, u_nflat, s_trides, v_iew, a_ddresses, m_aterialize, o_ffsetOf, transpose/permute/slice/broadcast views, c_ontiguous?, r_eshapeView, b_ytes), 39 checks, 7 panics, 2 demos; asks T3 (Never in tuple guards, workaround h:r_aise) and L1 (Check on tuples). Gate passes.

@@ -1,9 +1,10 @@
 number = 4
 slug = "layout"
-status = "in-progress"
+status = "completed"
 description = "libs/Layout (alias ly:): the flat (shape, data) and strided (shape, strides, ..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T09:50:30"
 task_type = "lib"
-commits = []
+commits = ["1cf8e477e8781f76c71cf5c4c909bc7d984c9592"]

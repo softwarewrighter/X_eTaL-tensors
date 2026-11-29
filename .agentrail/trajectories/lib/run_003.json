@@ -1,0 +1,11 @@
+{
+  "task_type": "lib",
+  "state": {
+    "number": 4,
+    "step": "layout"
+  },
+  "action": "TDD with Check; minimal repro of type bug; Format from X_eTaL-libraries for tables",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-11-29T09:50:30"
+}
