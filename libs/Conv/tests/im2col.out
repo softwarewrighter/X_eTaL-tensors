@@ -1,0 +1,10 @@
+ok: im2col shape: C*KH*KW by Hout*Wout
+ok: first column: the first window
+ok: one channel
+3 checks, all passed
+ok: matmul form, stride 1
+ok: matmul form, padding 1
+ok: matmul form, stride 2 padding 1
+ok: matmul form, 3 channels, 3 by 2 kernel, stride 2
+ok: output size is the shape
+5 checks, all passed

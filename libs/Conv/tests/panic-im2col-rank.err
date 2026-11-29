@@ -1,0 +1,9 @@
+error[rank]: i_m2col takes [C,H,W] or [H,W], got shape 3
+   --> ../src/Conv.xtl:163:23
+    |
+163 |   (rx < 2) | rx > 3 ? "rank" []S_IGNAL "i_m2col takes [C,H,W] or [H,W], got shape " c_at h:s_hown s_hape x
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-im2col-rank.xtl:4:1
+    |
+  4 | (1 0, 2 2) cv:i_m2col 1 2 3
+    | --------------------------- called from the program here

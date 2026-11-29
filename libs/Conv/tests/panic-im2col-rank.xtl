@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-im2col-rank".
+"cv:" u_se< "Conv"
+(1 0, 2 2) cv:i_m2col 1 2 3

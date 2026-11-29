@@ -1,0 +1,9 @@
+error[domain]: the stride is 1 or more and the padding 0 or more, got stride 0, padding 1
+  --> ../src/Conv.xtl:90:43
+   |
+90 |   (1 > f_irst v) | 0 > f_irst 1 d_rop v ? "domain" []S_IGNAL "the stride is 1 or more and the padding 0 or more, got stride " c_at (f_ormat f_irst v) c_at ", padding " c_at f_ormat f_irst 1 d_rop v
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-conv-stride.xtl:4:1
+   |
+ 4 | 0 1 cv:c_onv (5 5 r_eshape 1, 3 3 r_eshape 1)
+   | --------------------------------------------- called from the program here

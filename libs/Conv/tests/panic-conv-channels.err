@@ -1,0 +1,9 @@
+error[shape-mismatch]: the input has 2 channels, the weights take 3: shapes 2 5 5 and 4 3 3 3
+  --> ../src/Conv.xtl:99:54
+   |
+99 |   (4 = tn:r_ankOf w) & (2 < tn:r_ankOf x) & c != k ? "shape-mismatch" []S_IGNAL "the input has " c_at (f_ormat c) c_at " channels, the weights take " c_at (f_ormat k) c_at ": " c_at x h:b_oth w
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-conv-channels.xtl:4:1
+   |
+ 4 | 1 0 cv:c_onv (2 5 5 r_eshape 1, 4 3 3 3 r_eshape 1)
+   | --------------------------------------------------- called from the program here

@@ -1,0 +1,9 @@
+#!/usr/bin/env xetal
+# Conv: max and average pooling, checked against values computed by
+# hand. Run with "just run Conv pool".
+"cv:" u_se< "Conv"
+"ch:" u_se< "Check"
+m := 4 4 r_eshape r_ange 16
+t := 2 3 4 4 r_eshape r_ange 96
+ch:r_eport ("max 2 2" ch:t_est (2 2 r_eshape 6 8 14 16) ch:i_s 2 2 cv:m_axPool m) ch:a_nd ("avg 2 2" ch:t_est (2 2 r_eshape 3.5 5.5 11.5 13.5) ch:n_ear 2 2 cv:a_vgPool m) ch:a_nd ("max 3 1, overlapping" ch:t_est (2 2 r_eshape 11 12 15 16) ch:i_s 3 1 cv:m_axPool m) ch:a_nd ("window 1 changes nothing" ch:t_est m ch:i_s 1 1 cv:m_axPool m) ch:a_nd ("a 5 5 by 2 2 drops the last row and column" ch:t_est 2 2 ch:i_s s_hape 2 2 cv:m_axPool 5 5 r_eshape 1)
+ch:r_eport ("leading axes kept" ch:t_est 2 3 2 2 ch:i_s s_hape 2 2 cv:m_axPool t) ch:a_nd ("each image alone" ch:t_est (2 2 cv:m_axPool 3 s_elect 2 s_elect t) ch:i_s 3 s_elect 2 s_elect 2 2 cv:m_axPool t) ch:a_nd ("avg of each image" ch:t_est (2 2 cv:a_vgPool 1 s_elect 1 s_elect t) ch:n_ear 1 s_elect 1 s_elect 2 2 cv:a_vgPool t)

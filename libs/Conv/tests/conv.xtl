@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Conv: convolution (cross-correlation, as ML libraries define it),
+# checked against outputs computed by hand (an explicit loop in
+# Python). Run with "just run Conv conv".
+"cv:" u_se< "Conv"
+"ch:" u_se< "Check"
+plus := 5 5 r_eshape 0 0 0 0 0 0 0 9 0 0 0 9 9 9 0 0 0 9 0 0 0 0 0 0 0
+ramp := 5 5 r_eshape r_ange 25
+lap := 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+k2 := 2 2 r_eshape 1 2 3 4
+### The research's case: a 5 5 image, the Laplacian kernel, stride 1, no padding -> 3 3
+ch:r_eport ("laplacian on a plus" ch:t_est (3 3 r_eshape -18 27 -18 27 0 27 -18 27 -18) ch:i_s plus cv:c_onv2d lap) ch:a_nd ("a ramp has no edges" ch:t_est (3 3 r_eshape 0) ch:i_s ramp cv:c_onv2d lap) ch:a_nd ("2 2 kernel" ch:t_est (4 4 r_eshape 51 61 71 81 101 111 121 131 151 161 171 181 201 211 221 231) ch:i_s ramp cv:c_onv2d k2) ch:a_nd ("c_onv2d is stride 1, padding 0" ch:t_est (ramp cv:c_onv2d k2) ch:i_s 1 0 cv:c_onv (ramp, k2))
+### Stride and padding
+ch:r_eport ("padding 1 keeps 5 5" ch:t_est (5 5 r_eshape -4 -3 -2 -1 6 5 0 0 0 11 10 0 0 0 16 15 0 0 0 21 46 27 28 29 56) ch:i_s 1 1 cv:c_onv (ramp, lap)) ch:a_nd ("stride 2, padding 1" ch:t_est (3 3 r_eshape -4 -2 6 10 0 16 46 28 56) ch:i_s 2 1 cv:c_onv (ramp, lap)) ch:a_nd ("stride 2 picks every other output" ch:t_est (2 2 r_eshape 51 71 151 171) ch:i_s 2 0 cv:c_onv (ramp, k2)) ch:a_nd ("output size" ch:t_est 3 3 ch:i_s 3 2 1 cv:o_utSize 5 5) ch:a_nd ("output size, MNIST with padding" ch:t_est 28 ch:i_s 3 1 1 cv:o_utSize 28) ch:a_nd ("padding" ch:t_est (4 4 r_eshape 0 0 0 0 0 1 2 0 0 3 4 0 0 0 0 0) ch:i_s 1 cv:p_ad k2)
+### Channels: [C,H,W] with [O,C,KH,KW] -> [O,Hout,Wout], each output summing every input channel
+x := 2 3 3 r_eshape r_ange 18
+w := 2 2 2 2 r_eshape r_ange 16
+y := 1 0 cv:c_onv (x, w)
+ch:r_eport ("two channels in, two out" ch:t_est (2 2 2 r_eshape 356 392 464 500 836 936 1136 1236) ch:i_s y) ch:a_nd ("a channel's part" ch:t_est (((1 s_elect x) cv:c_onv2d 1 s_elect 1 s_elect w) + (2 s_elect x) cv:c_onv2d 2 s_elect 1 s_elect w) ch:i_s 1 s_elect y)
+### Batches: [B,C,H,W] -> [B,O,Hout,Wout], each item as alone
+xb := 2 2 3 3 r_eshape r_ange 36
+yb := 1 0 cv:c_onv (xb, w)
+big := 1 1 cv:c_onv (4 3 32 32 r_eshape 1.0, 8 3 3 3 r_eshape 0.5)
+ch:r_eport ("batch shape" ch:t_est 2 2 2 2 ch:i_s s_hape yb) ch:a_nd ("item 1" ch:t_est y ch:i_s 1 s_elect yb) ch:a_nd ("item 2" ch:t_est (1 0 cv:c_onv (2 s_elect xb, w)) ch:i_s 2 s_elect yb) ch:a_nd ("the research's shapes: [4,3,32,32] with [8,3,3,3] -> [4,8,32,32]" ch:t_est 4 8 32 32 ch:i_s s_hape big) ch:a_nd ("inside: 27 halves" ch:t_est 13.5 ch:n_ear 2 s_elect 2 s_elect 1 s_elect 1 s_elect big) ch:a_nd ("corner: 12 halves" ch:t_est 6.0 ch:n_ear f_irst r_avel big)
+### The flip: cross-correlation of a single 1 gives the kernel turned 180 degrees; with f_lip, the kernel (mathematics' convolution)
+dot := 1 cv:p_ad 3 3 r_eshape 0 0 0 0 1 0 0 0 0
+k := 3 3 r_eshape r_ange 9
+ch:r_eport ("flip" ch:t_est (3 3 r_eshape 9 8 7 6 5 4 3 2 1) ch:i_s cv:f_lip k) ch:a_nd ("flip twice" ch:t_est k ch:i_s cv:f_lip cv:f_lip k) ch:a_nd ("correlation turns the kernel" ch:t_est (cv:f_lip k) ch:i_s dot cv:c_onv2d k) ch:a_nd ("convolution keeps it" ch:t_est k ch:i_s dot cv:c_onv2d cv:f_lip k) ch:a_nd ("the Laplacian is symmetric" ch:t_est lap ch:i_s cv:f_lip lap)

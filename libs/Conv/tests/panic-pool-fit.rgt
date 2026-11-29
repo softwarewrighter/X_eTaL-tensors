@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-pool-fit.xtl"
+exit_code = 1

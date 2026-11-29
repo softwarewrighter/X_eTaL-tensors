@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-conv-fit".
+"cv:" u_se< "Conv"
+(2 2 r_eshape 1) cv:c_onv2d 3 3 r_eshape 1

@@ -1,0 +1,10 @@
+ok: max 2 2
+ok: avg 2 2
+ok: max 3 1, overlapping
+ok: window 1 changes nothing
+ok: a 5 5 by 2 2 drops the last row and column
+5 checks, all passed
+ok: leading axes kept
+ok: each image alone
+ok: avg of each image
+3 checks, all passed

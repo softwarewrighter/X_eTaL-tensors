@@ -1,0 +1,9 @@
+error[domain]: padding is 0 or more, got -1
+  --> ../src/Conv.xtl:50:11
+   |
+50 |   q < 0 ? "domain" []S_IGNAL "padding is 0 or more, got " c_at f_ormat q
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-pad-negative.xtl:4:1
+   |
+ 4 | -1 cv:p_ad 2 2 r_eshape 1
+   | ------------------------- called from the program here

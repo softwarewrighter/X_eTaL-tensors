@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-pool-fit".
+"cv:" u_se< "Conv"
+3 1 cv:m_axPool 2 2 r_eshape 1

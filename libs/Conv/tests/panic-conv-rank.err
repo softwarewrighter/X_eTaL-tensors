@@ -1,0 +1,9 @@
+error[rank]: c_onv takes [H,W] with [KH,KW], [C,H,W] or [B,C,H,W] with [O,C,KH,KW]; got shapes 5 5 and 4 1 3 3
+   --> ../src/Conv.xtl:137:3
+    |
+137 |   "rank" []S_IGNAL "c_onv takes [H,W] with [KH,KW], [C,H,W] or [B,C,H,W] with [O,C,KH,KW]; got " c_at x h:b_oth w
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-conv-rank.xtl:4:1
+    |
+  4 | 1 0 cv:c_onv (5 5 r_eshape 1, 4 1 3 3 r_eshape 1)
+    | ------------------------------------------------- called from the program here

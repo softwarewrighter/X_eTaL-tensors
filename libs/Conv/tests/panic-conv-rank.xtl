@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-conv-rank".
+"cv:" u_se< "Conv"
+1 0 cv:c_onv (5 5 r_eshape 1, 4 1 3 3 r_eshape 1)

@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Conv: the examples on the reference page (docs/README.md), each
+# printed as the page shows it. Run with "just run Conv examples".
+"cv:" u_se< "Conv"
+(5 5 r_eshape 0 0 0 0 0 0 0 9 0 0 0 9 9 9 0 0 0 9 0 0 0 0 0 0 0) cv:c_onv2d 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+2 1 cv:c_onv (5 5 r_eshape r_ange 25, 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0)
+1 s_elect 1 0 cv:c_onv (2 3 3 r_eshape r_ange 18, 2 2 2 2 r_eshape r_ange 16)
+s_hape 1 1 cv:c_onv (4 3 32 32 r_eshape 1.0, 8 3 3 3 r_eshape 0.5)
+3 1 1 cv:o_utSize 28 28
+3 2 1 cv:o_utSize 5
+1 cv:p_ad 2 2 r_eshape 1 2 3 4
+cv:f_lip 3 3 r_eshape r_ange 9
+(1 0, 2 2) cv:i_m2col 2 3 3 r_eshape r_ange 18
+2 2 cv:m_axPool 4 4 r_eshape r_ange 16
+2 2 cv:a_vgPool 4 4 r_eshape r_ange 16

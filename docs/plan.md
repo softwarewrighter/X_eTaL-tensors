@@ -149,7 +149,7 @@ checked against the compiler; T1-T3 record what was checked.
 | Layout | `ly:` | flat and strided representations, row-major strides, views (transpose, slice, reshape) without moving data, bytes per precision | 4 |
 | Contract | `ct:` | Hadamard, dot, outer, matmul, batched matmul, sums over axes, contraction of axis pairs, einsum for two operands | 5, 6 |
 | Neural | `nn:` | relu, sigmoid, GELU (tanh is built in), softmax and log softmax along the last axis, argmax, dense layers with the bias broadcast by name, an MLP forward pass over boxed (weights, bias) layers, parameter counts, MSE and cross-entropy to a rank-0 tensor (classes from 1) | 7 |
-| Conv | `cv:` | 2-D convolution (stride, padding, channels, batches), pooling | 8 |
+| Conv | `cv:` | 2-D convolution as ML libraries define it (cross-correlation; `f_lip` for the textbook form) with stride, padding, channels and batches, the output-size formula, padding, im2col, max and average pooling | 8 |
 | Quantize | `qz:` | symmetric and affine int8 quantization, dequantization, error; LoRA parameter counts | 9 |
 
 ## Saga 1 -- reference  [ACTIVE]
@@ -166,7 +166,7 @@ showing how far the language goes before any Rust-backed acceleration.
 | 5 | contract | Contract: Hadamard, dot, outer, matmul, batched matmul, sum over axes, contraction |
 | 6 | einsum | Contract: einsum for one and two operands from a spec string; the `e_insum<` macro checks the spec at compile time (T13) |
 | 7 | neural | Neural: activations, softmax, dense layers, MLP forward, losses; the research's 32 784 -> 32 128 -> 32 10 -> loss network in a test and the network-shapes demo |
-| 8 | convolution | Conv: 2-D convolution and pooling, single and multi-channel, batched |
+| 8 | convolution | Conv: 2-D convolution and pooling, single and multi-channel, batched; every window read by one index tensor and contracted with Contract's tensordot; checked by hand and against im2col and matmul; the edge-detect demo |
 | 9 | quantize | Quantize: int8 quantization and LoRA parameter accounting |
 | 10 | reference-retro | the numbered educational demos (01 scalar to tensor ... 12 quantization) as programs, the README tour, a retro, Saga 2's steps |
 

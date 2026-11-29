@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Conv: im2col, and convolution as one matrix product of the weights
+# with it, checked against c_onv for several strides and paddings.
+# Run with "just run Conv im2col".
+"cv:" u_se< "Conv"
+"ct:" u_se< "Contract"
+"ch:" u_se< "Check"
+## (stride padding, x) v_iaMatmul w: x [C,H,W] convolved with w [O,C,KH,KW]
+## as ((O, C*KH*KW) r_eshape w) m_atmul im2col, reshaped to [O,Hout,Wout].
+h:v_iaMatmul := { (sp, x) w ->
+  z := s_hape w
+  m := ((1 t_ake z) c_at '* r_/ 1 d_rop z) r_eshape w
+  sz := s_hape x
+  ho := ((f_irst -2 t_ake z) c_at sp) cv:o_utSize f_irst -2 t_ake sz
+  wo := ((f_irst -1 t_ake z) c_at sp) cv:o_utSize f_irst -1 t_ake sz
+  hw := ho c_at wo
+  ((1 t_ake z) c_at hw) r_eshape m ct:m_atmul (sp, -2 t_ake z) cv:i_m2col x
+}
+x := 2 3 3 r_eshape r_ange 18
+w := 2 2 2 2 r_eshape r_ange 16
+r := 1 5 5 r_eshape r_ange 25
+lap := 1 1 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+c3 := 3 6 7 r_eshape f_loat r_ange 126
+w3 := 4 3 3 2 r_eshape f_loat 3 * r_ange 72
+ch:r_eport ("im2col shape: C*KH*KW by Hout*Wout" ch:t_est 8 4 ch:i_s s_hape (1 0, 2 2) cv:i_m2col x) ch:a_nd ("first column: the first window" ch:t_est 1 2 4 5 10 11 13 14 ch:i_s 1 s_elect o_\ (1 0, 2 2) cv:i_m2col x) ch:a_nd ("one channel" ch:t_est 9 9 ch:i_s s_hape (1 0, 3 3) cv:i_m2col 5 5 r_eshape r_ange 25)
+ch:r_eport ("matmul form, stride 1" ch:t_est (1 0 cv:c_onv (x, w)) ch:i_s (1 0, x) h:v_iaMatmul w) ch:a_nd ("matmul form, padding 1" ch:t_est (1 1 cv:c_onv (r, lap)) ch:i_s (1 1, r) h:v_iaMatmul lap) ch:a_nd ("matmul form, stride 2 padding 1" ch:t_est (2 1 cv:c_onv (r, lap)) ch:i_s (2 1, r) h:v_iaMatmul lap) ch:a_nd ("matmul form, 3 channels, 3 by 2 kernel, stride 2" ch:t_est (2 0 cv:c_onv (c3, w3)) ch:n_ear (2 0, c3) h:v_iaMatmul w3) ch:a_nd ("output size is the shape" ch:t_est (3 2 1 cv:o_utSize 6 7) ch:i_s -2 t_ake s_hape 2 1 cv:c_onv (c3, 4 3 3 3 r_eshape 1.0))

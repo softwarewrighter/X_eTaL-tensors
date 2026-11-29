@@ -92,7 +92,7 @@ pinned types, reference page and demos:
 | [Layout](libs/Layout/docs/README.md) | `ly:` | flat and strided representations, views without copying, memory sizes |
 | [Contract](libs/Contract/docs/README.md) | `ct:` | dot, outer, matrix products, sums over axes, contraction, einsum (the spec checked when the program is compiled) |
 | [Neural](libs/Neural/docs/README.md) | `nn:` | activations, softmax, dense layers, an MLP forward pass, losses |
-| Conv | `cv:` | convolution and pooling |
+| [Conv](libs/Conv/docs/README.md) | `cv:` | 2-D convolution (stride, padding, channels, batches), im2col, pooling |
 | Quantize | `qz:` | int8 quantization, LoRA parameter counts |
 
 ## Layout

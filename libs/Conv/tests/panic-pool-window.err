@@ -1,0 +1,9 @@
+error[domain]: the window and stride are 1 or more, got 0 1
+   --> ../src/Conv.xtl:178:18
+    |
+178 |   '| r_/ v < 1 ? "domain" []S_IGNAL "the window and stride are 1 or more, got " c_at f_ormat ks
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-pool-window.xtl:4:1
+    |
+  4 | 0 1 cv:m_axPool 4 4 r_eshape 1
+    | ------------------------------ called from the program here

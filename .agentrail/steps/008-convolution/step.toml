@@ -1,6 +1,6 @@
 number = 8
 slug = "convolution"
-status = "pending"
+status = "in-progress"
 description = "libs/Conv (alias cv:): c_onv2d single-channel (no padding, stride 1; the rese..."
 role = "production"
 context_files = []

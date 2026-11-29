@@ -1,0 +1,36 @@
+#!/usr/bin/env xetal
+# Edge detection with convolution, drawn in characters: a small image
+# (a filled rectangle and a plus), the Laplacian kernel finding every
+# edge, Sobel kernels finding vertical and horizontal ones, and max
+# pooling shrinking the edge map by half. Padding 1 keeps each map the
+# image's size. Run with "just demo Conv edge-detect".
+"cv:" u_se< "Conv"
+## The picture of a matrix: each element's magnitude drawn as one of
+## " .:*#" (0 blank, the largest #), a row of text per row.
+h:d_raw := { m ->
+  a := a_bs m
+  top := 1 m_ax 'm_ax r_/ r_avel a
+  (1 + (4 * a) d_iv top) s_elect " .:*#"
+}
+## A picture in a frame of | at each side.
+h:f_rame := { m -> 1 '{ r -> "|" c_at r c_at "|" } r_ank h:d_raw m }
+rows := r_ange 10
+cols := r_ange 14
+rect := 9 * rows '{ r c -> (r >= 3) & (r <= 7) & (c >= 2) & c <= 6 } t_able cols
+plus := 9 * rows '{ r c -> ((r = 5) & (c >= 9) & c <= 13) | (c = 11) & (r >= 3) & r <= 7 } t_able cols
+img := rect m_ax plus
+lap := 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+sobelX := 3 3 r_eshape -1 0 1 -2 0 2 -1 0 1
+sobelY := o_\ sobelX
+edges := 1 1 cv:c_onv (img, lap)
+"image (10 14)"
+h:f_rame img
+"laplacian: every edge"
+h:f_rame edges
+"sobel x: vertical edges"
+h:f_rame 1 1 cv:c_onv (img, sobelX)
+"sobel y: horizontal edges"
+h:f_rame 1 1 cv:c_onv (img, sobelY)
+"edges, max-pooled 2 2 (5 7)"
+h:f_rame 2 2 cv:m_axPool a_bs edges
+"the flipped sobel x is its negative (cross-correlation and convolution differ by a sign): " c_at f_ormat (n_eg sobelX) m_atch cv:f_lip sobelX

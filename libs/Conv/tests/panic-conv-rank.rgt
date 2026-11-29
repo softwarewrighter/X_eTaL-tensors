@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-conv-rank.xtl"
+exit_code = 1

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-pool-window".
+"cv:" u_se< "Conv"
+0 1 cv:m_axPool 4 4 r_eshape 1

@@ -1,0 +1,9 @@
+error[shape-mismatch]: a 3 3 window does not fit a 2 2 image padded by 0
+   --> ../src/Conv.xtl:106:3
+    |
+106 |   "shape-mismatch" []S_IGNAL "a " c_at (f_ormat k) c_at " window does not fit a " c_at (f_ormat hw) c_at " image padded by " c_at f_ormat p
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-pool-fit.xtl:4:1
+    |
+  4 | 3 1 cv:m_axPool 2 2 r_eshape 1
+    | ------------------------------ called from the program here

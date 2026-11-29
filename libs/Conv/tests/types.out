@@ -1,0 +1,8 @@
+l:o_utSize : Int -> Int -> Int
+l:p_ad : Int -> a -> a
+l:f_lip : a -> a
+l:c_onv : Num a => Int -> (a, a) -> a
+l:c_onv2d : Num a => a -> a -> a
+l:i_m2col : (Int, Int) -> a -> a
+l:m_axPool : Num a => Int -> a -> a
+l:a_vgPool : Num a => Int -> a -> Float

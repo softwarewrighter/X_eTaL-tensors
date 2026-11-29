@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run conv.xtl"
+exit_code = 0

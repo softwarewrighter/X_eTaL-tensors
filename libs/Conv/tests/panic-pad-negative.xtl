@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Conv: an error, as it should be. Run with "just run Conv panic-pad-negative".
+"cv:" u_se< "Conv"
+-1 cv:p_ad 2 2 r_eshape 1

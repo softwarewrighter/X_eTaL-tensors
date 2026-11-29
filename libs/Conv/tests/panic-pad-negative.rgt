@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-pad-negative.xtl"
+exit_code = 1

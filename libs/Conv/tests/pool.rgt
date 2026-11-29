@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run pool.xtl"
+exit_code = 0

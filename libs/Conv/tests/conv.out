@@ -1,0 +1,28 @@
+ok: laplacian on a plus
+ok: a ramp has no edges
+ok: 2 2 kernel
+ok: c_onv2d is stride 1, padding 0
+4 checks, all passed
+ok: padding 1 keeps 5 5
+ok: stride 2, padding 1
+ok: stride 2 picks every other output
+ok: output size
+ok: output size, MNIST with padding
+ok: padding
+6 checks, all passed
+ok: two channels in, two out
+ok: a channel's part
+2 checks, all passed
+ok: batch shape
+ok: item 1
+ok: item 2
+ok: the research's shapes: [4,3,32,32] with [8,3,3,3] -> [4,8,32,32]
+ok: inside: 27 halves
+ok: corner: 12 halves
+6 checks, all passed
+ok: flip
+ok: flip twice
+ok: correlation turns the kernel
+ok: convolution keeps it
+ok: the Laplacian is symmetric
+5 checks, all passed
