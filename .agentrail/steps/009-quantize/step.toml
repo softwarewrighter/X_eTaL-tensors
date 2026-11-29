@@ -1,9 +1,10 @@
 number = 9
 slug = "quantize"
-status = "in-progress"
+status = "completed"
 description = "libs/Quantize (alias qz:): symmetric int8 (scale from max abs, round, clamp t..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T17:45:59"
+completed_at = "2026-11-29T12:45:02"
 task_type = "lib"
-commits = []
+commits = ["fe73dbe0a087e86e4e38e62f909a317099bd8f93"]

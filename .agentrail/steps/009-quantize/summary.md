@@ -1,0 +1,1 @@
+libs/Quantize (qz:): symmetric/affine/per-channel int8, dequantize, round-half-even, errors, LoRA parameters and ratio (research table reproduced). 40 checks + 6 panics; demos quantize-weights, lora; page, types. Step 10 prompt edited to add the static Pages site (user's choice).
