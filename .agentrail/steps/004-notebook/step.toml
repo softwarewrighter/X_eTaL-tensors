@@ -1,0 +1,9 @@
+number = 4
+slug = "notebook"
+status = "pending"
+description = "Statement by statement: the program as a notebook (xetal-play's statements/no..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T13:35:58"
+task_type = "web"
+commits = []

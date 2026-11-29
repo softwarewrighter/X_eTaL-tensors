@@ -227,7 +227,7 @@ parenthesized); `r_/` reduces the first axis, which surprised more
 than once. Both are X_eTaL as designed, not asks; the libraries' doc
 comments show the parentheses.
 
-## Saga 2 -- shape analysis and the inspector  [PROPOSED]
+## Saga 2 -- shape analysis and the inspector  [NEXT, after Saga 3]
 
 External tooling first (T4): a Rust crate that reads a program through
 X_eTaL's own front end (at the pinned commit) and tracks known shapes
@@ -235,8 +235,8 @@ through the tensor libraries' calls, reporting "contracted lengths 3
 and 5 differ" before the program runs; a tensor inspector (shape,
 rank, element type, bytes, strides, producing operation) for the CLI.
 
-Proposed steps, for the user to confirm or reorder (Saga 3, the
-interactive site, may come first):
+Proposed steps, for the user to confirm or reorder (the user chose
+Saga 3, the interactive site, first, on 2026-11-29):
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
@@ -248,13 +248,26 @@ interactive site, may come first):
 | 6 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
 | 7 | retro | the analyzer on every demo, the page for it, offers and asks |
 
-## Saga 3 -- the live site
+## Saga 3 -- the live site  [ACTIVE]
 
 The static site (T14) shows each demo and its recorded output; this
-saga makes it interactive. Rust, Yew and WASM, minimal JavaScript, published to GitHub Pages:
+saga makes it interactive (the user chose it before Saga 2,
+2026-11-29). Rust, Yew and WASM, minimal JavaScript, published to GitHub Pages:
 each demo with its X_eTaL source, inferred types, shapes, equations
 and step-by-step execution; the tensor playground and memory explorer
 of the research first.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | engine | `crates/tensors-play`: X_eTaL's engine (`xetal-play`) by path from the pinned clone, this repository's libraries and Format and Lists embedded; every demo through it equals its baseline |
+| 2 | app-shell | `crates/tensors-web`, the Yew app at `pages/play/`: pick a demo, see it decorated, run it in the browser |
+| 3 | editor | edit a demo, check its types, see errors at their line and column, share edits by link |
+| 4 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping |
+| 5 | playground | the research's Demo 1: axes, lengths, indexing, slicing, strides, flat memory |
+| 6 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW |
+| 7 | explorers | Demos 3 and 4: the operations table and the convolution explorer |
+| 8 | networks | Demos 5 to 7 and the memory calculator: network shapes, the transformer microscope, LoRA |
+| 9 | live-retro | the site led by the live demos, published; a retro; Saga 2 re-proposed |
 
 ## Saga 4 -- Rust-backed storage
 

@@ -1,0 +1,1 @@
+Close Saga 3: the site's index leads with the live demos, the README and the static pages link them, published; docs/plan.md retro (what the engine made easy, the asks, what moved), offers and asks updated, Saga 2's steps re-proposed for the user. Gate, CHANGES, commit, complete --done, push, just publish.
