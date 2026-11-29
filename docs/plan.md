@@ -83,8 +83,9 @@ checked against the compiler; T1-T3 record what was checked.
   written from documented behavior (NumPy, PyTorch, APL, the research)
   and cited, never copied.
 - **T9 Pinned dependencies.** X_eTaL is used only at `XETAL_COMMIT`
-  (0249529, X_eTaL main of 2026-11-29, moved from 8c49bd8 for the
-  latest fixes; X_eTaL-libraries' Check runs unchanged on it) and
+  (bcdd353, X_eTaL main of 2026-11-29, moved from 8c49bd8 to 0249529
+  for the latest fixes and on to bcdd353 for w_ithout, e_nlist and the
+  empty-text fill; X_eTaL-libraries' Check runs unchanged on it) and
   X_eTaL-libraries
   only at `LIBRARIES_COMMIT` (c7e812e): `just xetal` and
   `just libraries` clone them into `work/` (gitignored); never edit a
