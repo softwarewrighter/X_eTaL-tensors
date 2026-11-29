@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-fromdata-rank".
+"tn:" u_se< "Tensor"
+2 2 tn:f_romData 2 2 r_eshape 1   # data is a vector

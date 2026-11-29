@@ -1,0 +1,39 @@
+ok: scalar
+ok: vector
+ok: matrix
+ok: batch
+ok: empty vector
+ok: empty matrix
+6 checks, all passed
+ok: scalar
+ok: vector
+ok: matrix
+ok: batch
+ok: empty vector
+ok: empty matrix
+6 checks, all passed
+ok: 7.0 is a scalar
+ok: a one-item vector is not
+ok: axes of a matrix
+ok: a scalar has no axes
+4 checks, all passed
+ok: zeros
+ok: float zeros
+ok: ones
+ok: float ones
+ok: a scalar zero
+ok: fill
+ok: arange
+ok: arange 0
+ok: from data
+ok: a scalar from data
+10 checks, all passed
+ok: same shape
+ok: different shapes
+ok: same items, other shape
+ok: require same gives the right
+4 checks, all passed
+shape (scalar), rank 0, 1 element
+shape 4, rank 1, 4 elements
+shape 3 4, rank 2, 12 elements
+shape 0 3, rank 2, 0 elements

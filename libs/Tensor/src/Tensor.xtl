@@ -1,0 +1,103 @@
+## Tensor: tensors as X_eTaL arrays: rank, size, creation, shapes, explicit broadcasting.
+## Import it with an alias of your choice: "tn:" u_se< "Tensor".
+## Put libs/Tensor/src on XETAL_PATH ("just path"); the reference is libs/Tensor/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array of any rank: a number is a rank-0
+## tensor, a vector rank 1, a matrix rank 2. Its shape is s_hape t
+## (built in), the length of each axis; its element type, Int or Float,
+## is in its static type. Shapes are values checked as the program
+## runs: a function given shapes it cannot use stops with an error
+## naming them (shape-mismatch, length-mismatch, rank, domain), never
+## a silent repair. After NumPy's and PyTorch's documented behavior
+## where they have the same function, with X_eTaL's axes counted from 1.
+
+### Errors
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## " element" or " elements", as n is 1 or not.
+h:e_lements := { n -> 1 = n ? " element"; " elements" }
+
+### Inspection
+
+## r_ank t: the number of axes; 0 for a scalar (PyTorch dim, NumPy ndim).
+l:r_ank := { t -> t_ally s_hape t }
+
+## s_ize t: the number of elements, the product of the shape: 1 for a
+## scalar (the product of no lengths), 0 when an axis is empty
+## (PyTorch numel, NumPy size).
+l:s_ize := { t -> '* r_/ s_hape t }
+
+## s_calar? t: whether t has rank 0.
+l:s_calar? := { t -> 0 = l:r_ank t }
+
+## a_xes t: the axis numbers 1 to r_ank t (none for a scalar), as the
+## functions that take an axis count them.
+l:a_xes := { t -> r_ange l:r_ank t }
+
+## d_escribe t: one line saying what t is: its shape, rank and number
+## of elements.
+l:d_escribe := { t ->
+  n := l:s_ize t
+  "shape " c_at (h:s_hown s_hape t) c_at ", rank " c_at (f_ormat l:r_ank t) c_at ", " c_at (f_ormat n) c_at h:e_lements n
+}
+
+### Checks
+
+## a s_ameShape? b: whether a and b have the same shape (their items
+## may differ).
+l:s_ameShape? := { a b -> (s_hape a) m_atch s_hape b }
+
+## a r_equireSame b: b, unchanged, when it has a's shape; otherwise
+## stop with shape-mismatch naming both shapes. The built-in
+## r_equireShape checks against a shape written out.
+l:r_equireSame := { a b ->
+  a l:s_ameShape? b ? b
+  "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown s_hape a) c_at " and " c_at (h:s_hown s_hape b) c_at " differ"
+}
+
+## s as a shape, a vector of lengths 0 or more (one length alone is a
+## one-axis shape, as r_eshape takes it); rank or domain otherwise.
+h:s_hapeOk := { s ->
+  1 < t_ally s_hape s ? "rank" []S_IGNAL "a shape is a vector of lengths, got rank " c_at f_ormat t_ally s_hape s
+  0 = t_ally w_here (r_avel s) < 0 ? r_avel s
+  "domain" []S_IGNAL "a length is 0 or more, got shape " c_at f_ormat s
+}
+
+### Creation
+
+## shape f_ill v: a tensor of that shape, every element v (a scalar;
+## NumPy full). The empty shape gives the scalar v.
+l:f_ill := { s v ->
+  0 != l:r_ank v ? "rank" []S_IGNAL "f_ill takes one value, got shape " c_at h:s_hown s_hape v
+  (h:s_hapeOk s) r_eshape v
+}
+
+## z_eros shape: Int zeros of that shape (NumPy zeros, PyTorch zeros).
+l:z_eros := { s -> s l:f_ill 0 }
+
+## z_erosF shape: Float zeros of that shape.
+l:z_erosF := { s -> s l:f_ill 0.0 }
+
+## o_nes shape: Int ones of that shape.
+l:o_nes := { s -> s l:f_ill 1 }
+
+## o_nesF shape: Float ones of that shape.
+l:o_nesF := { s -> s l:f_ill 1.0 }
+
+## a_range n: the Ints 0 to n - 1 (NumPy arange, PyTorch arange; the
+## built-in r_ange counts from 1).
+l:a_range := { n -> o_ffsets n }
+
+## shape f_romData d: the vector d laid into that shape, row after row
+## (row-major, C order), when d has exactly as many items as the shape
+## has places; length-mismatch otherwise, where r_eshape would repeat
+## or drop items (PyTorch tensor(data).reshape).
+l:f_romData := { s d ->
+  1 != l:r_ank d ? "rank" []S_IGNAL "f_romData takes a vector of data, got shape " c_at h:s_hown s_hape d
+  n := '* r_/ h:s_hapeOk s
+  n = t_ally d ? s r_eshape d
+  "length-mismatch" []S_IGNAL (f_ormat t_ally d) c_at " values for shape " c_at (h:s_hown s) c_at " (" c_at (f_ormat n) c_at " places)"
+}

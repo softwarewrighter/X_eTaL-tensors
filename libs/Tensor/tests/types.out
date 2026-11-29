@@ -1,0 +1,14 @@
+l:r_ank : a -> Int
+l:s_ize : a -> Int
+l:s_calar? : Truthy b => a -> b
+l:a_xes : a -> Int
+l:d_escribe : a -> Char
+l:s_ameShape? : Truthy c => a -> b -> c
+l:r_equireSame : a -> b -> b
+l:f_ill : Int -> a -> a
+l:z_eros : Num a => Int -> a
+l:z_erosF : Int -> Float
+l:o_nes : Num a => Int -> a
+l:o_nesF : Int -> Float
+l:a_range : Int -> Int
+l:f_romData : Int -> a -> a

@@ -1,0 +1,10 @@
+shape (scalar), rank 0, 1 element
+shape 1, rank 1, 1 element
+shape 1 1, rank 2, 1 element
+shape 0, rank 1, 0 elements
+shape 0 3, rank 2, 0 elements
+1
+6
+0
+7.0
+shape 4 3 3 4, rank 4, 144 elements

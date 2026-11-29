@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-require-same.xtl"
+exit_code = 1

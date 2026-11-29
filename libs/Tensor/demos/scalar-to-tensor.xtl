@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+# A scalar is already a tensor: rank 0, shape empty, one element.
+# Run with "just demo Tensor scalar-to-tensor".
+"tn:" u_se< "Tensor"
+none := 0 t_ake 1                       # the empty shape: an Int vector with no items
+### 7.0, [7.0] and [[7.0]]: one element each, three different ranks
+tn:d_escribe 7.0
+tn:d_escribe 1 r_eshape 7.0
+tn:d_escribe 1 1 r_eshape 7.0
+### Empty tensors: an axis of length 0 means no elements at all
+tn:d_escribe tn:z_erosF 0
+tn:d_escribe tn:z_erosF 0 3
+### The element count is the product of the shape, and the product of no lengths is 1
+'* r_/ none
+'* r_/ 2 3
+'* r_/ 0 3
+### So the empty shape turns data back into a scalar
+none tn:f_romData 1 r_eshape 7.0
+### And a tensor of any rank is still one static type: Float here, whatever the shape
+tn:d_escribe 4 3 3 4 tn:f_ill 0.5

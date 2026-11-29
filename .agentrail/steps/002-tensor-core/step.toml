@@ -1,6 +1,6 @@
 number = 2
 slug = "tensor-core"
-status = "pending"
+status = "in-progress"
 description = "Start libs/Tensor (alias tn:, just new-lib) with tests first. Exports: r_ank ..."
 role = "production"
 context_files = []

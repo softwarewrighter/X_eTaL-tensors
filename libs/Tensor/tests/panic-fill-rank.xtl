@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-fill-rank".
+"tn:" u_se< "Tensor"
+2 2 tn:f_ill 1 2                  # fill takes one value

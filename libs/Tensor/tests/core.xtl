@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Tensor: rank, size, creation and checks, each checked against the
+# value written out by hand. Run with "just run Tensor core".
+"tn:" u_se< "Tensor"
+"ch:" u_se< "Check"
+s := 7.0
+v := 1 2 3 4
+m := 3 4 r_eshape r_ange 12
+b := 4 3 3 4 r_eshape 0.0
+e := 0 t_ake 1
+z := 0 3 r_eshape 0
+### Rank: the number of axes
+ch:r_eport ("scalar" ch:t_est 0 ch:i_s tn:r_ank s) ch:a_nd ("vector" ch:t_est 1 ch:i_s tn:r_ank v) ch:a_nd ("matrix" ch:t_est 2 ch:i_s tn:r_ank m) ch:a_nd ("batch" ch:t_est 4 ch:i_s tn:r_ank b) ch:a_nd ("empty vector" ch:t_est 1 ch:i_s tn:r_ank e) ch:a_nd ("empty matrix" ch:t_est 2 ch:i_s tn:r_ank z)
+### Size: the product of the shape; 1 for a scalar, 0 with an empty axis
+ch:r_eport ("scalar" ch:t_est 1 ch:i_s tn:s_ize s) ch:a_nd ("vector" ch:t_est 4 ch:i_s tn:s_ize v) ch:a_nd ("matrix" ch:t_est 12 ch:i_s tn:s_ize m) ch:a_nd ("batch" ch:t_est 144 ch:i_s tn:s_ize b) ch:a_nd ("empty vector" ch:t_est 0 ch:i_s tn:s_ize e) ch:a_nd ("empty matrix" ch:t_est 0 ch:i_s tn:s_ize z)
+### Scalars and axes
+ch:r_eport ("7.0 is a scalar" ch:t_est 1 ch:i_s tn:s_calar? s) ch:a_nd ("a one-item vector is not" ch:t_est 0 ch:i_s tn:s_calar? 1 r_eshape 7.0) ch:a_nd ("axes of a matrix" ch:t_est 1 2 ch:i_s tn:a_xes m) ch:a_nd ("a scalar has no axes" ch:t_est e ch:i_s tn:a_xes s)
+### Creation
+ch:r_eport ("zeros" ch:t_est (2 3 r_eshape 0) ch:i_s tn:z_eros 2 3) ch:a_nd ("float zeros" ch:t_est (2 3 r_eshape 0.0) ch:i_s tn:z_erosF 2 3) ch:a_nd ("ones" ch:t_est (2 2 r_eshape 1) ch:i_s tn:o_nes 2 2) ch:a_nd ("float ones" ch:t_est (3 r_eshape 1.0) ch:i_s tn:o_nesF 3) ch:a_nd ("a scalar zero" ch:t_est 0.0 ch:i_s tn:z_erosF e) ch:a_nd ("fill" ch:t_est (2 2 r_eshape 7.5) ch:i_s 2 2 tn:f_ill 7.5) ch:a_nd ("arange" ch:t_est 0 1 2 3 4 ch:i_s tn:a_range 5) ch:a_nd ("arange 0" ch:t_est e ch:i_s tn:a_range 0) ch:a_nd ("from data" ch:t_est m ch:i_s 3 4 tn:f_romData r_ange 12) ch:a_nd ("a scalar from data" ch:t_est 7.0 ch:i_s e tn:f_romData 1 r_eshape 7.0)
+### Checks
+ch:r_eport ("same shape" ch:t_est 1 ch:i_s m tn:s_ameShape? 3 4 r_eshape 1.0) ch:a_nd ("different shapes" ch:t_est 0 ch:i_s m tn:s_ameShape? 4 3 r_eshape 1.0) ch:a_nd ("same items, other shape" ch:t_est 0 ch:i_s v tn:s_ameShape? 2 2 r_eshape v) ch:a_nd ("require same gives the right" ch:t_est (3 4 r_eshape 1.0) ch:i_s m tn:r_equireSame 3 4 r_eshape 1.0)
+### Descriptions
+tn:d_escribe s
+tn:d_escribe v
+tn:d_escribe m
+tn:d_escribe z

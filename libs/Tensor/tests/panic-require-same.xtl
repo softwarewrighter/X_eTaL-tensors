@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-require-same".
+"tn:" u_se< "Tensor"
+(2 3 r_eshape 0) tn:r_equireSame 3 2 r_eshape 0

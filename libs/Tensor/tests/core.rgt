@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run core.xtl"
+exit_code = 0

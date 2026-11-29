@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-zeros-negative".
+"tn:" u_se< "Tensor"
+tn:z_eros 2 -1                    # a length is 0 or more

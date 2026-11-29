@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-zeros-negative.xtl"
+exit_code = 1

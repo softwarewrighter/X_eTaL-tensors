@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-fromdata-length.xtl"
+exit_code = 1

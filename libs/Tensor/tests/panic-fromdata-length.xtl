@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Tensor: an error, as it should be. Run with "just run Tensor panic-fromdata-length".
+"tn:" u_se< "Tensor"
+2 2 tn:f_romData r_ange 6         # 6 values for 4 places
