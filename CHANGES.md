@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | bcdd353 (8c49bd8, then 0249529, until 2026-11-29) | everything below |
 
+## 2026-11-30
+
+- 10:46 `feat` The live editor (Saga 3 step 4, editor): each live demo is editable, a textarea beside the program as X_eTaL draws it, redrawn as you type, its library names linked to their definitions on the static source pages; Check shows each top-level item's type, or the error with its line and column, the line marked in the drawing and a button that selects it in the textarea; Run (an unedited demo still compared with its recorded output); Reset to the demo's text. Edits ride in the address (#ROUTE&src=..., percent-encoded UTF-8, history replaced, not pushed), so a link shares them; ?check checks on opening as ?run runs. Native tests (tensors-play tests/editor.rs) for the hash encoding, error locations, UTF-16 offsets, line-by-line drawing and source links; web-smoke also runs an edited program from a link and checks one with an error.
+
 ## 2026-11-29
 
 - 17:19 `chore` agentrail: Saga 3 step 3 (source-xref) complete; the site published with its source pages.

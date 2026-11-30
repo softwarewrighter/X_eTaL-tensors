@@ -17,7 +17,8 @@ interactive site, and Rust-backed and GPU execution.
 recorded, each library's reference page, and its source with every
 name linked to its definition; and
 [live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
-demo run in your browser on X_eTaL's own engine (WebAssembly).
+demo editable, type-checked and run in your browser on X_eTaL's own
+engine (WebAssembly), with a link that shares your edits.
 
 ## Two meanings of "tensor"
 

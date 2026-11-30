@@ -287,7 +287,7 @@ of the research first.
 | 1 | engine | `crates/tensors-play`: X_eTaL's engine (`xetal-play`) by path from the pinned clone, this repository's libraries and Format and Lists embedded; every demo through it equals its baseline |
 | 2 | app-shell | `crates/tensors-web`, the Yew app at `pages/play/`: pick a demo, see it decorated, run it in the browser |
 | 3 | source-xref | the static site as its own cross-reference: a source page per library, an anchor per definition, every library name linked to it (inserted, the user's request, 2026-11-29) |
-| 4 | editor | edit a demo, check its types, see errors at their line and column, share edits by link |
+| 4 | editor | edit a demo, check its types, see errors at their line and column, share edits by link (done: the drawn program beside the textarea links library names to the static source pages; `?check` beside `?run`) |
 | 5 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping |
 | 6 | playground | the research's Demo 1: axes, lengths, indexing, slicing, strides, flat memory |
 | 7 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW |

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run every demo in the built live site (pages/play/) in headless Chrome:
 # each page opened with ?run must say its output is the same as its
-# test recorded. Serves pages/ locally under /X_eTaL-tensors/, the base
+# test recorded; an edited program in the link (#ROUTE&src=...) must run
+# as edited. Serves pages/ locally under /X_eTaL-tensors/, the base
 # it is built for. Needs Google Chrome; not in the gate (just publish
 # runs it).
 #   scripts/web-smoke.sh
@@ -27,5 +28,17 @@ while read -r r; do
     | grep -o 'class="same"\|class="differs"' | head -1 || true)"
   [ "$got" = 'class="same"' ] || { echo "FAIL: $r: ${got:-no output}"; fail=1; }
 done <<<"$routes"
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser)"
+# An edited program carried in the link (#ROUTE&src=...) runs as edited.
+edit="$(uv run --no-project python3 -c 'import urllib.parse; print(urllib.parse.quote("\"tn:\" u_se< \"Tensor\"\ntn:d_escribe 2 3 r_eshape 0.0\n", safe="-_.~!*\x27()"))')"
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?run#demo-01-scalar-to-tensor&src=$edit" 2>/dev/null || true)"
+grep -q 'shape 2 3, rank 2, 6 elements' <<<"$got" && grep -q '(edited)' <<<"$got" \
+  || { echo "FAIL: an edited program in the link"; fail=1; }
+# ?check marks an edited program's error at its line.
+edit="$(uv run --no-project python3 -c 'import urllib.parse; print(urllib.parse.quote("x := 1 2 3\ny := x + \"a\"\ny\n", safe="-_.~!*\x27()"))')"
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?check#demo-01-scalar-to-tensor&src=$edit" 2>/dev/null || true)"
+grep -q 'An error at line 2, column 6' <<<"$got" && grep -q 'class="line error"' <<<"$got" \
+  || { echo "FAIL: an edited program's error, checked on opening"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked)"
 exit $fail

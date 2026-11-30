@@ -1,6 +1,6 @@
 number = 4
 slug = "editor"
-status = "pending"
+status = "in-progress"
 description = "The live demo becomes editable: a source pane (textarea) with the decorated r..."
 role = "production"
 context_files = []

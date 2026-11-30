@@ -41,6 +41,12 @@ fn main() {
         println!("cargo:rerun-if-changed={}", path.display());
         writeln!(out, "    ({name:?}, include_str!({:?})),", path.canonicalize().unwrap()).unwrap();
     }
+    out.push_str("];\n/// This repository's libraries, which the static site has source pages for.\npub static HERE: &[&str] = &[\n");
+    for dir in sorted(&root.join("libs")) {
+        if dir.join("src").is_dir() {
+            writeln!(out, "    {:?},", dir.file_name().unwrap().to_string_lossy()).unwrap();
+        }
+    }
     out.push_str("];\n/// The demos: (name, program, recorded output), numbered first.\npub static DEMOS: &[(&str, &str, &str)] = &[\n");
     for (name, src, rec) in &demos {
         println!("cargo:rerun-if-changed={}", src.display());
