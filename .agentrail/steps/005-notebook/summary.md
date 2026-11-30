@@ -1,0 +1,1 @@
+Live notebook: statements with outputs, bindings table (type from Check; shape/rank/elements/bytes via appended inspection lines using Layout b_ytes; ask T5), Step reveals cells, ?notebook; native tests incl. all demos as notebooks; smoke case.
