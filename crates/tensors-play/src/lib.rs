@@ -130,6 +130,12 @@ pub fn checks_on_open(search: &str) -> bool {
     asks(search, "check")
 }
 
+/// Whether the page's query (`?notebook`) asks to open the program as a
+/// notebook, every statement shown.
+pub fn notebook_on_open(search: &str) -> bool {
+    asks(search, "notebook")
+}
+
 fn asks(search: &str, word: &str) -> bool {
     search.trim_start_matches('?').split('&').any(|p| p == word || p.strip_prefix(word).is_some_and(|r| r.starts_with('=')))
 }
@@ -274,8 +280,13 @@ fn source_link(name: &str, uses: &[(String, String)]) -> Option<String> {
 /// string per line of `src`, each library name of this repository a link
 /// to its definition on the static site's source page.
 pub fn decorated_lines(src: &str) -> Vec<String> {
+    decorated_lines_with(src, &uses(src))
+}
+
+/// [`decorated_lines`] for part of a program (a notebook's cell), its
+/// library names linked by the whole program's imports, `uses`.
+pub fn decorated_lines_with(src: &str, uses: &[(String, String)]) -> Vec<String> {
     use xetal_view::Class;
-    let uses = uses(src);
     let mut lines = vec![String::new()];
     for s in xetal_view::view(src) {
         let class = match s.class {
@@ -283,7 +294,7 @@ pub fn decorated_lines(src: &str) -> Vec<String> {
             c => Some(format!("c-{c:?}").to_lowercase()),
         };
         let typed = src.get(s.raw.start..s.raw.end).unwrap_or_default();
-        let link = matches!(s.class, Class::LibFunc | Class::Macro).then(|| source_link(typed, &uses)).flatten();
+        let link = matches!(s.class, Class::LibFunc | Class::Macro).then(|| source_link(typed, uses)).flatten();
         for (i, piece) in s.text.split('\n').enumerate() {
             if i > 0 {
                 lines.push(String::new());
@@ -302,4 +313,233 @@ pub fn decorated_lines(src: &str) -> Vec<String> {
         }
     }
     lines
+}
+
+// --- The notebook: statement by statement, each binding's shape and bytes.
+
+/// A statement of a notebook (with the comments above it) and what it printed.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Cell {
+    pub src: String,
+    pub out: String,
+}
+
+/// A top-level binding: its name and type (as Check gives them), and for
+/// an array its shape and the bytes its elements take at their type's
+/// width (Layout's b_ytes: Int and Float 64 bits, Char 32); `cell` is the
+/// statement that binds it, from 1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Binding {
+    pub name: String,
+    pub ty: String,
+    pub shape: Option<Vec<u64>>,
+    pub bytes: Option<u64>,
+    pub cell: usize,
+}
+
+impl Binding {
+    pub fn rank(&self) -> Option<usize> {
+        self.shape.as_ref().map(Vec::len)
+    }
+
+    pub fn elements(&self) -> Option<u64> {
+        self.shape.as_ref().map(|s| s.iter().product())
+    }
+
+    /// The shape as X_eTaL formats it, `(scalar)` for none.
+    pub fn shown_shape(&self) -> Option<String> {
+        self.shape.as_ref().map(|s| match s.is_empty() {
+            true => "(scalar)".to_string(),
+            false => s.iter().map(u64::to_string).collect::<Vec<_>>().join(" "),
+        })
+    }
+}
+
+impl std::fmt::Display for Binding {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {}", self.name, self.ty)?;
+        if let (Some(s), Some(r), Some(n)) = (self.shown_shape(), self.rank(), self.elements()) {
+            write!(f, " shape {s}, rank {r}, {n} element{}", if n == 1 { "" } else { "s" })?;
+            if let Some(b) = self.bytes {
+                write!(f, ", {b} bytes")?;
+            }
+        }
+        write!(f, " (cell {})", self.cell)
+    }
+}
+
+/// A program run as a notebook: its cells, its bindings, and its error
+/// (Check's report when it does not check; the run's error otherwise).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Notebook {
+    pub cells: Vec<Cell>,
+    pub bindings: Vec<Binding>,
+    pub err: String,
+}
+
+/// The top-level bindings Check names (`x : Int`), in order: (name, type).
+pub fn bindings_of(checked: &[String]) -> Vec<(String, String)> {
+    checked
+        .iter()
+        .flat_map(|c| c.lines())
+        .filter_map(|l| {
+            let (name, ty) = l.split_once(" : ")?;
+            let plain = name.chars().next().is_some_and(|c| c.is_ascii_lowercase())
+                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            plain.then(|| (name.to_string(), ty.to_string()))
+        })
+        .collect()
+}
+
+/// The bits an element of this type takes, for an array type.
+fn bits(ty: &str) -> Option<u32> {
+    match ty {
+        "Int" | "Float" => Some(64),
+        "Char" => Some(32),
+        "Bool" => Some(8),
+        _ => None,
+    }
+}
+
+const MARK: &str = "@@nb ";
+
+/// Lines that print, for each array binding, `@@nb NAME SHAPE|BYTES`
+/// (a box's shape, without bytes), importing Layout unless the program
+/// already has (under its alias).
+fn inspection(src: &str, names: &[(String, String)]) -> String {
+    let alias = uses(src).into_iter().find(|(_, l)| l == "Layout").map(|(a, _)| a);
+    let mut out = String::new();
+    let ly = match alias {
+        Some(a) => a,
+        None => {
+            out.push_str("\"nbly:\" u_se< \"Layout\"\n");
+            "nbly".to_string()
+        }
+    };
+    for (name, ty) in names {
+        let shape = format!("\"{MARK}{name} \" c_at (f_ormat s_hape {name}) c_at \"|\"");
+        match (bits(ty), ty.starts_with("Box ")) {
+            (Some(b), _) => out.push_str(&format!("{shape} c_at f_ormat {b} {ly}:b_ytes s_hape {name}\n")),
+            (None, true) => out.push_str(&format!("{shape}\n")),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Whether a cell's text binds `name` at the top level (`name :=`, or a
+/// tuple `(a, name) :=`).
+fn binds(cell: &str, name: &str) -> bool {
+    cell.lines().any(|l| {
+        let l = l.trim_start();
+        let Some((lhs, _)) = l.split_once(":=") else { return false };
+        let lhs = lhs.trim();
+        lhs == name || (lhs.starts_with('(') && lhs.trim_matches(['(', ')']).split(',').any(|p| p.trim() == name))
+    })
+}
+
+/// Run `src` (with `extra` appended) as a notebook: the cells, split at
+/// the end of `src` (cells past it are `extra`'s), and the run's error.
+fn run_cells(src: &str, extra: &str) -> (Vec<Cell>, Vec<Cell>, String) {
+    use std::sync::{Arc, Mutex};
+    struct Out(Arc<Mutex<Vec<Cell>>>);
+    impl std::io::Write for Out {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            let mut cells = self.0.lock().unwrap();
+            if cells.is_empty() {
+                cells.push(Cell::default());
+            }
+            cells.last_mut().unwrap().out.push_str(&String::from_utf8_lossy(b));
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    install();
+    let text = format!("{}\n{extra}", src.trim_end_matches('\n'));
+    let cells = Arc::new(Mutex::new(Vec::new()));
+    let shown = cells.clone();
+    let mut cell = move |s: &str| shown.lock().unwrap().push(Cell { src: s.to_string(), out: String::new() });
+    let mut out = Out(cells.clone());
+    let r = xetal_play::notebook_to(&text, SEED, None, &mut cell, &mut out);
+    let all = std::mem::take(&mut *cells.lock().unwrap());
+    // Split at the line where `extra` begins.
+    let end = src.trim_end_matches('\n').lines().count();
+    let (mut mine, mut theirs, mut line) = (Vec::new(), Vec::new(), 0);
+    for c in all {
+        let n = c.src.lines().count().max(1);
+        if line >= end {
+            theirs.push(c);
+        } else if line + n <= end {
+            mine.push(c);
+        } else {
+            let lines: Vec<&str> = c.src.lines().collect();
+            mine.push(Cell { src: lines[..end - line].join("\n"), out: String::new() });
+            theirs.push(Cell { src: lines[end - line..].join("\n"), out: c.out });
+        }
+        line += n;
+    }
+    (mine, theirs, r.err)
+}
+
+/// The shapes and bytes `inspection`'s lines printed: NAME -> (shape, bytes).
+fn inspected(cells: &[Cell]) -> std::collections::HashMap<String, (Vec<u64>, Option<u64>)> {
+    cells
+        .iter()
+        .flat_map(|c| c.out.lines())
+        .filter_map(|l| {
+            let rest = l.strip_prefix(MARK)?;
+            let (name, rest) = rest.split_once(' ')?;
+            let (shape, bytes) = rest.split_once('|')?;
+            let shape = shape.split_whitespace().map(|n| n.parse().ok()).collect::<Option<Vec<u64>>>()?;
+            Some((name.to_string(), (shape, bytes.trim().parse().ok())))
+        })
+        .collect()
+}
+
+/// `src` as a notebook: each statement and its output, and each
+/// top-level binding's type (Check), shape, rank, elements and bytes. The
+/// shapes come from lines appended to the program, which print them
+/// with Layout's b_ytes after it runs; when the run stops at an error,
+/// the program up to the failing statement is inspected instead.
+pub fn notebook(src: &str) -> Notebook {
+    let checked = check(src);
+    if error_at(&checked).is_some() || checked.iter().any(|c| c.starts_with("error")) {
+        return Notebook { err: checked.join("\n"), ..Notebook::default() };
+    }
+    let names = bindings_of(&checked);
+    let (cells, extra, err) = run_cells(src, &inspection(src, &names));
+    let shapes = match err.is_empty() || cells.len() < 2 {
+        true => inspected(&extra),
+        false => {
+            // Inspect what ran before the failure: the cells before the
+            // last, or (as a binding's error can show only where it is
+            // used) fewer, until they run cleanly; at most four tries.
+            let mut found = Default::default();
+            for k in (cells.len().saturating_sub(4)..cells.len()).rev() {
+                let before: Vec<&str> = cells[..k].iter().map(|c| c.src.as_str()).collect();
+                let before = before.join("\n");
+                let bound: Vec<(String, String)> = names.iter().filter(|(n, _)| binds(&before, n)).cloned().collect();
+                let (_, extra, e) = run_cells(&before, &inspection(&before, &bound));
+                if e.is_empty() {
+                    found = inspected(&extra);
+                    break;
+                }
+            }
+            found
+        }
+    };
+    let bindings = names
+        .into_iter()
+        .map(|(name, ty)| {
+            let cell = cells.iter().position(|c| binds(&c.src, &name)).map_or(0, |i| i + 1);
+            let (shape, bytes) = match shapes.get(&name) {
+                Some((s, b)) => (Some(s.clone()), *b),
+                None => (None, None),
+            };
+            Binding { name, ty, shape, bytes, cell }
+        })
+        .collect();
+    Notebook { cells, bindings, err }
 }

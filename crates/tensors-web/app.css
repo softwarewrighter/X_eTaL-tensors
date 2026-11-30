@@ -40,3 +40,14 @@ button.small { font-size: 0.85rem; padding: 0.1rem 0.6rem; }
 .same-type { color: #047857; }
 a.xref { color: inherit; text-decoration: none; }
 a.xref:hover { text-decoration: underline; }
+.notebook { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1rem; align-items: start; }
+@media (max-width: 60rem) { .notebook { grid-template-columns: minmax(0, 1fr); } }
+.cell { position: relative; padding-left: 2rem; border-left: 3px solid transparent; }
+.cell.current { border-left-color: var(--accent); }
+.cell .n { position: absolute; left: 0.3rem; top: 0.8rem; color: var(--muted); font-size: 0.8rem; }
+.cell pre { margin: 0.4rem 0; }
+.cell pre.out { background: white; }
+.notebook aside { position: sticky; top: 0.5rem; }
+.notebook table { border-collapse: collapse; font-size: 0.85rem; width: 100%; }
+.notebook th, .notebook td { border: 1px solid var(--rule); padding: 0.2rem 0.4rem; text-align: left; }
+.notebook th { background: var(--code); }

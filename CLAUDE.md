@@ -466,7 +466,7 @@ just test-lib Tensor      # one library's baselines
 just demos 07             # a numbered demo (demos/); just test-demos, just bless-demos
 just web-test             # the site's crates: every demo through the browser's engine
 just pages                # the site into pages/ (gitignored), links and anchors checked, the live app in pages/play/
-just web-smoke            # every live demo run in headless Chrome, and an edited one run and checked
+just web-smoke            # every live demo run in headless Chrome; an edited one run and checked; a notebook
 just publish              # pages/ to gh-pages (GitHub Pages), from a clean, pushed main
 just eval "tn:r_ankOf 2 3 r_eshape 0"   # an expression, every library on XETAL_PATH
 agentrail status          # current saga state

@@ -6,11 +6,14 @@
 //! (`#demo-07-tensor-contraction`) is the static site's page name, so a
 //! static page links to its live version; an edited program rides in
 //! the hash (`#ROUTE&src=...`), so a link shares it; `?run` runs the
-//! program as soon as it opens, `?check` checks it.
+//! program as soon as it opens, `?check` checks it, `?notebook` opens it
+//! as a notebook: each statement with its output, each binding's shape,
+//! rank, elements and bytes beside them, and Step to go one at a time.
 
 use gloo_timers::callback::Timeout;
 use tensors_play::{
-    Output, check, decorated_lines, demo, demos, error_at, from_route, hash, header, offset, parse_hash, route, title,
+    Notebook, Output, check, decorated_lines, decorated_lines_with, demo, demos, error_at, from_route, hash, header,
+    notebook, offset, parse_hash, route, title, uses,
 };
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
@@ -47,6 +50,8 @@ enum Ran {
     Done(Output, bool),
     /// Check's answer: each top-level item's type, or the error.
     Checked(Vec<String>),
+    /// The program as a notebook, its first `usize` cells shown.
+    Notebook(Notebook, usize),
 }
 
 #[function_component(App)]
@@ -94,6 +99,15 @@ fn app() -> Html {
                 start(text);
             } else if tensors_play::checks_on_open(&search) {
                 ran.set(Ran::Checked(check(&text)));
+            } else if tensors_play::notebook_on_open(&search) {
+                ran.set(Ran::Running);
+                let ran = ran.clone();
+                Timeout::new(20, move || {
+                    let nb = notebook(&text);
+                    let n = nb.cells.len();
+                    ran.set(Ran::Notebook(nb, n));
+                })
+                .forget();
             }
         });
     }
@@ -106,6 +120,35 @@ fn app() -> Html {
         let ran = ran.clone();
         let text = text.clone();
         Callback::from(move |_| ran.set(Ran::Checked(check(&text))))
+    };
+    let as_notebook = {
+        let ran = ran.clone();
+        let text = text.clone();
+        Callback::from(move |_| {
+            ran.set(Ran::Running);
+            let ran = ran.clone();
+            let text = text.clone();
+            Timeout::new(20, move || {
+                let nb = notebook(&text);
+                let n = nb.cells.len();
+                ran.set(Ran::Notebook(nb, n));
+            })
+            .forget();
+        })
+    };
+    let step = {
+        let ran = ran.clone();
+        let text = text.clone();
+        Callback::from(move |_| match &*ran {
+            Ran::Notebook(nb, k) if *k < nb.cells.len() => ran.set(Ran::Notebook(nb.clone(), k + 1)),
+            Ran::Notebook(nb, _) => ran.set(Ran::Notebook(nb.clone(), 1)),
+            _ => {
+                ran.set(Ran::Running);
+                let ran = ran.clone();
+                let text = text.clone();
+                Timeout::new(20, move || ran.set(Ran::Notebook(notebook(&text), 1))).forget();
+            }
+        })
     };
     let reset = {
         let state = state.clone();
@@ -173,6 +216,7 @@ fn app() -> Html {
                 </>
             },
         },
+        Ran::Notebook(nb, k) => notebook_view(nb, *k, &uses(&text)),
         Ran::Done(o, original) => {
             let same = o.err.is_empty() && o.out == recorded;
             html! {
@@ -226,6 +270,8 @@ fn app() -> Html {
                 <p class="buttons">
                     <button onclick={check_it} disabled={running}>{ "Check" }</button>
                     <button onclick={run} disabled={running}>{ "Run" }</button>
+                    <button onclick={as_notebook} disabled={running}>{ "Notebook" }</button>
+                    <button class="plain" onclick={step} disabled={running}>{ step_label(&ran) }</button>
                     <button class="plain" onclick={reset} disabled={!edited || running}>{ "Reset" }</button>
                     <span class="hint">{ if edited { "Your edits are in the address: copy it to share them." } else { "Edit the program; the address keeps your edits." } }</span>
                 </p>
@@ -236,4 +282,84 @@ fn app() -> Html {
             </main>
         </div>
     }
+}
+
+/// The Step button's label: where the next press takes the notebook.
+fn step_label(ran: &Ran) -> String {
+    match ran {
+        Ran::Notebook(nb, k) if *k < nb.cells.len() => format!("Step ({} of {})", k + 1, nb.cells.len()),
+        Ran::Notebook(..) => "Step from the start".to_string(),
+        _ => "Step".to_string(),
+    }
+}
+
+/// The notebook: its first `shown` statements, each drawn as X_eTaL
+/// draws it with its output under it, the newest marked; beside them
+/// each binding made so far: type, shape, rank, elements and bytes.
+fn notebook_view(nb: &Notebook, shown: usize, uses: &[(String, String)]) -> Html {
+    let cells: Html = nb
+        .cells
+        .iter()
+        .take(shown)
+        .enumerate()
+        .map(|(i, c)| {
+            let drawn = decorated_lines_with(&c.src, uses).join("\n");
+            let class = if i + 1 == shown && shown < nb.cells.len() { "cell current" } else { "cell" };
+            html! {
+                <div class={class} id={format!("cell-{}", i + 1)}>
+                    <span class="n">{ i + 1 }</span>
+                    <pre class="src">{ Html::from_html_unchecked(AttrValue::from(drawn)) }</pre>
+                    if !c.out.is_empty() { <pre class="out">{ &c.out }</pre> }
+                </div>
+            }
+        })
+        .collect();
+    let dash = || "-".to_string();
+    let rows: Html = nb
+        .bindings
+        .iter()
+        .filter(|b| b.cell <= shown)
+        .map(|b| {
+            html! {
+                <tr>
+                    <td><code>{ &b.name }</code></td>
+                    <td><code>{ &b.ty }</code></td>
+                    <td>{ b.shown_shape().unwrap_or_else(dash) }</td>
+                    <td>{ b.rank().map(|r| r.to_string()).unwrap_or_else(dash) }</td>
+                    <td>{ b.elements().map(|n| n.to_string()).unwrap_or_else(dash) }</td>
+                    <td>{ b.bytes.map(|n| n.to_string()).unwrap_or_else(dash) }</td>
+                    <td><a href={format!("#cell-{}", b.cell)} onclick={jump(b.cell)}>{ b.cell }</a></td>
+                </tr>
+            }
+        })
+        .collect();
+    let finished = shown >= nb.cells.len();
+    html! {
+        <div class="notebook">
+            <div class="cells">
+                { cells }
+                if finished && !nb.err.is_empty() { <pre class="out err">{ &nb.err }</pre> }
+                if !finished { <p class="hint">{ format!("{} of {} statements; Step for the next.", shown, nb.cells.len()) }</p> }
+            </div>
+            <aside>
+                <h3>{ "Bindings" }</h3>
+                <table>
+                    <tr><th>{ "Name" }</th><th>{ "Type" }</th><th>{ "Shape" }</th><th>{ "Rank" }</th><th>{ "Elements" }</th><th>{ "Bytes" }</th><th>{ "Cell" }</th></tr>
+                    { rows }
+                </table>
+                <p class="hint">{ "Bytes: the elements at their type's width (Int and Float 64 bits, Char 32), by Layout's b_ytes." }</p>
+            </aside>
+        </div>
+    }
+}
+
+/// Scroll to a cell without touching the URL's hash (which holds the
+/// route and the edits).
+fn jump(cell: usize) -> Callback<MouseEvent> {
+    Callback::from(move |e: MouseEvent| {
+        e.prevent_default();
+        if let Some(el) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id(&format!("cell-{cell}"))) {
+            el.scroll_into_view();
+        }
+    })
 }

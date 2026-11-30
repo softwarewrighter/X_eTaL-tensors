@@ -40,5 +40,10 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
   --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?check#demo-01-scalar-to-tensor&src=$edit" 2>/dev/null || true)"
 grep -q 'An error at line 2, column 6' <<<"$got" && grep -q 'class="line error"' <<<"$got" \
   || { echo "FAIL: an edited program's error, checked on opening"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked)"
+# ?notebook: demo 10's bindings, kt (K transposed) of shape 2 2 3 4.
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?notebook#demo-10-transformer-tensors" 2>/dev/null || true)"
+grep -q '<td><code>kt</code></td><td><code>Float</code></td><td>2 2 3 4</td><td>4</td><td>48</td><td>384</td>' <<<"$got" \
+  || { echo "FAIL: demo 10 as a notebook"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook)"
 exit $fail

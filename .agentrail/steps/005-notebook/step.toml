@@ -1,6 +1,6 @@
 number = 5
 slug = "notebook"
-status = "pending"
+status = "in-progress"
 description = "Statement by statement: the program as a notebook (xetal-play's statements/no..."
 role = "production"
 context_files = []

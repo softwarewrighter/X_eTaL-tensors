@@ -18,7 +18,8 @@ recorded, each library's reference page, and its source with every
 name linked to its definition; and
 [live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
 demo editable, type-checked and run in your browser on X_eTaL's own
-engine (WebAssembly), with a link that shares your edits.
+engine (WebAssembly), or stepped through as a notebook with every
+tensor's shape, rank and bytes, with a link that shares your edits.
 
 ## Two meanings of "tensor"
 

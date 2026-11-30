@@ -288,7 +288,7 @@ of the research first.
 | 2 | app-shell | `crates/tensors-web`, the Yew app at `pages/play/`: pick a demo, see it decorated, run it in the browser |
 | 3 | source-xref | the static site as its own cross-reference: a source page per library, an anchor per definition, every library name linked to it (inserted, the user's request, 2026-11-29) |
 | 4 | editor | edit a demo, check its types, see errors at their line and column, share edits by link (done: the drawn program beside the textarea links library names to the static source pages; `?check` beside `?run`) |
-| 5 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping |
+| 5 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping (done: the types from Check, the shapes and bytes from lines appended to the program, Layout's b_ytes at 64 bits for Int and Float and 32 for Char, ask T5; Step reveals the run's cells one at a time rather than pausing the engine, the same output since every run rolls from seed 1, at the cost of one run) |
 | 6 | playground | the research's Demo 1: axes, lengths, indexing, slicing, strides, flat memory |
 | 7 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW |
 | 8 | explorers | Demos 3 and 4: the operations table and the convolution explorer |
