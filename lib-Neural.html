@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Neural</h1>
+<p><a href="lib-Neural-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>Activations, softmax, dense layers, an MLP forward pass, losses.</p>
+<pre><code><span class="c-string">&quot;nn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Neural&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>nn:</code> is the
+recommended alias. Neural imports Tensor and Contract.</p>
+<p>A batch of inputs is a matrix with one row per example. The network in
+the research takes a <code>32 784</code> batch (32 flattened 28 by 28 images) to
+<code>32 128</code>, then to <code>32 10</code> class scores (the logits), then to a loss of
+rank 0, a single number:</p>
+<pre><code>input          [32 784]
+hidden (ReLU)  [32 128]
+logits         [32 10]
+predictions    [32]
+loss           [] 2.319028732729183
+</code></pre>
+<p>Functions that work along an axis (softmax, log softmax, argmax, the
+cross-entropy) use the last axis, the classes, for a tensor of any
+rank: each row of a matrix, each row of each matrix of a rank-3 tensor.
+They apply a vector function to each row with X_eTaL's rank form,
+<code>1 &#x27;f r_ank t</code>. Only the forward pass is here: there are no gradients
+and no training.</p>
+<h2>Functions</h2>
+<h3>Activations</h3>
+<p>Each works element by element and keeps the shape. X_eTaL's built-in
+<code>t_anh</code> is the hyperbolic tangent activation.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#r_elu">nn:r_elu</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; a</code></td>
+<td>each element, or 0 when negative: max(0, x)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#s_igmoid">nn:s_igmoid</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>1 / (1 + e^-x), between 0 and 1</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#g_elu">nn:g_elu</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>GELU in its tanh approximation: 0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3)))</td>
+</tr>
+</tbody>
+</table>
+<h3>Along the last axis</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#s_oftmax">nn:s_oftmax</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>each row's e^x over the row's sum: positive, summing to 1; the row's maximum subtracted first, so large scores do not overflow</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#l_ogSoftmax">nn:l_ogSoftmax</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>the logarithm of the softmax, without the logarithm of a tiny number</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#a_rgmax">nn:a_rgmax</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Int</code></td>
+<td>each row's position (from 1) of its largest element, the first of equals; one axis fewer</td>
+</tr>
+</tbody>
+</table>
+<p>A scalar has no axis to work along (<code>rank</code>); <code>a_rgmax</code> of an empty axis
+is a <code>domain</code> error.</p>
+<h3>Layers</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#d_ense">nn:d_ense</a> (x, w, b)</code></td>
+<td><code>Num a =&gt; (a, a, a) -&gt; a</code></td>
+<td>a fully connected layer: x (n by i) matmul w (i by o), plus the bias b (o values) on every row; n by o</td>
+</tr>
+<tr>
+<td><code>layers <a class="xref" href="lib-Neural-source.html#m_lp">nn:m_lp</a> x</code></td>
+<td><code>Num a =&gt; Box (a, a) -&gt; a -&gt; a</code></td>
+<td>a multilayer perceptron's forward pass: <code>d_ense</code> for each layer, <code>r_elu</code> after each but the last</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Neural-source.html#p_arameters">nn:p_arameters</a> layers</code></td>
+<td><code>Box (a, b) -&gt; Int</code></td>
+<td>the number of weights and biases in the layers</td>
+</tr>
+</tbody>
+</table>
+<p>The bias is broadcast over the batch by name, with Tensor's
+<code>b_roadcastTo</code>, as X_eTaL never broadcasts on its own; where PyTorch's
+<code>nn.Linear</code> adds a bias of the wrong length to nothing silently or
+broadcasts it, <code>d_ense</code> stops with <code>shape-mismatch</code>. The layers of an
+MLP have different shapes, so the list is a vector of boxed tuples,
+first layer first:</p>
+<pre><code>layers := (e_nclose (w1, b1)) c_at e_nclose (w2, b2)
+</code></pre>
+<h3>Losses</h3>
+<p>Each gives a rank-0 tensor.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p <a class="xref" href="lib-Neural-source.html#m_se">nn:m_se</a> y</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; Float</code></td>
+<td>the mean squared error of predictions p against targets y of the same shape</td>
+</tr>
+<tr>
+<td><code>z <a class="xref" href="lib-Neural-source.html#c_rossEntropy">nn:c_rossEntropy</a> y</code></td>
+<td><code>Num a =&gt; a -&gt; Int -&gt; Float</code></td>
+<td>the mean over rows of -log softmax(z) at each row's label; y holds one class number (from 1) per row of logits z</td>
+</tr>
+</tbody>
+</table>
+<p>As everywhere in X_eTaL, classes count from 1: a label of 1 is the
+first class, where PyTorch's <code>cross_entropy</code> counts from 0.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/examples.xtl</code> (each also checked against values computed
+by hand in <code>../tests/activations.xtl</code>, <code>../tests/layers.xtl</code> and
+<code>../tests/losses.xtl</code>):</p>
+<pre><code>      <a class="xref" href="lib-Neural-source.html#r_elu"><span class="c-libfunc">ⁿⁿr̲elu</span></a> <span class="c-number">-2.0</span> <span class="c-number">0.0</span> <span class="c-number">1.5</span>
+0.0 0.0 1.5
+      <a class="xref" href="lib-Neural-source.html#s_igmoid"><span class="c-libfunc">ⁿⁿs̲igmoid</span></a> <span class="c-number">-2</span> <span class="c-number">0</span> <span class="c-number">1</span>
+0.11920292202211755 0.5 0.7310585786300049
+      <a class="xref" href="lib-Neural-source.html#g_elu"><span class="c-libfunc">ⁿⁿg̲elu</span></a> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">2</span>
+-0.1588080093917233 0.0 0.8411919906082768 1.954597694087775
+      <a class="xref" href="lib-Neural-source.html#s_oftmax"><span class="c-libfunc">ⁿⁿs̲oftmax</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+0.09003057317038046 0.24472847105479764 0.6652409557748218
+      <a class="xref" href="lib-Neural-source.html#s_oftmax"><span class="c-libfunc">ⁿⁿs̲oftmax</span></a> <span class="c-number">1000</span> <span class="c-number">1001</span> <span class="c-number">1002</span>
+0.09003057317038046 0.24472847105479764 0.6652409557748218
+      <a class="xref" href="lib-Neural-source.html#l_ogSoftmax"><span class="c-libfunc">ⁿⁿl̲ogSoftmax</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+-2.4076059644443806 -1.4076059644443804 -0.4076059644443804
+      <a class="xref" href="lib-Neural-source.html#a_rgmax"><span class="c-libfunc">ⁿⁿa̲rgmax</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">5</span> <span class="c-number">2</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span>
+2 1
+      <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span> <span class="c-number">4.0</span> <span class="c-number">5.0</span> <span class="c-number">6.0</span>, <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">-1.0</span>, <span class="c-number">10.0</span> <span class="c-number">20.0</span>)
+14.0 19.0
+20.0 19.0
+      <a class="xref" href="lib-Neural-source.html#p_arameters"><span class="c-libfunc">ⁿⁿp̲arameters</span></a> (<span class="c-builtin">e̲nclose</span> (<span class="c-number">784</span> <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>, <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> (<span class="c-number">128</span> <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>, <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)
+101770
+      <span class="c-number">1.5</span> <span class="c-number">2.0</span> <span class="c-number">1.0</span> <a class="xref" href="lib-Neural-source.html#m_se"><span class="c-libfunc">ⁿⁿm̲se</span></a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span>
+1.4166666666666667
+      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">2.0</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">3.0</span>) <a class="xref" href="lib-Neural-source.html#c_rossEntropy"><span class="c-libfunc">ⁿⁿc̲rossEntropy</span></a> <span class="c-number">1</span> <span class="c-number">3</span>
+0.25126446043267053
+</code></pre>
+<p>The errors, from the <code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      <a class="xref" href="lib-Neural-source.html#s_oftmax"><span class="c-libfunc">ⁿⁿs̲oftmax</span></a> <span class="c-number">3.0</span>
+error[rank]: s_oftmax works along the last axis; a scalar has none
+      <a class="xref" href="lib-Neural-source.html#a_rgmax"><span class="c-libfunc">ⁿⁿa̲rgmax</span></a> <span class="c-number">2</span> <span class="c-number">0</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[domain]: a_rgmax of an empty axis, shape 2 0
+      <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span>)
+error[shape-mismatch]: a bias of shape 3 for a layer of 4 outputs (weights of shape 3 4), which needs shape 4
+      <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">5</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)
+error[shape-mismatch]: contracted lengths 3 and 5 differ: shapes 2 3 and 5 4
+      <span class="c-number">1.0</span> <span class="c-number">2.0</span> <a class="xref" href="lib-Neural-source.html#m_se"><span class="c-libfunc">ⁿⁿm̲se</span></a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span>
+error[shape-mismatch]: shapes 2 and 3 differ
+      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>) <a class="xref" href="lib-Neural-source.html#c_rossEntropy"><span class="c-libfunc">ⁿⁿc̲rossEntropy</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+error[shape-mismatch]: labels of shape 3 for logits of shape 2 3: one label for each row, shape 2
+      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>) <a class="xref" href="lib-Neural-source.html#c_rossEntropy"><span class="c-libfunc">ⁿⁿc̲rossEntropy</span></a> <span class="c-number">1</span> <span class="c-number">4</span>
+error[domain]: a label is a class from 1 to 3, got 1 4
+</code></pre>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Neural-network-shapes.html"><code>demos/network-shapes.xtl</code></a>: the
+  research's network layer by layer on a small seeded random batch:
+  the shape after each layer, the predictions, the scalar loss (near
+  log 10, as for a network that has not learned), the 101770
+  parameters, and the same logits from <code>m_lp</code>.</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of PyTorch
+(<code>relu</code>, <code>sigmoid</code>, <code>tanh</code>, <code>gelu</code> with <code>approximate=&#x27;tanh&#x27;</code>,
+<code>softmax</code>, <code>log_softmax</code>, <code>argmax</code>, <code>nn.Linear</code>, <code>mse_loss</code>,
+<code>cross_entropy</code>), the GELU paper's tanh approximation (Hendrycks and
+Gimpel), and the research behind this repository (<code>docs/research.txt</code>,
+section 8, demo 4: neural network shapes), with classes counted from 1
+and the bias broadcast by name.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

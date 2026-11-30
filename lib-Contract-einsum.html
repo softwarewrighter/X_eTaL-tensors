@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>einsum - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Contract.html">The Contract library</a></p>
+<h1>einsum</h1>
+<p>Einstein summation: one notation for every product in this library. A letter names an axis; a letter in two terms pairs those axes; a letter missing from the output is summed. The specs are checked when the program is compiled (try changing one to &quot;ij,jk-&gt;il&quot;).</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ Einstein summation: one notation for every product in this library.</span>
+<span class="c-comment">⍝ A letter names an axis; a letter in two terms pairs those axes; a</span>
+<span class="c-comment">⍝ letter missing from the output is summed. The specs are checked when</span>
+<span class="c-comment">⍝ the program is compiled (try changing one to &quot;ij,jk-&gt;il&quot;).</span>
+<span class="c-comment">⍝ Run with &quot;just demo Contract einsum&quot;.</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+a ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+b ← <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+q ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">9</span>
+v ← <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+<span class="c-heading">⍝━━ ij,jk-&gt;ik: C_ik = sum over j of A_ij B_jk, the matrix product</span>
+<span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(a, b)<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ i,i-&gt;: the dot product, a rank-0 result</span>
+<span class="c-string">&quot;i,i-&gt;&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(v, v)<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ i,j-&gt;ij: the outer product</span>
+<span class="c-string">&quot;i,j-&gt;ij&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(v, v)<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ ii-&gt;: the trace, the sum of the diagonal; ii-&gt;i: the diagonal itself</span>
+<span class="c-string">&quot;ii-&gt;&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>q<span class="c-string">&quot;</span>
+<span class="c-string">&quot;ii-&gt;i&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>q<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ ij-&gt;ji: the transpose; ij-&gt;j: the sum down each column</span>
+<span class="c-string">&quot;ij-&gt;ji&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>a<span class="c-string">&quot;</span>
+<span class="c-string">&quot;ij-&gt;j&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>a<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ A spec computed while the program runs goes to the function itself, checked when it runs</span>
+s ← <span class="c-string">&quot;ij,jk&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;-&gt;ik&quot;</span>
+s <a class="xref" href="lib-Contract-source.html#e_insum2"><span class="c-libfunc">ᶜᵗe̲insum2</span></a> (a, b)</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>22 28
+49 64
+14
+1 2 3
+2 4 6
+3 6 9
+15
+1 5 9
+1 4
+2 5
+3 6
+5 7 9
+22 28
+49 64</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# Einstein summation: one notation for every product in this library.
+# A letter names an axis; a letter in two terms pairs those axes; a
+# letter missing from the output is summed. The specs are checked when
+# the program is compiled (try changing one to &quot;ij,jk-&gt;il&quot;).
+# Run with &quot;just demo Contract einsum&quot;.
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+a := 2 3 r_eshape r_ange 6
+b := 3 2 r_eshape r_ange 6
+q := 3 3 r_eshape r_ange 9
+v := 1 2 3
+### ij,jk-&gt;ik: C_ik = sum over j of A_ij B_jk, the matrix product
+&quot;ij,jk-&gt;ik&quot; ct:e_insum&lt; c&quot;(a, b)&quot;
+### i,i-&gt;: the dot product, a rank-0 result
+&quot;i,i-&gt;&quot; ct:e_insum&lt; c&quot;(v, v)&quot;
+### i,j-&gt;ij: the outer product
+&quot;i,j-&gt;ij&quot; ct:e_insum&lt; c&quot;(v, v)&quot;
+### ii-&gt;: the trace, the sum of the diagonal; ii-&gt;i: the diagonal itself
+&quot;ii-&gt;&quot; ct:e_insum&lt; c&quot;q&quot;
+&quot;ii-&gt;i&quot; ct:e_insum&lt; c&quot;q&quot;
+### ij-&gt;ji: the transpose; ij-&gt;j: the sum down each column
+&quot;ij-&gt;ji&quot; ct:e_insum&lt; c&quot;a&quot;
+&quot;ij-&gt;j&quot; ct:e_insum&lt; c&quot;a&quot;
+### A spec computed while the program runs goes to the function itself, checked when it runs
+s := &quot;ij,jk&quot; c_at &quot;-&gt;ik&quot;
+s ct:e_insum2 (a, b)</code></pre></details>
+<p><a href="play/?run#lib-Contract-einsum">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Contract/demos/einsum.xtl">libs/Contract/demos/einsum.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

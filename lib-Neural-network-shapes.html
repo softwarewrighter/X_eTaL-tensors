@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>network shapes - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Neural.html">The Neural library</a></p>
+<h1>network shapes</h1>
+<p>The research&#x27;s network, layer by layer: a batch of 32 flattened 28 by 28 images (784 values each) through a dense layer of 128 with ReLU, then a dense layer of 10 class scores (the logits), then the cross-entropy loss, a single number. The input and weights are small seeded random numbers (run with --seed 1, as &quot;just demo&quot; does), so the loss is near log 10, as for a network that has not learned yet.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ The research's network, layer by layer: a batch of 32 flattened</span>
+<span class="c-comment">⍝ 28 by 28 images (784 values each) through a dense layer of 128 with</span>
+<span class="c-comment">⍝ ReLU, then a dense layer of 10 class scores (the logits), then the</span>
+<span class="c-comment">⍝ cross-entropy loss, a single number. The input and weights are small</span>
+<span class="c-comment">⍝ seeded random numbers (run with --seed 1, as &quot;just demo&quot; does), so</span>
+<span class="c-comment">⍝ the loss is near log 10, as for a network that has not learned yet.</span>
+<span class="c-comment">⍝ Run with &quot;just demo Neural network-shapes&quot;.</span>
+<span class="c-string">&quot;nn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Neural&quot;</span>
+<span class="c-doc">⍝│ shape u_niform! scale: random Floats of that shape, evenly spread</span>
+<span class="c-doc">⍝│ between -scale and scale (in steps of a thousandth of scale).</span>
+<span class="c-libfunc">ʰu̲niform!</span> ← { s k → s <span class="c-builtin">r̲eshape</span> k <span class="c-symbol">×</span> ((<span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲oll!</span> (<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s) <span class="c-builtin">r̲eshape</span> <span class="c-number">2001</span>) <span class="c-symbol">−</span> <span class="c-number">1001.0</span>) <span class="c-symbol">÷</span> <span class="c-number">1000.0</span> }
+<span class="c-doc">⍝│ The text of a tensor's shape: its lengths in brackets, [] for a scalar.</span>
+<span class="c-libfunc">ʰs̲h</span> ← { t → <span class="c-string">&quot;[&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;]&quot;</span> }
+x ← <span class="c-number">32</span> <span class="c-number">784</span> <span class="c-libfunc">ʰu̲niform!</span> <span class="c-number">1.0</span>
+w1 ← <span class="c-number">784</span> <span class="c-number">128</span> <span class="c-libfunc">ʰu̲niform!</span> <span class="c-number">0.05</span>
+b1 ← <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+w2 ← <span class="c-number">128</span> <span class="c-number">10</span> <span class="c-libfunc">ʰu̲niform!</span> <span class="c-number">0.05</span>
+b2 ← <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+y ← <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span> <span class="c-number">7</span> <span class="c-number">8</span> <span class="c-number">9</span> <span class="c-number">10</span>
+h ← <a class="xref" href="lib-Neural-source.html#r_elu"><span class="c-libfunc">ⁿⁿr̲elu</span></a> <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (x, w1, b1)
+z ← <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (h, w2, b2)
+loss ← z <a class="xref" href="lib-Neural-source.html#c_rossEntropy"><span class="c-libfunc">ⁿⁿc̲rossEntropy</span></a> y
+<span class="c-string">&quot;input          &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰs̲h</span> x
+<span class="c-string">&quot;hidden (ReLU)  &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰs̲h</span> h
+<span class="c-string">&quot;logits         &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰs̲h</span> z
+<span class="c-string">&quot;predictions    &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰs̲h</span> <a class="xref" href="lib-Neural-source.html#a_rgmax"><span class="c-libfunc">ⁿⁿa̲rgmax</span></a> z
+<span class="c-string">&quot;loss           &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-libfunc">ʰs̲h</span> loss) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> loss
+<span class="c-string">&quot;log 10         &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">l̲og</span> <span class="c-number">10.0</span>
+<span class="c-string">&quot;parameters     &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <a class="xref" href="lib-Neural-source.html#p_arameters"><span class="c-libfunc">ⁿⁿp̲arameters</span></a> (<span class="c-builtin">e̲nclose</span> (w1, b1)) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> (w2, b2)
+<span class="c-string">&quot;same logits    &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> z <span class="c-symbol">=</span> ((<span class="c-builtin">e̲nclose</span> (w1, b1)) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> (w2, b2)) <a class="xref" href="lib-Neural-source.html#m_lp"><span class="c-libfunc">ⁿⁿm̲lp</span></a> x</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>input          [32 784]
+hidden (ReLU)  [32 128]
+logits         [32 10]
+predictions    [32]
+loss           [] 2.319028732729183
+log 10         2.302585092994046
+parameters     101770
+same logits    1</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# The research&#x27;s network, layer by layer: a batch of 32 flattened
+# 28 by 28 images (784 values each) through a dense layer of 128 with
+# ReLU, then a dense layer of 10 class scores (the logits), then the
+# cross-entropy loss, a single number. The input and weights are small
+# seeded random numbers (run with --seed 1, as &quot;just demo&quot; does), so
+# the loss is near log 10, as for a network that has not learned yet.
+# Run with &quot;just demo Neural network-shapes&quot;.
+&quot;nn:&quot; u_se&lt; &quot;Neural&quot;
+## shape u_niform! scale: random Floats of that shape, evenly spread
+## between -scale and scale (in steps of a thousandth of scale).
+h:u_niform! := { s k -&gt; s r_eshape k * ((f_loat r_oll! (&#x27;* r_/ s) r_eshape 2001) - 1001.0) / 1000.0 }
+## The text of a tensor&#x27;s shape: its lengths in brackets, [] for a scalar.
+h:s_h := { t -&gt; &quot;[&quot; c_at (f_ormat s_hape t) c_at &quot;]&quot; }
+x := 32 784 h:u_niform! 1.0
+w1 := 784 128 h:u_niform! 0.05
+b1 := 128 r_eshape 0.0
+w2 := 128 10 h:u_niform! 0.05
+b2 := 10 r_eshape 0.0
+y := 32 r_eshape 1 2 3 4 5 6 7 8 9 10
+h := nn:r_elu nn:d_ense (x, w1, b1)
+z := nn:d_ense (h, w2, b2)
+loss := z nn:c_rossEntropy y
+&quot;input          &quot; c_at h:s_h x
+&quot;hidden (ReLU)  &quot; c_at h:s_h h
+&quot;logits         &quot; c_at h:s_h z
+&quot;predictions    &quot; c_at h:s_h nn:a_rgmax z
+&quot;loss           &quot; c_at (h:s_h loss) c_at &quot; &quot; c_at f_ormat loss
+&quot;log 10         &quot; c_at f_ormat l_og 10.0
+&quot;parameters     &quot; c_at f_ormat nn:p_arameters (e_nclose (w1, b1)) c_at e_nclose (w2, b2)
+&quot;same logits    &quot; c_at f_ormat &#x27;&amp; r_/ r_avel z = ((e_nclose (w1, b1)) c_at e_nclose (w2, b2)) nn:m_lp x</code></pre></details>
+<p><a href="play/?run#lib-Neural-network-shapes">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Neural/demos/network-shapes.xtl">libs/Neural/demos/network-shapes.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

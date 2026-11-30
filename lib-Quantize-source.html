@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantize source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Quantize.html">The Quantize library</a></p>
+<h1>Quantize: source</h1>
+<p><a href="#Quantize.xtl">Quantize.xtl</a>, drawn as X_eTaL shows it. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Quantize.xtl">Quantize.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Quantize: int8 quantization (symmetric, affine, per channel), its error, LoRA parameter counts.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;qz:&quot; u_se&lt; &quot;Quantize&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Quantize/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Quantize/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ Quantization stores a Float tensor as small integers and a scale:</span>
+<span class="c-doc">⍝│ q = round(x / scale), x is about scale * q. The integers are X_eTaL</span>
+<span class="c-doc">⍝│ Ints whose values fit in 8 bits; the type changes from Float to Int,</span>
+<span class="c-doc">⍝│ and only by an explicit call (the research: a tensor never changes</span>
+<span class="c-doc">⍝│ element type silently). Rounding is to the nearest integer, a half to</span>
+<span class="c-doc">⍝│ the even one (as PyTorch and NumPy round). The second half of the</span>
+<span class="c-doc">⍝│ library counts LoRA's parameters: a low-rank update B A beside a</span>
+<span class="c-doc">⍝│ frozen weight matrix.</span>
+
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+
+<span class="c-heading">⍝━━ Rounding and clamping</span>
+
+<span class="c-doc">⍝│ r_oundEven x: each Float rounded to the nearest Int, a half to the</span>
+<span class="c-doc">⍝│ even one (2.5 to 2, 3.5 to 4, -2.5 to -2): round half to even, which</span>
+<span class="c-doc">⍝│ does not drift upward on average as rounding halves up does.</span>
+<a class="def" id="r_oundEven" href="#r_oundEven"><span class="c-libfunc">ˡr̲oundEven</span></a> ← { x →
+  f ← <span class="c-builtin">f̲loor</span> x
+  d ← x <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> f
+  f <span class="c-symbol">+</span> (d <span class="c-symbol">&gt;</span> <span class="c-number">0.5</span>) <span class="c-builtin">m̲ax</span> (d <span class="c-symbol">=</span> <span class="c-number">0.5</span>) <span class="c-builtin">m̲in</span> f <span class="c-builtin">m̲od</span> <span class="c-number">2</span>
+}
+
+<span class="c-doc">⍝│ lo hi c_lamp q: each element moved into lo..hi.</span>
+<a class="def" id="c_lamp" href="#c_lamp"><span class="c-libfunc">ˡc̲lamp</span></a> ← { lh q →
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> lh ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;c_lamp takes a low and a high bound, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> lh
+  (<span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> lh) <span class="c-builtin">m̲ax</span> (<span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> lh) <span class="c-builtin">m̲in</span> q
+}
+
+<span class="c-heading">⍝━━ Symmetric</span>
+
+<span class="c-doc">⍝│ s_cale t: the symmetric int8 scale of t, its largest magnitude over</span>
+<span class="c-doc">⍝│ 127, so the largest element becomes 127 or -127; 1.0 for a tensor of</span>
+<span class="c-doc">⍝│ zeros (any scale quantizes it to zeros).</span>
+<a class="def" id="s_cale" href="#s_cale"><span class="c-libfunc">ˡs̲cale</span></a> ← { t →
+  m ← <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> <span class="c-builtin">a̲bs</span> <span class="c-builtin">f̲loat</span> t
+  m <span class="c-symbol">=</span> <span class="c-number">0.0</span> ? <span class="c-number">1.0</span>
+  m <span class="c-symbol">÷</span> <span class="c-number">127.0</span>
+}
+
+<span class="c-doc">⍝│ scale q_uantize t: round(t / scale), clamped to -127..127 (the</span>
+<span class="c-doc">⍝│ symmetric int8 range, leaving -128 unused so that q and -q both</span>
+<span class="c-doc">⍝│ fit): Ints of t's shape.</span>
+<a class="def" id="q_uantize" href="#q_uantize"><span class="c-libfunc">ˡq̲uantize</span></a> ← { s t →
+  s <span class="c-symbol">≤</span> <span class="c-number">0.0</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a scale is more than 0, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> s
+  <span class="c-number">-127</span> <span class="c-number">127</span> <a class="xref" href="#c_lamp"><span class="c-libfunc">ˡc̲lamp</span></a> <a class="xref" href="#r_oundEven"><span class="c-libfunc">ˡr̲oundEven</span></a> (<span class="c-builtin">f̲loat</span> t) <span class="c-symbol">÷</span> s
+}
+
+<span class="c-doc">⍝│ scale d_equantize q: scale * q, the Floats q stands for.</span>
+<a class="def" id="d_equantize" href="#d_equantize"><span class="c-libfunc">ˡd̲equantize</span></a> ← { s q → s <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> q }
+
+<span class="c-doc">⍝│ s_ymmetric t: (q, scale): t quantized with its own symmetric scale.</span>
+<a class="def" id="s_ymmetric" href="#s_ymmetric"><span class="c-libfunc">ˡs̲ymmetric</span></a> ← { t →
+  s ← <a class="xref" href="#s_cale"><span class="c-libfunc">ˡs̲cale</span></a> t
+  (s <a class="xref" href="#q_uantize"><span class="c-libfunc">ˡq̲uantize</span></a> t, s)
+}
+
+<span class="c-heading">⍝━━ Affine</span>
+
+<span class="c-doc">⍝│ The range an affine scale covers: t's smallest and largest elements,</span>
+<span class="c-doc">⍝│ widened to include 0 so that 0 is exactly representable (as PyTorch's</span>
+<span class="c-doc">⍝│ observers do).</span>
+<a class="def" id="h-r_ange0" href="#h-r_ange0"><span class="c-libfunc">ʰr̲ange0</span></a> ← { t →
+  v ← <span class="c-builtin">r̲avel</span> <span class="c-builtin">f̲loat</span> t
+  (<span class="c-number">0.0</span> <span class="c-builtin">m̲in</span> <span class="c-builtin">'m̲in</span> <span class="c-builtin">r̲/</span> v) <span class="c-builtin">c̲at</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> v
+}
+
+<span class="c-doc">⍝│ The affine scale of a range w wide: w / 255, or 1.0 when w is 0.</span>
+<a class="def" id="h-s_caleFor" href="#h-s_caleFor"><span class="c-libfunc">ʰs̲caleFor</span></a> ← { w →
+  w <span class="c-symbol">=</span> <span class="c-number">0.0</span> ? <span class="c-number">1.0</span>
+  w <span class="c-symbol">÷</span> <span class="c-number">255.0</span>
+}
+
+<span class="c-doc">⍝│ a_ffineParams t: (scale, zero point) of unsigned 8-bit affine</span>
+<span class="c-doc">⍝│ quantization: the range (widened to include 0) over 255, and the</span>
+<span class="c-doc">⍝│ Int in 0..255 that stands for 0.0. 1.0 and 0 for a tensor of zeros.</span>
+<a class="def" id="a_ffineParams" href="#a_ffineParams"><span class="c-libfunc">ˡa̲ffineParams</span></a> ← { t →
+  r ← <a class="xref" href="#h-r_ange0"><span class="c-libfunc">ʰr̲ange0</span></a> t
+  w ← (<span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> r) <span class="c-symbol">−</span> <span class="c-builtin">f̲irst</span> r
+  s ← <a class="xref" href="#h-s_caleFor"><span class="c-libfunc">ʰs̲caleFor</span></a> w
+  (s, <span class="c-number">0</span> <span class="c-number">255</span> <a class="xref" href="#c_lamp"><span class="c-libfunc">ˡc̲lamp</span></a> <a class="xref" href="#r_oundEven"><span class="c-libfunc">ˡr̲oundEven</span></a> (<span class="c-builtin">n̲eg</span> <span class="c-builtin">f̲irst</span> r) <span class="c-symbol">÷</span> s)
+}
+
+<span class="c-doc">⍝│ (scale, zero) q_uantizeAffine t: round(t / scale) + zero, clamped</span>
+<span class="c-doc">⍝│ to 0..255 (unsigned 8 bits): Ints of t's shape.</span>
+<a class="def" id="q_uantizeAffine" href="#q_uantizeAffine"><span class="c-libfunc">ˡq̲uantizeAffine</span></a> ← { (s, z) t →
+  s <span class="c-symbol">≤</span> <span class="c-number">0.0</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a scale is more than 0, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> s
+  <span class="c-number">0</span> <span class="c-number">255</span> <a class="xref" href="#c_lamp"><span class="c-libfunc">ˡc̲lamp</span></a> z <span class="c-symbol">+</span> <a class="xref" href="#r_oundEven"><span class="c-libfunc">ˡr̲oundEven</span></a> (<span class="c-builtin">f̲loat</span> t) <span class="c-symbol">÷</span> s
+}
+
+<span class="c-doc">⍝│ (scale, zero) d_equantizeAffine q: scale * (q - zero).</span>
+<a class="def" id="d_equantizeAffine" href="#d_equantizeAffine"><span class="c-libfunc">ˡd̲equantizeAffine</span></a> ← { (s, z) q → s <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> q <span class="c-symbol">−</span> z }
+
+<span class="c-doc">⍝│ a_ffine t: (q, scale, zero): t quantized with its own affine</span>
+<span class="c-doc">⍝│ parameters, which use the whole 0..255 range for a range that is not</span>
+<span class="c-doc">⍝│ centered on 0 (activations after ReLU, for instance).</span>
+<a class="def" id="a_ffine" href="#a_ffine"><span class="c-libfunc">ˡa̲ffine</span></a> ← { t →
+  (s, z) ← <a class="xref" href="#a_ffineParams"><span class="c-libfunc">ˡa̲ffineParams</span></a> t
+  ((s, z) <a class="xref" href="#q_uantizeAffine"><span class="c-libfunc">ˡq̲uantizeAffine</span></a> t, s, z)
+}
+
+<span class="c-heading">⍝━━ Per channel</span>
+
+<span class="c-doc">⍝│ Each item along the first axis (each output channel of a weight</span>
+<span class="c-doc">⍝│ tensor) with its own scale: v, one value per channel, laid along</span>
+<span class="c-doc">⍝│ t's first axis and repeated over its other axes.</span>
+<a class="def" id="h-a_long1" href="#h-a_long1"><span class="c-libfunc">ʰa̲long1</span></a> ← { v t → (<span class="c-builtin">s̲hape</span> t) <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> ((<span class="c-builtin">t̲ally</span> v) <span class="c-builtin">c̲at</span> ((<span class="c-builtin">n̲eg</span> <span class="c-number">1</span>) <span class="c-symbol">+</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t) <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <span class="c-builtin">r̲eshape</span> v }
+
+<span class="c-doc">⍝│ s_cales t: one symmetric scale per item along the first axis (per</span>
+<span class="c-doc">⍝│ output channel, as PyTorch's per-channel weight quantization with</span>
+<span class="c-doc">⍝│ axis 0): each channel's largest magnitude over 127.</span>
+<a class="def" id="s_cales" href="#s_cales"><span class="c-libfunc">ˡs̲cales</span></a> ← { t →
+  <span class="c-number">1</span> <span class="c-symbol">&gt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;s_cales takes one scale per item along the first axis; a scalar has none&quot;</span>
+  <span class="c-number">-1</span> <span class="c-libfunc">'ˡs̲cale</span> <span class="c-builtin">r̲ank</span> t
+}
+
+<span class="c-doc">⍝│ scales q_uantizeChannels t: each channel (item along the first</span>
+<span class="c-doc">⍝│ axis) quantized with its own scale; length-mismatch unless there is</span>
+<span class="c-doc">⍝│ one scale per channel.</span>
+<a class="def" id="q_uantizeChannels" href="#q_uantizeChannels"><span class="c-libfunc">ˡq̲uantizeChannels</span></a> ← { s t →
+  <span class="c-number">1</span> <span class="c-symbol">&gt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;per-channel quantization works along the first axis; a scalar has none&quot;</span>
+  (<span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> s) <span class="c-symbol">≠</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">s̲hape</span> t ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; scales for &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; channels (shape &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;)&quot;</span>
+  <span class="c-symbol">'∨</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> s <span class="c-symbol">≤</span> <span class="c-number">0.0</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a scale is more than 0, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> s
+  <span class="c-number">-127</span> <span class="c-number">127</span> <a class="xref" href="#c_lamp"><span class="c-libfunc">ˡc̲lamp</span></a> <a class="xref" href="#r_oundEven"><span class="c-libfunc">ˡr̲oundEven</span></a> (<span class="c-builtin">f̲loat</span> t) <span class="c-symbol">÷</span> (<span class="c-builtin">r̲avel</span> s) <a class="xref" href="#h-a_long1"><span class="c-libfunc">ʰa̲long1</span></a> t
+}
+
+<span class="c-doc">⍝│ scales d_equantizeChannels q: each channel times its scale.</span>
+<a class="def" id="d_equantizeChannels" href="#d_equantizeChannels"><span class="c-libfunc">ˡd̲equantizeChannels</span></a> ← { s q → (<span class="c-builtin">f̲loat</span> q) <span class="c-symbol">×</span> (<span class="c-builtin">r̲avel</span> s) <a class="xref" href="#h-a_long1"><span class="c-libfunc">ʰa̲long1</span></a> q }
+
+<span class="c-doc">⍝│ p_erChannel t: (q, scales): t quantized channel by channel.</span>
+<a class="def" id="p_erChannel" href="#p_erChannel"><span class="c-libfunc">ˡp̲erChannel</span></a> ← { t →
+  s ← <a class="xref" href="#s_cales"><span class="c-libfunc">ˡs̲cales</span></a> t
+  (s <a class="xref" href="#q_uantizeChannels"><span class="c-libfunc">ˡq̲uantizeChannels</span></a> t, s)
+}
+
+<span class="c-heading">⍝━━ Error</span>
+
+<span class="c-doc">⍝│ t e_rrors r: (largest, mean) absolute difference between a tensor t</span>
+<span class="c-doc">⍝│ and its reconstruction r (the dequantized tensor), as Floats;</span>
+<span class="c-doc">⍝│ shape-mismatch when their shapes differ.</span>
+<a class="def" id="e_rrors" href="#e_rrors"><span class="c-libfunc">ˡe̲rrors</span></a> ← { t r →
+  d ← <span class="c-builtin">r̲avel</span> <span class="c-builtin">a̲bs</span> (<span class="c-builtin">f̲loat</span> t) <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> t <a class="xref" href="lib-Tensor-source.html#r_equireSame"><span class="c-libfunc">ᵗⁿr̲equireSame</span></a> r
+  (<span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> d, (<span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> d) <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">t̲ally</span> d)
+}
+
+<span class="c-heading">⍝━━ LoRA</span>
+
+<span class="c-doc">⍝│ r l_oraParameters d_out d_in: the trainable parameters of a LoRA</span>
+<span class="c-doc">⍝│ update of rank r to a d_out by d_in weight matrix: B (d_out by r)</span>
+<span class="c-doc">⍝│ and A (r by d_in), r (d_in + d_out).</span>
+<a class="def" id="l_oraParameters" href="#l_oraParameters"><span class="c-libfunc">ˡl̲oraParameters</span></a> ← { r s →
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> s ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a weight matrix's shape is two lengths, d_out d_in, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> s
+  r <span class="c-symbol">&lt;</span> <span class="c-number">1</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a LoRA rank is 1 or more, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> r
+  r <span class="c-symbol">×</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> s
+}
+
+<span class="c-doc">⍝│ r l_oraRatio d_out d_in: LoRA's trainable parameters as a fraction</span>
+<span class="c-doc">⍝│ of the full matrix's d_out d_in (the research's 4096 4096 at rank</span>
+<span class="c-doc">⍝│ 16: 0.0078125, 0.78%).</span>
+<a class="def" id="l_oraRatio" href="#l_oraRatio"><span class="c-libfunc">ˡl̲oraRatio</span></a> ← { r s → (<span class="c-builtin">f̲loat</span> r <a class="xref" href="#l_oraParameters"><span class="c-libfunc">ˡl̲oraParameters</span></a> s) <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> s }</code></pre>
+<details><summary>Quantize.xtl as typed (ASCII)</summary><pre><code>## Quantize: int8 quantization (symmetric, affine, per channel), its error, LoRA parameter counts.
+## Import it with an alias of your choice: &quot;qz:&quot; u_se&lt; &quot;Quantize&quot;.
+## Put libs/Quantize/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Quantize/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Quantization stores a Float tensor as small integers and a scale:
+## q = round(x / scale), x is about scale * q. The integers are X_eTaL
+## Ints whose values fit in 8 bits; the type changes from Float to Int,
+## and only by an explicit call (the research: a tensor never changes
+## element type silently). Rounding is to the nearest integer, a half to
+## the even one (as PyTorch and NumPy round). The second half of the
+## library counts LoRA&#x27;s parameters: a low-rank update B A beside a
+## frozen weight matrix.
+
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+
+### Rounding and clamping
+
+## r_oundEven x: each Float rounded to the nearest Int, a half to the
+## even one (2.5 to 2, 3.5 to 4, -2.5 to -2): round half to even, which
+## does not drift upward on average as rounding halves up does.
+l:r_oundEven := { x -&gt;
+  f := f_loor x
+  d := x - f_loat f
+  f + (d &gt; 0.5) m_ax (d = 0.5) m_in f m_od 2
+}
+
+## lo hi c_lamp q: each element moved into lo..hi.
+l:c_lamp := { lh q -&gt;
+  2 != t_ally r_avel lh ? &quot;length-mismatch&quot; []S_IGNAL &quot;c_lamp takes a low and a high bound, got &quot; c_at f_ormat lh
+  (f_irst r_avel lh) m_ax (f_irst 1 d_rop r_avel lh) m_in q
+}
+
+### Symmetric
+
+## s_cale t: the symmetric int8 scale of t, its largest magnitude over
+## 127, so the largest element becomes 127 or -127; 1.0 for a tensor of
+## zeros (any scale quantizes it to zeros).
+l:s_cale := { t -&gt;
+  m := &#x27;m_ax r_/ r_avel a_bs f_loat t
+  m = 0.0 ? 1.0
+  m / 127.0
+}
+
+## scale q_uantize t: round(t / scale), clamped to -127..127 (the
+## symmetric int8 range, leaving -128 unused so that q and -q both
+## fit): Ints of t&#x27;s shape.
+l:q_uantize := { s t -&gt;
+  s &lt;= 0.0 ? &quot;domain&quot; []S_IGNAL &quot;a scale is more than 0, got &quot; c_at f_ormat s
+  -127 127 l:c_lamp l:r_oundEven (f_loat t) / s
+}
+
+## scale d_equantize q: scale * q, the Floats q stands for.
+l:d_equantize := { s q -&gt; s * f_loat q }
+
+## s_ymmetric t: (q, scale): t quantized with its own symmetric scale.
+l:s_ymmetric := { t -&gt;
+  s := l:s_cale t
+  (s l:q_uantize t, s)
+}
+
+### Affine
+
+## The range an affine scale covers: t&#x27;s smallest and largest elements,
+## widened to include 0 so that 0 is exactly representable (as PyTorch&#x27;s
+## observers do).
+h:r_ange0 := { t -&gt;
+  v := r_avel f_loat t
+  (0.0 m_in &#x27;m_in r_/ v) c_at 0.0 m_ax &#x27;m_ax r_/ v
+}
+
+## The affine scale of a range w wide: w / 255, or 1.0 when w is 0.
+h:s_caleFor := { w -&gt;
+  w = 0.0 ? 1.0
+  w / 255.0
+}
+
+## a_ffineParams t: (scale, zero point) of unsigned 8-bit affine
+## quantization: the range (widened to include 0) over 255, and the
+## Int in 0..255 that stands for 0.0. 1.0 and 0 for a tensor of zeros.
+l:a_ffineParams := { t -&gt;
+  r := h:r_ange0 t
+  w := (f_irst 1 d_rop r) - f_irst r
+  s := h:s_caleFor w
+  (s, 0 255 l:c_lamp l:r_oundEven (n_eg f_irst r) / s)
+}
+
+## (scale, zero) q_uantizeAffine t: round(t / scale) + zero, clamped
+## to 0..255 (unsigned 8 bits): Ints of t&#x27;s shape.
+l:q_uantizeAffine := { (s, z) t -&gt;
+  s &lt;= 0.0 ? &quot;domain&quot; []S_IGNAL &quot;a scale is more than 0, got &quot; c_at f_ormat s
+  0 255 l:c_lamp z + l:r_oundEven (f_loat t) / s
+}
+
+## (scale, zero) d_equantizeAffine q: scale * (q - zero).
+l:d_equantizeAffine := { (s, z) q -&gt; s * f_loat q - z }
+
+## a_ffine t: (q, scale, zero): t quantized with its own affine
+## parameters, which use the whole 0..255 range for a range that is not
+## centered on 0 (activations after ReLU, for instance).
+l:a_ffine := { t -&gt;
+  (s, z) := l:a_ffineParams t
+  ((s, z) l:q_uantizeAffine t, s, z)
+}
+
+### Per channel
+
+## Each item along the first axis (each output channel of a weight
+## tensor) with its own scale: v, one value per channel, laid along
+## t&#x27;s first axis and repeated over its other axes.
+h:a_long1 := { v t -&gt; (s_hape t) tn:b_roadcastTo ((t_ally v) c_at ((n_eg 1) + tn:r_ankOf t) r_eshape 1) r_eshape v }
+
+## s_cales t: one symmetric scale per item along the first axis (per
+## output channel, as PyTorch&#x27;s per-channel weight quantization with
+## axis 0): each channel&#x27;s largest magnitude over 127.
+l:s_cales := { t -&gt;
+  1 &gt; tn:r_ankOf t ? &quot;rank&quot; []S_IGNAL &quot;s_cales takes one scale per item along the first axis; a scalar has none&quot;
+  -1 &#x27;l:s_cale r_ank t
+}
+
+## scales q_uantizeChannels t: each channel (item along the first
+## axis) quantized with its own scale; length-mismatch unless there is
+## one scale per channel.
+l:q_uantizeChannels := { s t -&gt;
+  1 &gt; tn:r_ankOf t ? &quot;rank&quot; []S_IGNAL &quot;per-channel quantization works along the first axis; a scalar has none&quot;
+  (t_ally r_avel s) != f_irst s_hape t ? &quot;length-mismatch&quot; []S_IGNAL (f_ormat t_ally r_avel s) c_at &quot; scales for &quot; c_at (f_ormat f_irst s_hape t) c_at &quot; channels (shape &quot; c_at (f_ormat s_hape t) c_at &quot;)&quot;
+  &#x27;| r_/ r_avel s &lt;= 0.0 ? &quot;domain&quot; []S_IGNAL &quot;a scale is more than 0, got &quot; c_at f_ormat s
+  -127 127 l:c_lamp l:r_oundEven (f_loat t) / (r_avel s) h:a_long1 t
+}
+
+## scales d_equantizeChannels q: each channel times its scale.
+l:d_equantizeChannels := { s q -&gt; (f_loat q) * (r_avel s) h:a_long1 q }
+
+## p_erChannel t: (q, scales): t quantized channel by channel.
+l:p_erChannel := { t -&gt;
+  s := l:s_cales t
+  (s l:q_uantizeChannels t, s)
+}
+
+### Error
+
+## t e_rrors r: (largest, mean) absolute difference between a tensor t
+## and its reconstruction r (the dequantized tensor), as Floats;
+## shape-mismatch when their shapes differ.
+l:e_rrors := { t r -&gt;
+  d := r_avel a_bs (f_loat t) - f_loat t tn:r_equireSame r
+  (&#x27;m_ax r_/ d, (&#x27;+ r_/ d) / f_loat t_ally d)
+}
+
+### LoRA
+
+## r l_oraParameters d_out d_in: the trainable parameters of a LoRA
+## update of rank r to a d_out by d_in weight matrix: B (d_out by r)
+## and A (r by d_in), r (d_in + d_out).
+l:l_oraParameters := { r s -&gt;
+  2 != t_ally r_avel s ? &quot;length-mismatch&quot; []S_IGNAL &quot;a weight matrix&#x27;s shape is two lengths, d_out d_in, got &quot; c_at f_ormat s
+  r &lt; 1 ? &quot;domain&quot; []S_IGNAL &quot;a LoRA rank is 1 or more, got &quot; c_at f_ormat r
+  r * &#x27;+ r_/ r_avel s
+}
+
+## r l_oraRatio d_out d_in: LoRA&#x27;s trainable parameters as a fraction
+## of the full matrix&#x27;s d_out d_in (the research&#x27;s 4096 4096 at rank
+## 16: 0.0078125, 0.78%).
+l:l_oraRatio := { r s -&gt; (f_loat r l:l_oraParameters s) / f_loat &#x27;* r_/ r_avel s }</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Quantize/src/Quantize.xtl">libs/Quantize/src/Quantize.xtl</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

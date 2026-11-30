@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Layout.html">The Layout library</a></p>
+<h1>Layout: source</h1>
+<p><a href="#Layout.xtl">Layout.xtl</a>, drawn as X_eTaL shows it. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Layout.xtl">Layout.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Layout: flat and strided tensor layouts: strides, offsets, views without copying, memory sizes.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;ly:&quot; u_se&lt; &quot;Layout&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Layout/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Layout/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ A tensor is an X_eTaL array (the Tensor library). This library shows</span>
+<span class="c-doc">⍝│ how such a tensor sits in memory, with two tuples:</span>
+<span class="c-doc">⍝│   flat    (shape, data)                    the data a vector, row after row</span>
+<span class="c-doc">⍝│   strided (shape, strides, offset, data)   a view of the data</span>
+<span class="c-doc">⍝│ A view's element at index i (counted from 1, as X_eTaL counts) is</span>
+<span class="c-doc">⍝│ data element offset + strides +.x (i - 1) (counted from 0, as memory</span>
+<span class="c-doc">⍝│ is). A transpose, a slice or a broadcast is a new view of the same</span>
+<span class="c-doc">⍝│ data: only the shape, strides and offset change, as in PyTorch's and</span>
+<span class="c-doc">⍝│ NumPy's strided tensors. m_aterialize turns a view back into an</span>
+<span class="c-doc">⍝│ array. The data is a value, so a view is shared only in meaning: two</span>
+<span class="c-doc">⍝│ views of one data vector are two values (Rust-backed storage, later,</span>
+<span class="c-doc">⍝│ shares the memory itself).</span>
+
+<span class="c-heading">⍝━━ Messages</span>
+
+<span class="c-doc">⍝│ The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.</span>
+<a class="def" id="h-s_hown" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> ← { s → <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> s ? <span class="c-string">&quot;(scalar)&quot;</span>◆ <span class="c-builtin">f̲ormat</span> s }
+
+<span class="c-doc">⍝│ v r_aise (code, message): stop with that error; typed as returning</span>
+<span class="c-doc">⍝│ v. A view-returning function raises through this, not []S_IGNAL in a</span>
+<span class="c-doc">⍝│ guard, because at XETAL_COMMIT a guard's []S_IGNAL (type Never)</span>
+<span class="c-doc">⍝│ makes every part of a tuple result Never (docs/xetal-asks.md T3).</span>
+<a class="def" id="h-r_aise" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> ← { v (c, m) →
+  _ ← c <span class="c-builtin">⎕S̲IGNAL</span> m
+  v
+}
+
+<span class="c-heading">⍝━━ Flat</span>
+
+<span class="c-doc">⍝│ f_lat a: (s_hape a, the elements as a vector, row after row).</span>
+<a class="def" id="f_lat" href="#f_lat"><span class="c-libfunc">ˡf̲lat</span></a> ← { a → (<span class="c-builtin">s̲hape</span> a, <span class="c-builtin">r̲avel</span> a) }
+
+<span class="c-doc">⍝│ u_nflat (shape, data): the array again; length-mismatch unless the</span>
+<span class="c-doc">⍝│ data fills the shape exactly.</span>
+<a class="def" id="u_nflat" href="#u_nflat"><span class="c-libfunc">ˡu̲nflat</span></a> ← { (s, d) →
+  (<span class="c-builtin">t̲ally</span> d) <span class="c-symbol">=</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s ? s <span class="c-builtin">r̲eshape</span> d
+  <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> d) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; values for shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; (&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; places)&quot;</span>
+}
+
+<span class="c-heading">⍝━━ Strides</span>
+
+<span class="c-doc">⍝│ s_trides shape: the row-major (C order) strides in elements: how far</span>
+<span class="c-doc">⍝│ apart neighbors along each axis lie, the last axis 1; none for a</span>
+<span class="c-doc">⍝│ scalar.</span>
+<a class="def" id="s_trides" href="#s_trides"><span class="c-libfunc">ˡs̲trides</span></a> ← { s → (<span class="c-builtin">n̲eg</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">t̲ake</span> (<span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲ev</span> <span class="c-symbol">'×</span> <span class="c-builtin">s̲\</span> <span class="c-builtin">r̲ev</span> <span class="c-builtin">r̲avel</span> s) <span class="c-builtin">c̲at</span> <span class="c-number">1</span> }
+
+<span class="c-doc">⍝│ v_iew a: a's strided view: (shape, row-major strides, offset 0, data).</span>
+<a class="def" id="v_iew" href="#v_iew"><span class="c-libfunc">ˡv̲iew</span></a> ← { a → (<span class="c-builtin">s̲hape</span> a, <a class="xref" href="#s_trides"><span class="c-libfunc">ˡs̲trides</span></a> <span class="c-builtin">s̲hape</span> a, <span class="c-number">0</span>, <span class="c-builtin">r̲avel</span> a) }
+
+<span class="c-heading">⍝━━ Reading a view</span>
+
+<span class="c-doc">⍝│ a_ddresses view: the data offset (from 0) of each of the view's</span>
+<span class="c-doc">⍝│ elements, in the view's shape: how the view walks memory.</span>
+<a class="def" id="a_ddresses" href="#a_ddresses"><span class="c-libfunc">ˡa̲ddresses</span></a> ← { (s, st, o, d) →
+  s <span class="c-builtin">r̲eshape</span> o <span class="c-symbol">+</span> st <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> s <span class="c-builtin">e̲ncode</span> <span class="c-builtin">o̲ffsets</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s
+}
+
+<span class="c-doc">⍝│ m_aterialize view: the array the view describes, a copy of the</span>
+<span class="c-doc">⍝│ elements it reaches; domain when it reaches past the data.</span>
+<a class="def" id="m_aterialize" href="#m_aterialize"><span class="c-libfunc">ˡm̲aterialize</span></a> ← { (s, st, o, d) →
+  a ← <a class="xref" href="#a_ddresses"><span class="c-libfunc">ˡa̲ddresses</span></a> (s, st, o, d)
+  n ← <span class="c-builtin">t̲ally</span> d
+  (<span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s) <span class="c-symbol">∨</span> (<span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> a <span class="c-symbol">≥</span> <span class="c-number">0</span>) <span class="c-symbol">∧</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> a <span class="c-symbol">&lt;</span> n ? (<span class="c-number">1</span> <span class="c-symbol">+</span> a) <span class="c-builtin">s̲elect</span> d
+  <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;the view of shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, strides &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> st) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, offset &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> o) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; reaches outside its &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> n) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; data elements&quot;</span>
+}
+
+<span class="c-doc">⍝│ index o_ffsetOf view: the data offset (from 0) of the element at</span>
+<span class="c-doc">⍝│ that index (counted from 1).</span>
+<a class="def" id="o_ffsetOf" href="#o_ffsetOf"><span class="c-libfunc">ˡo̲ffsetOf</span></a> ← { i (s, st, o, d) →
+  (<span class="c-builtin">t̲ally</span> s) <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> i ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;an index of a rank-&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; view has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; numbers, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> i
+  <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (i <span class="c-symbol">≥</span> <span class="c-number">1</span>) <span class="c-symbol">∧</span> i <span class="c-symbol">≤</span> s ? o <span class="c-symbol">+</span> st <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> (<span class="c-builtin">r̲avel</span> i) <span class="c-symbol">−</span> <span class="c-number">1</span>
+  <span class="c-string">&quot;index&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;index &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> i) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; is outside shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s
+}
+
+<span class="c-heading">⍝━━ New views of the same data</span>
+
+<span class="c-doc">⍝│ t_ransposeView view: the axes reversed (o_\ as a view): shape and</span>
+<span class="c-doc">⍝│ strides reversed, the data untouched.</span>
+<a class="def" id="t_ransposeView" href="#t_ransposeView"><span class="c-libfunc">ˡt̲ransposeView</span></a> ← { (s, st, o, d) → (<span class="c-builtin">r̲ev</span> s, <span class="c-builtin">r̲ev</span> st, o, d) }
+
+<span class="c-doc">⍝│ perm p_ermuteView view: axis i of the result is axis i of perm in the</span>
+<span class="c-doc">⍝│ view (PyTorch permute, as Tensor's p_ermute): the shape and strides</span>
+<span class="c-doc">⍝│ reordered, the data untouched.</span>
+<a class="def" id="p_ermuteView" href="#p_ermuteView"><span class="c-libfunc">ˡp̲ermuteView</span></a> ← { p (s, st, o, d) →
+  q ← <span class="c-builtin">r̲avel</span> p
+  (<span class="c-builtin">r̲ange</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">m̲atch</span> <span class="c-builtin">s̲ort</span> q ? (q <span class="c-builtin">s̲elect</span> s, q <span class="c-builtin">s̲elect</span> st, o, d)
+  (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;domain&quot;</span>, <span class="c-string">&quot;a permutation lists each of the axes 1 to &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; once, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> q)
+}
+
+<span class="c-doc">⍝│ axis start count s_liceView view: count items from start</span>
+<span class="c-doc">⍝│ (counted from 1) along that axis: the offset moves to the start, the</span>
+<span class="c-doc">⍝│ length becomes count, the data is untouched (NumPy basic slicing,</span>
+<span class="c-doc">⍝│ PyTorch narrow).</span>
+<a class="def" id="s_liceView" href="#s_liceView"><span class="c-libfunc">ˡs̲liceView</span></a> ← { abn (s, st, o, d) →
+  <span class="c-number">3</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> abn ? (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;length-mismatch&quot;</span>, <span class="c-string">&quot;s_liceView takes an axis, a start and a count, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> abn)
+  a ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> abn
+  b ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> abn
+  n ← <span class="c-builtin">f̲irst</span> <span class="c-number">2</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> abn
+  (a <span class="c-symbol">&lt;</span> <span class="c-number">1</span>) <span class="c-symbol">∨</span> a <span class="c-symbol">&gt;</span> <span class="c-builtin">t̲ally</span> s ? (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;axis&quot;</span>, <span class="c-string">&quot;axis &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; of a rank-&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; view&quot;</span>)
+  (b <span class="c-symbol">&lt;</span> <span class="c-number">1</span>) <span class="c-symbol">∨</span> (n <span class="c-symbol">&lt;</span> <span class="c-number">0</span>) <span class="c-symbol">∨</span> (b <span class="c-symbol">+</span> n <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-symbol">&gt;</span> a <span class="c-builtin">s̲elect</span> s ? (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;index&quot;</span>, <span class="c-string">&quot;items &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> b) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; to &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> b <span class="c-symbol">+</span> n <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; along axis &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; of length &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> a <span class="c-builtin">s̲elect</span> s)
+  k ← (<span class="c-builtin">r̲ange</span> <span class="c-builtin">t̲ally</span> s) <span class="c-symbol">=</span> a
+  (s <span class="c-symbol">+</span> k <span class="c-symbol">×</span> n <span class="c-symbol">−</span> s, st, o <span class="c-symbol">+</span> (b <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-symbol">×</span> a <span class="c-builtin">s̲elect</span> st, d)
+}
+
+<span class="c-doc">⍝│ shape b_roadcastView view: the view repeated to that shape without a</span>
+<span class="c-doc">⍝│ copy (PyTorch expand): a repeated axis gets stride 0, so every index</span>
+<span class="c-doc">⍝│ along it reads the same memory. NumPy's rules: the view's shape</span>
+<span class="c-doc">⍝│ aligned to the right, each length 1 or the target's.</span>
+<a class="def" id="b_roadcastView" href="#b_roadcastView"><span class="c-libfunc">ˡb̲roadcastView</span></a> ← { z (s, st, o, d) →
+  r ← <span class="c-builtin">t̲ally</span> z
+  (<span class="c-builtin">t̲ally</span> s) <span class="c-symbol">&gt;</span> r ? (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;rank&quot;</span>, <span class="c-string">&quot;broadcasting never removes an axis: shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; to &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> z)
+  p ← ((r <span class="c-symbol">−</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <span class="c-builtin">c̲at</span> s
+  q ← ((r <span class="c-symbol">−</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>) <span class="c-builtin">c̲at</span> st
+  <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (p <span class="c-symbol">=</span> z) <span class="c-symbol">∨</span> p <span class="c-symbol">=</span> <span class="c-number">1</span> ? (z, q <span class="c-symbol">×</span> p <span class="c-symbol">=</span> z, o, d)
+  (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;shape-mismatch&quot;</span>, <span class="c-string">&quot;shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; cannot broadcast to &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;: each length must be 1 or the target's&quot;</span>)
+}
+
+<span class="c-heading">⍝━━ Contiguity</span>
+
+<span class="c-doc">⍝│ c_ontiguous? view: whether the view reads its elements in row-major</span>
+<span class="c-doc">⍝│ order with no gaps (PyTorch is_contiguous): its strides are those of</span>
+<span class="c-doc">⍝│ its shape, ignoring axes of length 1, which are never stepped along.</span>
+<span class="c-doc">⍝│ The offset may be anything.</span>
+<a class="def" id="c_ontiguous?" href="#c_ontiguous?"><span class="c-libfunc">ˡc̲ontiguous?</span></a> ← { (s, st, o, d) → <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (s <span class="c-symbol">=</span> <span class="c-number">1</span>) <span class="c-symbol">∨</span> st <span class="c-symbol">=</span> <a class="xref" href="#s_trides"><span class="c-libfunc">ˡs̲trides</span></a> s }
+
+<span class="c-doc">⍝│ shape r_eshapeView view: the same elements in another shape, as a</span>
+<span class="c-doc">⍝│ view, when the view is contiguous (PyTorch view); otherwise it would</span>
+<span class="c-doc">⍝│ need a copy, which this refuses (m_aterialize first, as PyTorch's</span>
+<span class="c-doc">⍝│ reshape does for you). length-mismatch when the counts differ.</span>
+<a class="def" id="r_eshapeView" href="#r_eshapeView"><span class="c-libfunc">ˡr̲eshapeView</span></a> ← { z (s, st, o, d) →
+  w ← <span class="c-builtin">r̲avel</span> z
+  (<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> w) <span class="c-symbol">≠</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s ? (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;length-mismatch&quot;</span>, <span class="c-string">&quot;shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> w) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> w) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; places for &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; elements&quot;</span>)
+  <a class="xref" href="#c_ontiguous?"><span class="c-libfunc">ˡc̲ontiguous?</span></a> (s, st, o, d) ? (w, <a class="xref" href="#s_trides"><span class="c-libfunc">ˡs̲trides</span></a> w, o, d)
+  (s, st, o, d) <a class="xref" href="#h-r_aise"><span class="c-libfunc">ʰr̲aise</span></a> (<span class="c-string">&quot;not-contiguous&quot;</span>, <span class="c-string">&quot;a view with strides &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> st) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; for shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; is not contiguous: reshaping it needs a copy (m_aterialize it first)&quot;</span>)
+}
+
+<span class="c-heading">⍝━━ Memory</span>
+
+<span class="c-doc">⍝│ bits b_ytes shape: the bytes a tensor of that shape takes at that</span>
+<span class="c-doc">⍝│ many bits per element, rounded up to a whole byte (32 for FP32, 16</span>
+<span class="c-doc">⍝│ for FP16 and BF16, 8 for INT8, 4 for INT4); the data alone, without</span>
+<span class="c-doc">⍝│ any metadata, alignment or quantization scales.</span>
+<a class="def" id="b_ytes" href="#b_ytes"><span class="c-libfunc">ˡb̲ytes</span></a> ← { b s →
+  b <span class="c-symbol">&lt;</span> <span class="c-number">1</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;bits per element are 1 or more, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> b
+  n ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> s
+  (<span class="c-number">7</span> <span class="c-symbol">+</span> b <span class="c-symbol">×</span> n) <span class="c-builtin">d̲iv</span> <span class="c-number">8</span>
+}</code></pre>
+<details><summary>Layout.xtl as typed (ASCII)</summary><pre><code>## Layout: flat and strided tensor layouts: strides, offsets, views without copying, memory sizes.
+## Import it with an alias of your choice: &quot;ly:&quot; u_se&lt; &quot;Layout&quot;.
+## Put libs/Layout/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Layout/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array (the Tensor library). This library shows
+## how such a tensor sits in memory, with two tuples:
+##   flat    (shape, data)                    the data a vector, row after row
+##   strided (shape, strides, offset, data)   a view of the data
+## A view&#x27;s element at index i (counted from 1, as X_eTaL counts) is
+## data element offset + strides +.x (i - 1) (counted from 0, as memory
+## is). A transpose, a slice or a broadcast is a new view of the same
+## data: only the shape, strides and offset change, as in PyTorch&#x27;s and
+## NumPy&#x27;s strided tensors. m_aterialize turns a view back into an
+## array. The data is a value, so a view is shared only in meaning: two
+## views of one data vector are two values (Rust-backed storage, later,
+## shares the memory itself).
+
+### Messages
+
+## The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.
+h:s_hown := { s -&gt; 0 = t_ally s ? &quot;(scalar)&quot;; f_ormat s }
+
+## v r_aise (code, message): stop with that error; typed as returning
+## v. A view-returning function raises through this, not []S_IGNAL in a
+## guard, because at XETAL_COMMIT a guard&#x27;s []S_IGNAL (type Never)
+## makes every part of a tuple result Never (docs/xetal-asks.md T3).
+h:r_aise := { v (c, m) -&gt;
+  _ := c []S_IGNAL m
+  v
+}
+
+### Flat
+
+## f_lat a: (s_hape a, the elements as a vector, row after row).
+l:f_lat := { a -&gt; (s_hape a, r_avel a) }
+
+## u_nflat (shape, data): the array again; length-mismatch unless the
+## data fills the shape exactly.
+l:u_nflat := { (s, d) -&gt;
+  (t_ally d) = &#x27;* r_/ s ? s r_eshape d
+  &quot;length-mismatch&quot; []S_IGNAL (f_ormat t_ally d) c_at &quot; values for shape &quot; c_at (h:s_hown s) c_at &quot; (&quot; c_at (f_ormat &#x27;* r_/ s) c_at &quot; places)&quot;
+}
+
+### Strides
+
+## s_trides shape: the row-major (C order) strides in elements: how far
+## apart neighbors along each axis lie, the last axis 1; none for a
+## scalar.
+l:s_trides := { s -&gt; (n_eg t_ally s) t_ake (1 d_rop r_ev &#x27;* s_\ r_ev r_avel s) c_at 1 }
+
+## v_iew a: a&#x27;s strided view: (shape, row-major strides, offset 0, data).
+l:v_iew := { a -&gt; (s_hape a, l:s_trides s_hape a, 0, r_avel a) }
+
+### Reading a view
+
+## a_ddresses view: the data offset (from 0) of each of the view&#x27;s
+## elements, in the view&#x27;s shape: how the view walks memory.
+l:a_ddresses := { (s, st, o, d) -&gt;
+  s r_eshape o + st &#x27;+ &#x27;* i_nner s e_ncode o_ffsets &#x27;* r_/ s
+}
+
+## m_aterialize view: the array the view describes, a copy of the
+## elements it reaches; domain when it reaches past the data.
+l:m_aterialize := { (s, st, o, d) -&gt;
+  a := l:a_ddresses (s, st, o, d)
+  n := t_ally d
+  (0 = &#x27;* r_/ s) | (&#x27;&amp; r_/ r_avel a &gt;= 0) &amp; &#x27;&amp; r_/ r_avel a &lt; n ? (1 + a) s_elect d
+  &quot;domain&quot; []S_IGNAL &quot;the view of shape &quot; c_at (h:s_hown s) c_at &quot;, strides &quot; c_at (f_ormat st) c_at &quot;, offset &quot; c_at (f_ormat o) c_at &quot; reaches outside its &quot; c_at (f_ormat n) c_at &quot; data elements&quot;
+}
+
+## index o_ffsetOf view: the data offset (from 0) of the element at
+## that index (counted from 1).
+l:o_ffsetOf := { i (s, st, o, d) -&gt;
+  (t_ally s) != t_ally r_avel i ? &quot;rank&quot; []S_IGNAL &quot;an index of a rank-&quot; c_at (f_ormat t_ally s) c_at &quot; view has &quot; c_at (f_ormat t_ally s) c_at &quot; numbers, got &quot; c_at f_ormat i
+  &#x27;&amp; r_/ (i &gt;= 1) &amp; i &lt;= s ? o + st &#x27;+ &#x27;* i_nner (r_avel i) - 1
+  &quot;index&quot; []S_IGNAL &quot;index &quot; c_at (f_ormat i) c_at &quot; is outside shape &quot; c_at h:s_hown s
+}
+
+### New views of the same data
+
+## t_ransposeView view: the axes reversed (o_\ as a view): shape and
+## strides reversed, the data untouched.
+l:t_ransposeView := { (s, st, o, d) -&gt; (r_ev s, r_ev st, o, d) }
+
+## perm p_ermuteView view: axis i of the result is axis i of perm in the
+## view (PyTorch permute, as Tensor&#x27;s p_ermute): the shape and strides
+## reordered, the data untouched.
+l:p_ermuteView := { p (s, st, o, d) -&gt;
+  q := r_avel p
+  (r_ange t_ally s) m_atch s_ort q ? (q s_elect s, q s_elect st, o, d)
+  (s, st, o, d) h:r_aise (&quot;domain&quot;, &quot;a permutation lists each of the axes 1 to &quot; c_at (f_ormat t_ally s) c_at &quot; once, got &quot; c_at f_ormat q)
+}
+
+## axis start count s_liceView view: count items from start
+## (counted from 1) along that axis: the offset moves to the start, the
+## length becomes count, the data is untouched (NumPy basic slicing,
+## PyTorch narrow).
+l:s_liceView := { abn (s, st, o, d) -&gt;
+  3 != t_ally r_avel abn ? (s, st, o, d) h:r_aise (&quot;length-mismatch&quot;, &quot;s_liceView takes an axis, a start and a count, got &quot; c_at f_ormat abn)
+  a := f_irst r_avel abn
+  b := f_irst 1 d_rop r_avel abn
+  n := f_irst 2 d_rop r_avel abn
+  (a &lt; 1) | a &gt; t_ally s ? (s, st, o, d) h:r_aise (&quot;axis&quot;, &quot;axis &quot; c_at (f_ormat a) c_at &quot; of a rank-&quot; c_at (f_ormat t_ally s) c_at &quot; view&quot;)
+  (b &lt; 1) | (n &lt; 0) | (b + n - 1) &gt; a s_elect s ? (s, st, o, d) h:r_aise (&quot;index&quot;, &quot;items &quot; c_at (f_ormat b) c_at &quot; to &quot; c_at (f_ormat b + n - 1) c_at &quot; along axis &quot; c_at (f_ormat a) c_at &quot; of length &quot; c_at f_ormat a s_elect s)
+  k := (r_ange t_ally s) = a
+  (s + k * n - s, st, o + (b - 1) * a s_elect st, d)
+}
+
+## shape b_roadcastView view: the view repeated to that shape without a
+## copy (PyTorch expand): a repeated axis gets stride 0, so every index
+## along it reads the same memory. NumPy&#x27;s rules: the view&#x27;s shape
+## aligned to the right, each length 1 or the target&#x27;s.
+l:b_roadcastView := { z (s, st, o, d) -&gt;
+  r := t_ally z
+  (t_ally s) &gt; r ? (s, st, o, d) h:r_aise (&quot;rank&quot;, &quot;broadcasting never removes an axis: shape &quot; c_at (h:s_hown s) c_at &quot; to &quot; c_at h:s_hown z)
+  p := ((r - t_ally s) r_eshape 1) c_at s
+  q := ((r - t_ally s) r_eshape 0) c_at st
+  &#x27;&amp; r_/ (p = z) | p = 1 ? (z, q * p = z, o, d)
+  (s, st, o, d) h:r_aise (&quot;shape-mismatch&quot;, &quot;shape &quot; c_at (h:s_hown s) c_at &quot; cannot broadcast to &quot; c_at (h:s_hown z) c_at &quot;: each length must be 1 or the target&#x27;s&quot;)
+}
+
+### Contiguity
+
+## c_ontiguous? view: whether the view reads its elements in row-major
+## order with no gaps (PyTorch is_contiguous): its strides are those of
+## its shape, ignoring axes of length 1, which are never stepped along.
+## The offset may be anything.
+l:c_ontiguous? := { (s, st, o, d) -&gt; &#x27;&amp; r_/ (s = 1) | st = l:s_trides s }
+
+## shape r_eshapeView view: the same elements in another shape, as a
+## view, when the view is contiguous (PyTorch view); otherwise it would
+## need a copy, which this refuses (m_aterialize first, as PyTorch&#x27;s
+## reshape does for you). length-mismatch when the counts differ.
+l:r_eshapeView := { z (s, st, o, d) -&gt;
+  w := r_avel z
+  (&#x27;* r_/ w) != &#x27;* r_/ s ? (s, st, o, d) h:r_aise (&quot;length-mismatch&quot;, &quot;shape &quot; c_at (h:s_hown w) c_at &quot; has &quot; c_at (f_ormat &#x27;* r_/ w) c_at &quot; places for &quot; c_at (f_ormat &#x27;* r_/ s) c_at &quot; elements&quot;)
+  l:c_ontiguous? (s, st, o, d) ? (w, l:s_trides w, o, d)
+  (s, st, o, d) h:r_aise (&quot;not-contiguous&quot;, &quot;a view with strides &quot; c_at (f_ormat st) c_at &quot; for shape &quot; c_at (h:s_hown s) c_at &quot; is not contiguous: reshaping it needs a copy (m_aterialize it first)&quot;)
+}
+
+### Memory
+
+## bits b_ytes shape: the bytes a tensor of that shape takes at that
+## many bits per element, rounded up to a whole byte (32 for FP32, 16
+## for FP16 and BF16, 8 for INT8, 4 for INT4); the data alone, without
+## any metadata, alignment or quantization scales.
+l:b_ytes := { b s -&gt;
+  b &lt; 1 ? &quot;domain&quot; []S_IGNAL &quot;bits per element are 1 or more, got &quot; c_at f_ormat b
+  n := &#x27;* r_/ r_avel s
+  (7 + b * n) d_iv 8
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Layout/src/Layout.xtl">libs/Layout/src/Layout.xtl</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Layout</h1>
+<p><a href="lib-Layout-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>Flat and strided tensor layouts: strides, offsets, views without
+copying, memory sizes.</p>
+<pre><code><span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>ly:</code> is the
+recommended alias.</p>
+<p>A tensor is an X_eTaL array (the <a href="lib-Tensor.html">Tensor</a>
+library). This library shows how such a tensor sits in memory, as two
+tuples of ordinary values:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Tuple</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>flat</td>
+<td><code>(shape, data)</code></td>
+<td>the elements as one vector, row after row</td>
+</tr>
+<tr>
+<td>strided</td>
+<td><code>(shape, strides, offset, data)</code></td>
+<td>a view: the element at index i is data element <code>offset + strides +.x (i - 1)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Indexes count from 1, as X_eTaL counts; offsets into the data count
+from 0, as memory addresses do. A transpose, a slice or a broadcast is
+a new view of the same data -- only the shape, the strides and the
+offset change -- which is how PyTorch and NumPy avoid copying.
+<code><a class="xref" href="lib-Layout-source.html#m_aterialize">ly:m_aterialize</a></code> turns a view back into an array, and every view
+operation is tested against the array operation it stands for. The
+data is a value, so two views of it are two values; sharing the memory
+itself is for Rust-backed storage, later.</p>
+<h2>Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#f_lat">ly:f_lat</a> a</code></td>
+<td><code>a -&gt; (Int, a)</code></td>
+<td><code>(shape, data)</code></td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#u_nflat">ly:u_nflat</a> (shape, data)</code></td>
+<td><code>(Int, a) -&gt; a</code></td>
+<td>the array again; <code>length-mismatch</code> unless the data fills the shape</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#s_trides">ly:s_trides</a> shape</code></td>
+<td><code>Num a =&gt; a -&gt; a</code></td>
+<td>row-major strides in elements, the last axis 1; none for a scalar</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#v_iew">ly:v_iew</a> a</code></td>
+<td><code>Num b =&gt; a -&gt; (Int, Int, b, a)</code></td>
+<td>a's view: its shape, row-major strides, offset 0, its data</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#a_ddresses">ly:a_ddresses</a> view</code></td>
+<td><code>Any a =&gt; (Int, Int, Int, a) -&gt; Int</code></td>
+<td>the data offset of each element, in the view's shape</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#m_aterialize">ly:m_aterialize</a> view</code></td>
+<td><code>(Int, Int, Int, a) -&gt; a</code></td>
+<td>the array the view describes; <code>domain</code> when it reaches outside its data</td>
+</tr>
+<tr>
+<td><code>index <a class="xref" href="lib-Layout-source.html#o_ffsetOf">ly:o_ffsetOf</a> view</code></td>
+<td><code>(Num a, Any b) =&gt; a -&gt; (a, a, a, b) -&gt; a</code></td>
+<td>the data offset of one element</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#t_ransposeView">ly:t_ransposeView</a> view</code></td>
+<td><code>(a, b, c, d) -&gt; (a, b, c, d)</code></td>
+<td>the axes reversed (<code>o_\</code> as a view)</td>
+</tr>
+<tr>
+<td><code>perm <a class="xref" href="lib-Layout-source.html#p_ermuteView">ly:p_ermuteView</a> view</code></td>
+<td><code>Int -&gt; (a, b, c, d) -&gt; (a, b, c, d)</code></td>
+<td>axis i of the result is axis i of perm (Tensor's <code>p_ermute</code> as a view)</td>
+</tr>
+<tr>
+<td><code>axis start count <a class="xref" href="lib-Layout-source.html#s_liceView">ly:s_liceView</a> view</code></td>
+<td><code>Int -&gt; (Int, Int, Int, a) -&gt; (Int, Int, Int, a)</code></td>
+<td>count items from start along that axis: the offset moves</td>
+</tr>
+<tr>
+<td><code>shape <a class="xref" href="lib-Layout-source.html#b_roadcastView">ly:b_roadcastView</a> view</code></td>
+<td><code>a -&gt; (a, b, c, d) -&gt; (a, b, c, d)</code></td>
+<td>the view repeated to that shape by stride 0 (NumPy's broadcasting rules)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Layout-source.html#c_ontiguous?">ly:c_ontiguous?</a> view</code></td>
+<td><code>(a, a, b, c) -&gt; d</code></td>
+<td>whether it reads its elements in row-major order with no gaps</td>
+</tr>
+<tr>
+<td><code>shape <a class="xref" href="lib-Layout-source.html#r_eshapeView">ly:r_eshapeView</a> view</code></td>
+<td><code>a -&gt; (a, a, b, c) -&gt; (a, a, b, c)</code></td>
+<td>the same elements in another shape, for a contiguous view; <code>not-contiguous</code> otherwise</td>
+</tr>
+<tr>
+<td><code>bits <a class="xref" href="lib-Layout-source.html#b_ytes">ly:b_ytes</a> shape</code></td>
+<td><code>Int -&gt; Int -&gt; Int</code></td>
+<td>bytes at that many bits per element, rounded up</td>
+</tr>
+</tbody>
+</table>
+<p>The types are shown without their constraints (<code>Num</code>, <code>Any</code>, <code>Truthy</code>;
+<code>just types Layout</code> gives them in full). A precision is a number of
+bits (32 for FP32, 16 for FP16 and BF16, 8 for INT8, 4 for INT4), a
+value rather than a type.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/examples.xtl</code> (each also checked in <code>../tests/views.xtl</code>):</p>
+<pre><code>      <a class="xref" href="lib-Layout-source.html#f_lat"><span class="c-libfunc">ˡʸf̲lat</span></a> m
+(2 3, 1 2 3 4 5 6)
+      <a class="xref" href="lib-Layout-source.html#s_trides"><span class="c-libfunc">ˡʸs̲trides</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>
+12 4 1
+      <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+(2 3, 3 1, 0, 1 2 3 4 5 6)
+      <a class="xref" href="lib-Layout-source.html#a_ddresses"><span class="c-libfunc">ˡʸa̲ddresses</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+0 1 2
+3 4 5
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Layout-source.html#o_ffsetOf"><span class="c-libfunc">ˡʸo̲ffsetOf</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+5
+      <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+(3 2, 1 3, 0, 1 2 3 4 5 6)
+      <a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+1 4
+2 5
+3 6
+      <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Layout-source.html#s_liceView"><span class="c-libfunc">ˡʸs̲liceView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+(2 2, 3 1, 1, 1 2 3 4 5 6)
+      <a class="xref" href="lib-Layout-source.html#c_ontiguous?"><span class="c-libfunc">ˡʸc̲ontiguous?</span></a> <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+0
+      <span class="c-number">3</span> <span class="c-number">2</span> <a class="xref" href="lib-Layout-source.html#r_eshapeView"><span class="c-libfunc">ˡʸr̲eshapeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+(3 2, 2 1, 0, 1 2 3 4 5 6)
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Layout-source.html#b_roadcastView"><span class="c-libfunc">ˡʸb̲roadcastView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">10</span> <span class="c-number">20</span> <span class="c-number">30</span>
+(2 3, 0 1, 0, 10 20 30)
+      <span class="c-number">16</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">4</span> <span class="c-number">32</span> <span class="c-number">2048</span> <span class="c-number">128</span>
+67108864
+</code></pre>
+<p>Here <code>m</code> is <code>2 3 r_eshape 1 2 3 4 5 6</code>. The errors, from the
+<code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      <span class="c-number">3</span> <span class="c-number">2</span> <a class="xref" href="lib-Layout-source.html#r_eshapeView"><span class="c-libfunc">ˡʸr̲eshapeView</span></a> <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[not-contiguous]: a view with strides 1 3 for shape 3 2 is not contiguous: reshaping it needs a copy (m_aterialize it first)
+      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">2</span>) <a class="xref" href="lib-Layout-source.html#s_liceView"><span class="c-libfunc">ˡʸs̲liceView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[index]: items 3 to 4 along axis 2 of length 3
+      <span class="c-number">3</span> <span class="c-number">1</span> <a class="xref" href="lib-Layout-source.html#o_ffsetOf"><span class="c-libfunc">ˡʸo̲ffsetOf</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[index]: index 3 1 is outside shape 2 3
+      <a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> (<span class="c-number">2</span> <span class="c-number">3</span>, <span class="c-number">3</span> <span class="c-number">1</span>, <span class="c-number">2</span>, <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>)
+error[domain]: the view of shape 2 3, strides 3 1, offset 2 reaches outside its 6 data elements
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Layout-source.html#b_roadcastView"><span class="c-libfunc">ˡʸb̲roadcastView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[shape-mismatch]: shape 2 cannot broadcast to 2 3: each length must be 1 or the target&#x27;s
+      <a class="xref" href="lib-Layout-source.html#u_nflat"><span class="c-libfunc">ˡʸu̲nflat</span></a> (<span class="c-number">2</span> <span class="c-number">2</span>, <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>)
+error[length-mismatch]: 6 values for shape 2 2 (4 places)
+      <span class="c-number">0</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">2</span> <span class="c-number">3</span>
+error[domain]: bits per element are 1 or more, got 0
+</code></pre>
+<h2>Workarounds</h2>
+<ul>
+<li>The functions that return a view raise their errors through a helper
+  rather than <code>[]S_IGNAL</code> in a guard: at the pinned X_eTaL a guard's
+  error makes every part of a tuple result type <code>Never</code>
+  (<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/xetal-asks.md">ask T3</a>).</li>
+<li>The tests compare tuples with <code>m_atch</code> under Check's <code>ch:t_rue</code>,
+  because <code>ch:i_s</code> takes arrays only
+  (<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/xetal-libraries-asks.md">ask L1</a>).</li>
+</ul>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Layout-memory-explorer.html"><code>demos/memory-explorer.xtl</code></a>: a 2 by 3
+  matrix in memory, its addresses, the transpose that moves no data, a
+  slice and a stride-0 broadcast.</li>
+<li><a href="lib-Layout-memory-calculator.html"><code>demos/memory-calculator.xtl</code></a>: the
+  bytes an attention tensor (4 32 2048 128) takes at FP32, FP16, INT8
+  and INT4, and its share of a 6 to 64 GiB device (with X_eTaL-libraries'
+  Format for the table).</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of PyTorch's
+strided tensors (<code>stride</code>, <code>storage_offset</code>, <code>view</code>, <code>transpose</code>,
+<code>permute</code>, <code>narrow</code>, <code>expand</code>, <code>is_contiguous</code>) and NumPy's (<code>strides</code>,
+basic slicing, <code>broadcast_to</code>), with strides counted in elements, not
+bytes, and the research behind this repository (<code>docs/research.txt</code>,
+sections 2 and 10: approaches B and C, the memory explorer and the
+memory calculator).</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

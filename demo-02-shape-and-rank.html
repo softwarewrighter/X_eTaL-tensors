@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02. Shape and rank - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>02. Shape and rank</h1>
+<p>The shape lists each axis&#x27;s length, the rank counts the axes. The shape is a value the program reads; the element type (Int or Float) is the static type.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 02. Shape and rank: the shape lists each axis's length, the rank</span>
+<span class="c-comment">⍝ counts the axes. The shape is a value the program reads; the element</span>
+<span class="c-comment">⍝ type (Int or Float) is the static type. Run with &quot;just demos 02&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+t ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">24</span>
+<span class="c-builtin">s̲hape</span> t
+<a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t
+<a class="xref" href="lib-Tensor-source.html#a_xes"><span class="c-libfunc">ᵗⁿa̲xes</span></a> t
+<span class="c-heading">⍝━━ Axes count from 1: axis 1 has length 2, axis 3 has length 4</span>
+<span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> t
+<span class="c-number">3</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> t
+<span class="c-heading">⍝━━ An axis of length 0: a valid tensor with no elements</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+<span class="c-heading">⍝━━ Same shape, same rank, different element types</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <a class="xref" href="lib-Tensor-source.html#z_eros"><span class="c-libfunc">ᵗⁿz̲eros</span></a> <span class="c-number">2</span> <span class="c-number">2</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <a class="xref" href="lib-Tensor-source.html#z_erosF"><span class="c-libfunc">ᵗⁿz̲erosF</span></a> <span class="c-number">2</span> <span class="c-number">2</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>2 3 4
+3
+1 2 3
+2
+4
+shape 0 3, rank 2, 0 elements
+shape 2 2, rank 2, 4 elements
+shape 2 2, rank 2, 4 elements</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 02. Shape and rank: the shape lists each axis&#x27;s length, the rank
+# counts the axes. The shape is a value the program reads; the element
+# type (Int or Float) is the static type. Run with &quot;just demos 02&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+t := 2 3 4 r_eshape r_ange 24
+s_hape t
+tn:r_ankOf t
+tn:a_xes t
+### Axes count from 1: axis 1 has length 2, axis 3 has length 4
+1 s_elect s_hape t
+3 s_elect s_hape t
+### An axis of length 0: a valid tensor with no elements
+tn:d_escribe 0 3 r_eshape 0
+### Same shape, same rank, different element types
+tn:d_escribe tn:z_eros 2 2
+tn:d_escribe tn:z_erosF 2 2</code></pre></details>
+<p><a href="play/?run#demo-02-shape-and-rank">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/02-shape-and-rank.xtl">demos/02-shape-and-rank.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

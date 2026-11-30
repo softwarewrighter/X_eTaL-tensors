@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09. A neural network as a succession of tensor shapes - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>09. A neural network as a succession of tensor shapes</h1>
+<p>A batch of 32 flattened 28 by 28 images (784 values) through a dense layer of 128 with ReLU, a dense layer of 10 class scores, and a loss of rank 0.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 09. A neural network as a succession of tensor shapes: a batch of 32</span>
+<span class="c-comment">⍝ flattened 28 by 28 images (784 values) through a dense layer of 128</span>
+<span class="c-comment">⍝ with ReLU, a dense layer of 10 class scores, and a loss of rank 0.</span>
+<span class="c-comment">⍝ Run with &quot;just demos 09&quot;.</span>
+<span class="c-string">&quot;nn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Neural&quot;</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+x ← <span class="c-number">32</span> <span class="c-number">784</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.01</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">784</span>
+w1 ← <span class="c-number">784</span> <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.001</span>
+w2 ← <span class="c-number">128</span> <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.01</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">1280</span>
+h ← <a class="xref" href="lib-Neural-source.html#r_elu"><span class="c-libfunc">ⁿⁿr̲elu</span></a> <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (x, w1, <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)
+z ← <a class="xref" href="lib-Neural-source.html#d_ense"><span class="c-libfunc">ⁿⁿd̲ense</span></a> (h, w2, <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)
+loss ← z <a class="xref" href="lib-Neural-source.html#c_rossEntropy"><span class="c-libfunc">ⁿⁿc̲rossEntropy</span></a> <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span> <span class="c-number">7</span> <span class="c-number">8</span> <span class="c-number">9</span> <span class="c-number">10</span>
+<span class="c-string">&quot;input   &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> x
+<span class="c-string">&quot;hidden  &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> h
+<span class="c-string">&quot;logits  &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> z
+<span class="c-string">&quot;loss    &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> loss
+<span class="c-heading">⍝━━ Softmax turns each row of scores into probabilities summing to 1</span>
+<span class="c-string">&quot;rows sum to 1: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-number">1.0</span> <span class="c-builtin">e̲q~</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/₂</span> <a class="xref" href="lib-Neural-source.html#s_oftmax"><span class="c-libfunc">ⁿⁿs̲oftmax</span></a> z
+<span class="c-heading">⍝━━ The parameters: 784 by 128 + 128, then 128 by 10 + 10</span>
+<a class="xref" href="lib-Neural-source.html#p_arameters"><span class="c-libfunc">ⁿⁿp̲arameters</span></a> (<span class="c-builtin">e̲nclose</span> (w1, <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> (w2, <span class="c-number">10</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>)</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>input   shape 32 784, rank 2, 25088 elements
+hidden  shape 32 128, rank 2, 4096 elements
+logits  shape 32 10, rank 2, 320 elements
+loss    shape (scalar), rank 0, 1 element
+rows sum to 1: 1
+101770</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 09. A neural network as a succession of tensor shapes: a batch of 32
+# flattened 28 by 28 images (784 values) through a dense layer of 128
+# with ReLU, a dense layer of 10 class scores, and a loss of rank 0.
+# Run with &quot;just demos 09&quot;.
+&quot;nn:&quot; u_se&lt; &quot;Neural&quot;
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+x := 32 784 r_eshape 0.01 * f_loat r_ange 784
+w1 := 784 128 r_eshape 0.001
+w2 := 128 10 r_eshape 0.01 * f_loat r_ange 1280
+h := nn:r_elu nn:d_ense (x, w1, 128 r_eshape 0.0)
+z := nn:d_ense (h, w2, 10 r_eshape 0.0)
+loss := z nn:c_rossEntropy 32 r_eshape 1 2 3 4 5 6 7 8 9 10
+&quot;input   &quot; c_at tn:d_escribe x
+&quot;hidden  &quot; c_at tn:d_escribe h
+&quot;logits  &quot; c_at tn:d_escribe z
+&quot;loss    &quot; c_at tn:d_escribe loss
+### Softmax turns each row of scores into probabilities summing to 1
+&quot;rows sum to 1: &quot; c_at f_ormat &#x27;&amp; r_/ 1.0 e_q~ &#x27;+ r_/_2 nn:s_oftmax z
+### The parameters: 784 by 128 + 128, then 128 by 10 + 10
+nn:p_arameters (e_nclose (w1, 128 r_eshape 0.0)) c_at e_nclose (w2, 10 r_eshape 0.0)</code></pre></details>
+<p><a href="play/?run#demo-09-neural-networks">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/09-neural-networks.xtl">demos/09-neural-networks.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

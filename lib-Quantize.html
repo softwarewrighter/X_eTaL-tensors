@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantize - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Quantize</h1>
+<p><a href="lib-Quantize-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>Int8 quantization (symmetric, affine, per channel), its error, LoRA
+parameter counts.</p>
+<pre><code><span class="c-string">&quot;qz:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Quantize&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>qz:</code> is the
+recommended alias. Quantize imports Tensor.</p>
+<p>Quantization stores a Float tensor as small integers and a scale,
+<code>q = round(x / scale)</code>, so that <code>x</code> is about <code>scale * q</code>. Here the
+integers are X_eTaL Ints whose values fit in 8 bits: the element type
+changes from Float to Int, and only by an explicit call, never
+silently. Memory is counted by Layout's <code><a class="xref" href="lib-Layout-source.html#b_ytes">ly:b_ytes</a></code> at 8 bits per
+element, a quarter of FP32. Rounding is to the nearest integer, and
+exactly half rounds to the even integer (as PyTorch and NumPy round).</p>
+<h2>Functions</h2>
+<h3>Symmetric (signed 8 bits)</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#s_cale">qz:s_cale</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>the largest magnitude over 127; 1.0 for zeros</td>
+</tr>
+<tr>
+<td><code>scale <a class="xref" href="lib-Quantize-source.html#q_uantize">qz:q_uantize</a> t</code></td>
+<td><code>Num a =&gt; Float -&gt; a -&gt; Int</code></td>
+<td>round(t / scale), clamped to -127..127</td>
+</tr>
+<tr>
+<td><code>scale <a class="xref" href="lib-Quantize-source.html#d_equantize">qz:d_equantize</a> q</code></td>
+<td><code>Num a =&gt; Float -&gt; a -&gt; Float</code></td>
+<td>scale * q</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#s_ymmetric">qz:s_ymmetric</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; (Int, Float)</code></td>
+<td>(q, scale) with t's own scale</td>
+</tr>
+</tbody>
+</table>
+<p>The range is -127..127: -128 is left unused so that every q has its
+negative, and 0.0 is always exactly 0.</p>
+<h3>Affine (unsigned 8 bits)</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#a_ffineParams">qz:a_ffineParams</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; (Float, Int)</code></td>
+<td>(scale, zero point): t's range, widened to include 0, over 255, and the Int in 0..255 that stands for 0.0</td>
+</tr>
+<tr>
+<td><code>(scale, zero) <a class="xref" href="lib-Quantize-source.html#q_uantizeAffine">qz:q_uantizeAffine</a> t</code></td>
+<td><code>Num a =&gt; (Float, Int) -&gt; a -&gt; Int</code></td>
+<td>round(t / scale) + zero, clamped to 0..255</td>
+</tr>
+<tr>
+<td><code>(scale, zero) <a class="xref" href="lib-Quantize-source.html#d_equantizeAffine">qz:d_equantizeAffine</a> q</code></td>
+<td><code>Num a =&gt; (Float, a) -&gt; a -&gt; Float</code></td>
+<td>scale * (q - zero)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#a_ffine">qz:a_ffine</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; (Int, Float, Int)</code></td>
+<td>(q, scale, zero) with t's own parameters</td>
+</tr>
+</tbody>
+</table>
+<p>Affine quantization spends all 256 levels on the range a tensor
+actually has. For activations after ReLU, which are never negative,
+the zero point is 0 and symmetric quantization would waste the
+negative half. This library uses the unsigned range 0..255 (PyTorch's
+<code>quint8</code>); the signed form (-128..127) is the same with the zero point
+moved by 128.</p>
+<h3>Per channel</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#s_cales">qz:s_cales</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; Float</code></td>
+<td>one symmetric scale per item along the first axis (each output channel)</td>
+</tr>
+<tr>
+<td><code>scales <a class="xref" href="lib-Quantize-source.html#q_uantizeChannels">qz:q_uantizeChannels</a> t</code></td>
+<td><code>Num a =&gt; Float -&gt; a -&gt; Int</code></td>
+<td>each channel with its own scale</td>
+</tr>
+<tr>
+<td><code>scales <a class="xref" href="lib-Quantize-source.html#d_equantizeChannels">qz:d_equantizeChannels</a> q</code></td>
+<td><code>Num a =&gt; Float -&gt; a -&gt; Float</code></td>
+<td>each channel times its scale</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#p_erChannel">qz:p_erChannel</a> t</code></td>
+<td><code>Num a =&gt; a -&gt; (Int, Float)</code></td>
+<td>(q, scales)</td>
+</tr>
+</tbody>
+</table>
+<p>One scale for a whole weight matrix is set by its largest element, so a
+row of small weights gets only a few levels; a scale per row (PyTorch's
+per-channel quantization along axis 0) gives each row all 255.</p>
+<h3>Error and helpers</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t <a class="xref" href="lib-Quantize-source.html#e_rrors">qz:e_rrors</a> r</code></td>
+<td><code>(Num a, Num b) =&gt; a -&gt; b -&gt; (Float, Float)</code></td>
+<td>(largest, mean) absolute difference between t and its reconstruction r</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Quantize-source.html#r_oundEven">qz:r_oundEven</a> x</code></td>
+<td><code>Float -&gt; Int</code></td>
+<td>the nearest Int, half to even</td>
+</tr>
+<tr>
+<td><code>lo hi <a class="xref" href="lib-Quantize-source.html#c_lamp">qz:c_lamp</a> q</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>each element moved into lo..hi</td>
+</tr>
+</tbody>
+</table>
+<h3>LoRA</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r <a class="xref" href="lib-Quantize-source.html#l_oraParameters">qz:l_oraParameters</a> d_out d_in</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the trainable parameters of a rank-r update: B (d_out by r) and A (r by d_in), r (d_in + d_out)</td>
+</tr>
+<tr>
+<td><code>r <a class="xref" href="lib-Quantize-source.html#l_oraRatio">qz:l_oraRatio</a> d_out d_in</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; Float</code></td>
+<td>those as a fraction of the full matrix</td>
+</tr>
+</tbody>
+</table>
+<p>LoRA's rank is a matrix rank (the rank of the update B A), not a tensor
+rank: B and A are rank-2 tensors whatever the LoRA rank is.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/examples.xtl</code> (each also checked against values computed
+by hand in <code>../tests/quantize.xtl</code> and <code>../tests/lora.xtl</code>):</p>
+<pre><code>      <a class="xref" href="lib-Quantize-source.html#r_oundEven"><span class="c-libfunc">qz:r̲oundEven</span></a> <span class="c-number">2.5</span> <span class="c-number">3.5</span> <span class="c-number">-2.5</span> <span class="c-number">0.6</span>
+2 4 -2 1
+      <a class="xref" href="lib-Quantize-source.html#s_ymmetric"><span class="c-libfunc">qz:s̲ymmetric</span></a> <span class="c-number">0.3</span> <span class="c-number">-1.0</span> <span class="c-number">0.123</span> <span class="c-number">0.77</span> <span class="c-number">0.0</span>
+(38 -127 16 98 0, 0.007874015748031496)
+      <span class="c-number">0.007874015748031496</span> <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> <span class="c-number">38</span> <span class="c-number">-127</span> <span class="c-number">16</span> <span class="c-number">98</span> <span class="c-number">0</span>
+0.2992125984251969 -1.0 0.12598425196850394 0.7716535433070866 0.0
+      <span class="c-number">0.3</span> <span class="c-number">-1.0</span> <span class="c-number">0.123</span> <span class="c-number">0.77</span> <span class="c-number">0.0</span> <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> <span class="c-number">0.007874015748031496</span> <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> <span class="c-number">38</span> <span class="c-number">-127</span> <span class="c-number">16</span> <span class="c-number">98</span> <span class="c-number">0</span>
+(0.002984251968503937, 0.0010850393700787219)
+      <a class="xref" href="lib-Quantize-source.html#a_ffine"><span class="c-libfunc">qz:a̲ffine</span></a> <span class="c-number">0.0</span> <span class="c-number">0.5</span> <span class="c-number">1.0</span> <span class="c-number">2.55</span> <span class="c-number">0.1</span>
+(0 50 100 255 10, 0.009999999999999998, 0)
+      <a class="xref" href="lib-Quantize-source.html#a_ffineParams"><span class="c-libfunc">qz:a̲ffineParams</span></a> <span class="c-number">0.5</span> <span class="c-number">-1.27</span> <span class="c-number">0.02</span> <span class="c-number">1.0</span> <span class="c-number">-0.3</span> <span class="c-number">0.75</span>
+(0.008901960784313726, 143)
+      <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+131072
+      <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraRatio"><span class="c-libfunc">qz:l̲oraRatio</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+0.0078125
+</code></pre>
+<p>The errors, from the <code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      <span class="c-number">0.0</span> <a class="xref" href="lib-Quantize-source.html#q_uantize"><span class="c-libfunc">qz:q̲uantize</span></a> <span class="c-number">1.0</span> <span class="c-number">2.0</span>
+error[domain]: a scale is more than 0, got 0.0
+      <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span> <a class="xref" href="lib-Quantize-source.html#q_uantizeChannels"><span class="c-libfunc">qz:q̲uantizeChannels</span></a> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>
+error[length-mismatch]: 3 scales for 2 channels (shape 2 2)
+      <a class="xref" href="lib-Quantize-source.html#s_cales"><span class="c-libfunc">qz:s̲cales</span></a> <span class="c-number">3.0</span>
+error[rank]: s_cales takes one scale per item along the first axis; a scalar has none
+      <span class="c-number">1.0</span> <span class="c-number">2.0</span> <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span>
+error[shape-mismatch]: shapes 2 and 3 differ
+      <span class="c-number">0</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+error[domain]: a LoRA rank is 1 or more, got 0
+      <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span>
+error[length-mismatch]: a weight matrix&#x27;s shape is two lengths, d_out d_in, got 4096
+</code></pre>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Quantize-quantize-weights.html"><code>demos/quantize-weights.xtl</code></a>: a
+  seeded random weight matrix with one small row, quantized with one
+  scale and with a scale per row (the small row's levels and both
+  errors); activations after ReLU, symmetric against affine; the bytes
+  of a 4096 by 4096 matrix at FP32, FP16 and INT8.</li>
+<li><a href="lib-Quantize-lora.html"><code>demos/lora.xtl</code></a>: the research's LoRA table
+  (16,777,216 parameters against 131,072, 0.78%, 32.00 against
+  0.250 MiB at FP16), the same for ranks 4 to 128, and B's tensor rank,
+  2 at every LoRA rank.</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of PyTorch's
+quantization (<code>quantize_per_tensor</code>, <code>quantize_per_channel</code> with axis
+0, <code>quint8</code> and <code>qint8</code>, its min-max observers that widen the range to
+include 0, and rounding half to even), the LoRA paper's parameter
+count (Hu et al.: r (d_in + d_out)), and the research behind this
+repository (<code>docs/research.txt</code>, section 8, demo 7: LoRA and
+fine-tuning, and its quantization rows), with the symmetric range
+-127..127.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conv - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Conv</h1>
+<p><a href="lib-Conv-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>2-D convolution (stride, padding, channels, batches), im2col, pooling.</p>
+<pre><code><span class="c-string">&quot;cv:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Conv&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>cv:</code> is the
+recommended alias. Conv imports Tensor and Contract.</p>
+<p>Images are channels first, as in PyTorch:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>grayscale image</td>
+<td><code>[H,W]</code></td>
+</tr>
+<tr>
+<td>color image</td>
+<td><code>[3,H,W]</code></td>
+</tr>
+<tr>
+<td>batch of images</td>
+<td><code>[B,3,H,W]</code></td>
+</tr>
+<tr>
+<td>weights of a convolution layer</td>
+<td><code>[O,3,KH,KW]</code></td>
+</tr>
+<tr>
+<td>output feature maps</td>
+<td><code>[B,O,Hout,Wout]</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Cross-correlation, not flipped</h2>
+<p>What PyTorch, TensorFlow and every ML library call convolution is
+cross-correlation: the kernel is laid on the image as it is, and each
+output is the sum of the kernel times the window under it. The
+convolution of mathematics and signal processing turns the kernel by
+180 degrees first. This library follows the ML libraries; <code><a class="xref" href="lib-Conv-source.html#f_lip">cv:f_lip</a></code>
+turns a kernel, so <code>x <a class="xref" href="lib-Conv-source.html#c_onv2d">cv:c_onv2d</a> <a class="xref" href="lib-Conv-source.html#f_lip">cv:f_lip</a> k</code> is the textbook
+convolution. For a symmetric kernel such as the Laplacian the two are
+the same; a learned kernel is simply learned turned, so a network does
+not care. The test <code>../tests/conv.xtl</code> shows the difference on an image
+with a single 1: cross-correlation draws the kernel turned, convolution
+draws it as it is.</p>
+<h2>Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x <a class="xref" href="lib-Conv-source.html#c_onv2d">cv:c_onv2d</a> k</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the research's case: an image <code>[H,W]</code>, a kernel <code>[KH,KW]</code>, stride 1, no padding</td>
+</tr>
+<tr>
+<td><code>stride padding <a class="xref" href="lib-Conv-source.html#c_onv">cv:c_onv</a> (x, w)</code></td>
+<td><code>Num a =&gt; Int -&gt; (a, a) -&gt; a</code></td>
+<td>the cross-correlation at that stride and zero padding: <code>[H,W]</code> with <code>[KH,KW]</code>, <code>[C,H,W]</code> with <code>[O,C,KH,KW]</code> to <code>[O,Hout,Wout]</code>, <code>[B,C,H,W]</code> to <code>[B,O,Hout,Wout]</code>; each output channel sums over every input channel</td>
+</tr>
+<tr>
+<td><code>kernel stride padding <a class="xref" href="lib-Conv-source.html#o_utSize">cv:o_utSize</a> n</code></td>
+<td><code>Int -&gt; Int -&gt; Int</code></td>
+<td>the output length along an axis of length n: 1 + (n + 2 padding - kernel) / stride, rounded down</td>
+</tr>
+<tr>
+<td><code>p <a class="xref" href="lib-Conv-source.html#p_ad">cv:p_ad</a> x</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>p zeros around the last two axes</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Conv-source.html#f_lip">cv:f_lip</a> k</code></td>
+<td><code>a -&gt; a</code></td>
+<td>the kernel turned by 180 degrees (its last two axes reversed)</td>
+</tr>
+<tr>
+<td><code>(stride padding, kh kw) <a class="xref" href="lib-Conv-source.html#i_m2col">cv:i_m2col</a> x</code></td>
+<td><code>(Int, Int) -&gt; a -&gt; a</code></td>
+<td>the image <code>[C,H,W]</code> (or <code>[H,W]</code>) as a C<em>KH</em>KW by Hout*Wout matrix, one column per window</td>
+</tr>
+<tr>
+<td><code>window stride <a class="xref" href="lib-Conv-source.html#m_axPool">cv:m_axPool</a> x</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; a</code></td>
+<td>the largest element of each window of the last two axes; leading axes kept</td>
+</tr>
+<tr>
+<td><code>window stride <a class="xref" href="lib-Conv-source.html#a_vgPool">cv:a_vgPool</a> x</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; Float</code></td>
+<td>the mean of each window</td>
+</tr>
+</tbody>
+</table>
+<p>Every window is read at once: an index tensor of shape
+<code>[B,C,KH,KW,Hout,Wout]</code> picks, from the padded image, the element under
+kernel position (i, j) for output position (y, x), and the convolution
+contracts the weights with it over C, KH and KW (Contract's
+<code>c_ontract</code>, NumPy's <code>tensordot</code>). <code>i_m2col</code> lays the same windows out
+as a matrix, and the convolution is then one matrix product, the way
+many libraries compute it:</p>
+<pre><code>((O, C*KH*KW) r_eshape w) ct:m_atmul (stride padding, KH KW) cv:i_m2col x
+</code></pre>
+<p>reshaped to <code>[O,Hout,Wout]</code>; <code>../tests/im2col.xtl</code> checks that it
+equals <code>c_onv</code> for several strides and paddings. There is no bias,
+dilation or grouping, and pooling has no padding.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/examples.xtl</code> (each also checked against outputs
+computed by hand in <code>../tests/conv.xtl</code>, <code>../tests/im2col.xtl</code> and
+<code>../tests/pool.xtl</code>). The research's 5 by 5 image with the Laplacian
+kernel, 3 by 3 out; then stride 2 with padding 1, two channels in and
+two out (the first output channel shown), and the shapes of a batch:</p>
+<pre><code>      (<span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">9</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span>) <a class="xref" href="lib-Conv-source.html#c_onv2d"><span class="c-libfunc">ᶜᵛc̲onv2d</span></a> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">4</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span>
+-18 27 -18
+ 27  0  27
+-18 27 -18
+      <span class="c-number">2</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">25</span>, <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">4</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span>)
+-4 -2  6
+10  0 16
+46 28 56
+      <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-number">1</span> <span class="c-number">0</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">18</span>, <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">16</span>)
+356 392
+464 500
+      <span class="c-builtin">s̲hape</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">32</span> <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">8</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.5</span>)
+4 8 32 32
+      <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#o_utSize"><span class="c-libfunc">ᶜᵛo̲utSize</span></a> <span class="c-number">28</span> <span class="c-number">28</span>
+28 28
+      <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#o_utSize"><span class="c-libfunc">ᶜᵛo̲utSize</span></a> <span class="c-number">5</span>
+3
+      <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#p_ad"><span class="c-libfunc">ᶜᵛp̲ad</span></a> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>
+0 0 0 0
+0 1 2 0
+0 3 4 0
+0 0 0 0
+      <a class="xref" href="lib-Conv-source.html#f_lip"><span class="c-libfunc">ᶜᵛf̲lip</span></a> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">9</span>
+9 8 7
+6 5 4
+3 2 1
+      (<span class="c-number">1</span> <span class="c-number">0</span>, <span class="c-number">2</span> <span class="c-number">2</span>) <a class="xref" href="lib-Conv-source.html#i_m2col"><span class="c-libfunc">ᶜᵛi̲m2col</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">18</span>
+ 1  2  4  5
+ 2  3  5  6
+ 4  5  7  8
+ 5  6  8  9
+10 11 13 14
+11 12 14 15
+13 14 16 17
+14 15 17 18
+      <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Conv-source.html#m_axPool"><span class="c-libfunc">ᶜᵛm̲axPool</span></a> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">16</span>
+ 6  8
+14 16
+      <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Conv-source.html#a_vgPool"><span class="c-libfunc">ᶜᵛa̲vgPool</span></a> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">16</span>
+ 3.5  5.5
+11.5 13.5
+</code></pre>
+<p>The errors, from the <code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      <span class="c-number">1</span> <span class="c-number">0</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">2</span> <span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[shape-mismatch]: the input has 2 channels, the weights take 3: shapes 2 5 5 and 4 3 3 3
+      (<span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <a class="xref" href="lib-Conv-source.html#c_onv2d"><span class="c-libfunc">ᶜᵛc̲onv2d</span></a> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[shape-mismatch]: a 3 3 window does not fit a 2 2 image padded by 0
+      <span class="c-number">1</span> <span class="c-number">0</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">4</span> <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[rank]: c_onv takes [H,W] with [KH,KW], [C,H,W] or [B,C,H,W] with [O,C,KH,KW]; got shapes 5 5 and 4 1 3 3
+      <span class="c-number">0</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[domain]: the stride is 1 or more and the padding 0 or more, got stride 0, padding 1
+      (<span class="c-number">1</span> <span class="c-number">0</span>, <span class="c-number">2</span> <span class="c-number">2</span>) <a class="xref" href="lib-Conv-source.html#i_m2col"><span class="c-libfunc">ᶜᵛi̲m2col</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+error[rank]: i_m2col takes [C,H,W] or [H,W], got shape 3
+      <span class="c-number">-1</span> <a class="xref" href="lib-Conv-source.html#p_ad"><span class="c-libfunc">ᶜᵛp̲ad</span></a> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[domain]: padding is 0 or more, got -1
+      <span class="c-number">0</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#m_axPool"><span class="c-libfunc">ᶜᵛm̲axPool</span></a> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[domain]: the window and stride are 1 or more, got 0 1
+</code></pre>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Conv-edge-detect.html"><code>demos/edge-detect.xtl</code></a>: a small image
+  drawn in characters, its edges found by the Laplacian kernel and its
+  vertical and horizontal edges by Sobel kernels (padding 1 keeps the
+  size), the edge map max-pooled to half size, and the sign a flip
+  gives a Sobel kernel.</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of PyTorch
+(<code>conv2d</code> without bias, dilation or groups, <code>max_pool2d</code>, <code>avg_pool2d</code>,
+<code>unfold</code>, and its output-size formula) and Caffe's im2col, and the
+research behind this repository (<code>docs/research.txt</code>, section 8,
+demo 4: the CNN convolution explorer, its 5 by 5 image and Laplacian
+kernel, and its table of image and weight shapes). The Sobel and
+Laplacian kernels are the standard ones.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

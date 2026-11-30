@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>memory explorer - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Layout.html">The Layout library</a></p>
+<h1>memory explorer</h1>
+<p>A 2 by 3 matrix in memory, and the transpose that moves no data: only the strides change.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ A 2 by 3 matrix in memory, and the transpose that moves no data:</span>
+<span class="c-comment">⍝ only the strides change. Run with &quot;just demo Layout memory-explorer&quot;.</span>
+<span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+m ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+<span class="c-heading">⍝━━ The data is one row of six elements, offsets 0 to 5</span>
+(s, d) ← <a class="xref" href="lib-Layout-source.html#f_lat"><span class="c-libfunc">ˡʸf̲lat</span></a> m
+d
+<span class="c-heading">⍝━━ The view: shape 2 3, strides 3 1 -- one row down is 3 elements, one column right is 1</span>
+v ← <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+v
+<span class="c-heading">⍝━━ Where each element lives: offset = row * 3 + column (counting from 0)</span>
+<a class="xref" href="lib-Layout-source.html#a_ddresses"><span class="c-libfunc">ˡʸa̲ddresses</span></a> v
+<span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Layout-source.html#o_ffsetOf"><span class="c-libfunc">ˡʸo̲ffsetOf</span></a> v                             <span class="c-comment">⍝ row 2, column 3 is offset 5</span>
+<span class="c-heading">⍝━━ The transpose: shape 3 2, strides 1 3, the same six elements</span>
+t ← <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> v
+t
+<a class="xref" href="lib-Layout-source.html#a_ddresses"><span class="c-libfunc">ˡʸa̲ddresses</span></a> t                                <span class="c-comment">⍝ it walks the same memory in another order</span>
+<a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> t
+<span class="c-heading">⍝━━ Not contiguous any more: reading it in order skips around, so a reshape would need a copy</span>
+<a class="xref" href="lib-Layout-source.html#c_ontiguous?"><span class="c-libfunc">ˡʸc̲ontiguous?</span></a> v
+<a class="xref" href="lib-Layout-source.html#c_ontiguous?"><span class="c-libfunc">ˡʸc̲ontiguous?</span></a> t
+<span class="c-heading">⍝━━ A slice is a view too: columns 2 and 3 start at offset 1</span>
+c ← <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Layout-source.html#s_liceView"><span class="c-libfunc">ˡʸs̲liceView</span></a> v
+c
+<a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> c
+<span class="c-heading">⍝━━ Broadcasting as a view: stride 0 reads one row again and again</span>
+b ← <span class="c-number">4</span> <span class="c-number">3</span> <a class="xref" href="lib-Layout-source.html#b_roadcastView"><span class="c-libfunc">ˡʸb̲roadcastView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> <span class="c-number">10</span> <span class="c-number">20</span> <span class="c-number">30</span>
+b
+<a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> b
+<span class="c-heading">⍝━━ At 32 bits per element the six elements take 24 bytes; the transpose adds none</span>
+<span class="c-number">32</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> s</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>1 2 3 4 5 6
+(2 3, 3 1, 0, 1 2 3 4 5 6)
+0 1 2
+3 4 5
+5
+(3 2, 1 3, 0, 1 2 3 4 5 6)
+0 3
+1 4
+2 5
+1 4
+2 5
+3 6
+1
+0
+(2 2, 3 1, 1, 1 2 3 4 5 6)
+2 3
+5 6
+(4 3, 0 1, 0, 10 20 30)
+10 20 30
+10 20 30
+10 20 30
+10 20 30
+24</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# A 2 by 3 matrix in memory, and the transpose that moves no data:
+# only the strides change. Run with &quot;just demo Layout memory-explorer&quot;.
+&quot;ly:&quot; u_se&lt; &quot;Layout&quot;
+m := 2 3 r_eshape 1 2 3 4 5 6
+### The data is one row of six elements, offsets 0 to 5
+(s, d) := ly:f_lat m
+d
+### The view: shape 2 3, strides 3 1 -- one row down is 3 elements, one column right is 1
+v := ly:v_iew m
+v
+### Where each element lives: offset = row * 3 + column (counting from 0)
+ly:a_ddresses v
+2 3 ly:o_ffsetOf v                           # row 2, column 3 is offset 5
+### The transpose: shape 3 2, strides 1 3, the same six elements
+t := ly:t_ransposeView v
+t
+ly:a_ddresses t                              # it walks the same memory in another order
+ly:m_aterialize t
+### Not contiguous any more: reading it in order skips around, so a reshape would need a copy
+ly:c_ontiguous? v
+ly:c_ontiguous? t
+### A slice is a view too: columns 2 and 3 start at offset 1
+c := 2 2 2 ly:s_liceView v
+c
+ly:m_aterialize c
+### Broadcasting as a view: stride 0 reads one row again and again
+b := 4 3 ly:b_roadcastView ly:v_iew 10 20 30
+b
+ly:m_aterialize b
+### At 32 bits per element the six elements take 24 bytes; the transpose adds none
+32 ly:b_ytes s</code></pre></details>
+<p><a href="play/?run#lib-Layout-memory-explorer">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Layout/demos/memory-explorer.xtl">libs/Layout/demos/memory-explorer.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

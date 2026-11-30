@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Contract</h1>
+<p><a href="lib-Contract-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>Tensor products and contractions: dot, outer, matmul, batched matmul,
+sums over axes, tensordot, einsum.</p>
+<pre><code><span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>ct:</code> is the
+recommended alias. Contract imports the
+<a href="lib-Tensor.html">Tensor</a> library.</p>
+<p>The operations that pair the elements of two tensors, and the sums
+that contract axes away. Axes count from 1. Every function checks the
+lengths it pairs and stops with an error naming both shapes; none
+broadcasts (broadcast first, with Tensor's <code><a class="xref" href="lib-Tensor-source.html#b_roadcastTo">tn:b_roadcastTo</a></code>, when
+that is what is meant).</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Input shapes</th>
+<th>Output shape</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>element-wise multiplication</td>
+<td><code>[3]</code>, <code>[3]</code></td>
+<td><code>[3]</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#h_adamard">ct:h_adamard</a></code></td>
+</tr>
+<tr>
+<td>dot product</td>
+<td><code>[3]</code>, <code>[3]</code></td>
+<td><code>[]</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#d_ot">ct:d_ot</a></code></td>
+</tr>
+<tr>
+<td>outer product</td>
+<td><code>[3]</code>, <code>[4]</code></td>
+<td><code>[3 4]</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#o_uter">ct:o_uter</a></code></td>
+</tr>
+<tr>
+<td>matrix multiplication</td>
+<td><code>[2 3]</code>, <code>[3 4]</code></td>
+<td><code>[2 4]</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#m_atmul">ct:m_atmul</a></code></td>
+</tr>
+<tr>
+<td>batched matrix multiplication</td>
+<td><code>[8 2 3]</code>, <code>[8 3 4]</code></td>
+<td><code>[8 2 4]</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#b_atchMatmul">ct:b_atchMatmul</a></code></td>
+</tr>
+<tr>
+<td>sum over the middle axis</td>
+<td><code>[2 3 4]</code></td>
+<td><code>[2 4]</code></td>
+<td><code>2 <a class="xref" href="lib-Contract-source.html#s_umAxes">ct:s_umAxes</a></code></td>
+</tr>
+<tr>
+<td>sum over all axes</td>
+<td><code>[2 3 4]</code></td>
+<td><code>[]</code></td>
+<td><code>1 2 3 <a class="xref" href="lib-Contract-source.html#s_umAxes">ct:s_umAxes</a></code></td>
+</tr>
+</tbody>
+</table>
+<p>Contraction generalizes all of them: a sum, over pairs of axes, of the
+products of the paired elements. In Einstein's notation, where a
+repeated index is summed, the dot product is <code>a_i b_i</code>, the matrix
+product <code>C_ik = A_ij B_jk</code> and the trace <code>A_ii</code>.</p>
+<h2>Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a <a class="xref" href="lib-Contract-source.html#h_adamard">ct:h_adamard</a> b</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the elementwise product of two tensors of one shape</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Contract-source.html#d_ot">ct:d_ot</a> b</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the dot product of two vectors of one length, rank 0</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Contract-source.html#o_uter">ct:o_uter</a> b</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>every element of a times every element of b: shape a's then b's</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Contract-source.html#m_atmul">ct:m_atmul</a> b</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the matrix product, n by k with k by m giving n by m</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Contract-source.html#b_atchMatmul">ct:b_atchMatmul</a> b</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the matrix product of each pair along equal leading batch axes</td>
+</tr>
+<tr>
+<td><code>axes <a class="xref" href="lib-Contract-source.html#s_umAxes">ct:s_umAxes</a> t</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; a</code></td>
+<td>the sum over those axes (any order; all give rank 0; none change nothing)</td>
+</tr>
+<tr>
+<td><code>axes <a class="xref" href="lib-Contract-source.html#m_axAxes">ct:m_axAxes</a> t</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; a</code></td>
+<td>the largest element over those axes</td>
+</tr>
+<tr>
+<td><code>axes <a class="xref" href="lib-Contract-source.html#m_inAxes">ct:m_inAxes</a> t</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; a</code></td>
+<td>the smallest element over those axes</td>
+</tr>
+<tr>
+<td><code>axes <a class="xref" href="lib-Contract-source.html#m_eanAxes">ct:m_eanAxes</a> t</code></td>
+<td><code>Num a =&gt; Int -&gt; a -&gt; Float</code></td>
+<td>the mean over those axes</td>
+</tr>
+<tr>
+<td><code>(axesA, axesB) <a class="xref" href="lib-Contract-source.html#c_ontract">ct:c_ontract</a> (a, b)</code></td>
+<td><code>Num a =&gt; (Int, Int) -&gt; (a, a) -&gt; a</code></td>
+<td>the sum over each pair of axes (NumPy <code>tensordot</code>): a's other axes, then b's</td>
+</tr>
+</tbody>
+</table>
+<h3>Einsum</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;spec&quot; <a class="xref" href="lib-Contract-source.html#e_insum-macro">ct:e_insum&lt;</a> c&quot;(a, b)&quot;</code></td>
+<td>a macro</td>
+<td>the spec checked when the program is compiled, then the call below that its terms ask for</td>
+</tr>
+<tr>
+<td><code>spec <a class="xref" href="lib-Contract-source.html#e_insum2">ct:e_insum2</a> (a, b)</code></td>
+<td><code>Num a =&gt; Char -&gt; (a, a) -&gt; a</code></td>
+<td>Einstein summation of two tensors</td>
+</tr>
+<tr>
+<td><code>spec <a class="xref" href="lib-Contract-source.html#e_insum1">ct:e_insum1</a> t</code></td>
+<td><code>Num a =&gt; Char -&gt; a -&gt; a</code></td>
+<td>Einstein summation of one tensor</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Contract-source.html#s_pecProblem">ct:s_pecProblem</a> spec</code></td>
+<td><code>Char -&gt; Char</code></td>
+<td><code>&quot;&quot;</code> for a well-formed spec, else what is wrong with it</td>
+</tr>
+</tbody>
+</table>
+<p>A spec is one or two terms of lowercase letters, a comma between
+them, <code>-&gt;</code> and the output's letters. Each letter names an axis; a
+letter in both terms pairs those axes (their lengths must match); a
+letter left out of the output is summed; the output's letters give its
+axes in their order; a letter repeated in one term reads its diagonal.
+The arrow is required: the output is always said, never inferred.</p>
+<table>
+<thead>
+<tr>
+<th>Spec</th>
+<th>Equals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ij,jk-&gt;ik</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#m_atmul">ct:m_atmul</a></code></td>
+</tr>
+<tr>
+<td><code>i,i-&gt;</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#d_ot">ct:d_ot</a></code></td>
+</tr>
+<tr>
+<td><code>i,j-&gt;ij</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#o_uter">ct:o_uter</a></code></td>
+</tr>
+<tr>
+<td><code>i,i-&gt;i</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#h_adamard">ct:h_adamard</a></code></td>
+</tr>
+<tr>
+<td><code>bij,bjk-&gt;bik</code></td>
+<td><code><a class="xref" href="lib-Contract-source.html#b_atchMatmul">ct:b_atchMatmul</a></code></td>
+</tr>
+<tr>
+<td><code>ijk,kl-&gt;ijl</code></td>
+<td><code>(3, 1) <a class="xref" href="lib-Contract-source.html#c_ontract">ct:c_ontract</a></code></td>
+</tr>
+<tr>
+<td><code>ii-&gt;</code></td>
+<td>the trace</td>
+</tr>
+<tr>
+<td><code>ii-&gt;i</code></td>
+<td>the diagonal</td>
+</tr>
+<tr>
+<td><code>ij-&gt;ji</code></td>
+<td><code>o_\</code></td>
+</tr>
+<tr>
+<td><code>ij-&gt;j</code></td>
+<td><code>1 <a class="xref" href="lib-Contract-source.html#s_umAxes">ct:s_umAxes</a></code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Write a spec with the macro.</strong> <code>&quot;ij,jk-&gt;ik&quot; <a class="xref" href="lib-Contract-source.html#e_insum-macro">ct:e_insum&lt;</a> c&quot;(a, b)&quot;</code>
+checks the spec when the program is compiled: a malformed spec stops
+the compiler with <code>error[bad-einsum]</code> underlining the spec, even in a
+function that is never called, and a correct one becomes
+<code>&quot;ij,jk-&gt;ik&quot; <a class="xref" href="lib-Contract-source.html#e_insum2">ct:e_insum2</a> ((a, b))</code> (one operand, <code>c&quot;t&quot;</code>, becomes
+<code><a class="xref" href="lib-Contract-source.html#e_insum1">ct:e_insum1</a></code>): <code>xetal expand</code> shows it. The operands are a code
+string, one tensor or a tuple of two. The function the call becomes
+checks the shapes when it runs, since X_eTaL knows shapes only then.
+Use <code><a class="xref" href="lib-Contract-source.html#e_insum1">ct:e_insum1</a></code> and <code><a class="xref" href="lib-Contract-source.html#e_insum2">ct:e_insum2</a></code> directly only for a spec computed
+while the program runs; they check it then.</p>
+<p>Both tensors of a product have one element type: X_eTaL does not mix
+Int and Float, so <code>f_loat</code> one of them first.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/examples.xtl</code> (each also checked in
+<code>../tests/products.xtl</code>):</p>
+<pre><code>      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#h_adamard"><span class="c-libfunc">ᶜᵗh̲adamard</span></a> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+4 10 18
+      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#d_ot"><span class="c-libfunc">ᶜᵗd̲ot</span></a> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+32
+      <span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#o_uter"><span class="c-libfunc">ᶜᵗo̲uter</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+1 2 3
+2 4 6
+      (<span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>) <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>
+ 7 10
+15 22
+      <span class="c-builtin">s̲hape</span> (<span class="c-number">8</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#b_atchMatmul"><span class="c-libfunc">ᶜᵗb̲atchMatmul</span></a> <span class="c-number">8</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+8 2 4
+      <span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">24</span>
+15 18 21 24
+51 54 57 60
+      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">24</span>
+300
+      <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#m_axAxes"><span class="c-libfunc">ᶜᵗm̲axAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">24</span>
+ 4  8 12
+16 20 24
+      <span class="c-number">1</span> <a class="xref" href="lib-Contract-source.html#m_eanAxes"><span class="c-libfunc">ᶜᵗm̲eanAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+2.5 3.5 4.5
+      (<span class="c-number">2</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>, <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+ 6  6
+15 15
+      <span class="c-builtin">s̲hape</span> (<span class="c-number">3</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+2 3 5
+</code></pre>
+<p>Einsum, from the same program (each spec also checked against the
+function it equals in <code>../tests/einsum.xtl</code> and, through the macro, in
+<code>../tests/einsum-macro.xtl</code>):</p>
+<pre><code>      <span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum2"><span class="c-libfunc">ᶜᵗe̲insum2</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>, <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>)
+22 28
+49 64
+      <span class="c-string">&quot;ii-&gt;&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum1"><span class="c-libfunc">ᶜᵗe̲insum1</span></a> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">9</span>
+15
+      <span class="c-string">&quot;ij-&gt;ji&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum1"><span class="c-libfunc">ᶜᵗe̲insum1</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+1 4
+2 5
+3 6
+      <span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>, <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>)<span class="c-string">&quot;</span>
+22 28
+49 64
+      <a class="xref" href="lib-Contract-source.html#s_pecProblem"><span class="c-libfunc">ᶜᵗs̲pecProblem</span></a> <span class="c-string">&quot;ij,jk-&gt;il&quot;</span>
+output letter l is in no term of ij,jk-&gt;il
+</code></pre>
+<p>The errors, from the <code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> <span class="c-number">5</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[shape-mismatch]: contracted lengths 3 and 5 differ: shapes 2 3 and 5 4
+      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[rank]: m_atmul takes two matrices, got shapes 3 and 3 2
+      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#h_adamard"><span class="c-libfunc">ᶜᵗh̲adamard</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[shape-mismatch]: shapes 3 and 2 differ
+      <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#d_ot"><span class="c-libfunc">ᶜᵗd̲ot</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[length-mismatch]: contracted lengths 3 and 2 differ: shapes 3 and 2
+      (<span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#d_ot"><span class="c-libfunc">ᶜᵗd̲ot</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[rank]: d_ot takes two vectors, got shapes 2 2 and 2
+      (<span class="c-number">8</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#b_atchMatmul"><span class="c-libfunc">ᶜᵗb̲atchMatmul</span></a> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[shape-mismatch]: batch shapes 8 and 7 differ: shapes 8 2 3 and 7 3 4
+      <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[axis]: axes 1 1 of a rank-2 tensor: each axis once, from 1 to 2
+      <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>
+error[axis]: axes 3 of a rank-2 tensor: each axis once, from 1 to 2
+      (<span class="c-number">2</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">4</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[shape-mismatch]: contracted lengths 3 and 4 differ: shapes 2 3 and 4 2
+      (<span class="c-number">1</span> <span class="c-number">2</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[length-mismatch]: c_ontract pairs axes, one of a with one of b: got 2 and 1
+</code></pre>
+<p>Einsum's errors. The macro's stop the compiler, at the spec, before
+anything runs:</p>
+<pre><code>      <span class="c-string">&quot;ij,jk&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(a, a)<span class="c-string">&quot;</span>
+error[bad-einsum]: a spec gives its output after -&gt;, like ij,jk-&gt;ik: got ij,jk
+      <span class="c-string">&quot;ij,jk-&gt;il&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(a, a)<span class="c-string">&quot;</span>
+error[bad-einsum]: output letter l is in no term of ij,jk-&gt;il
+      <span class="c-string">&quot;i J-&gt;i&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>a<span class="c-string">&quot;</span>
+error[bad-einsum]: only lowercase letters name axes, and a comma parts two terms: got &quot; &quot; in i J-&gt;i
+      <span class="c-userfunc">ᵘn̲ever</span> ← { t → <span class="c-string">&quot;ij,jk-&gt;ik,i&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(t, t)<span class="c-string">&quot;</span> }
+error[bad-einsum]: only lowercase letters name the output&#x27;s axes: got &quot;,&quot; in ij,jk-&gt;ik,i
+</code></pre>
+<p>The functions' are found when the call runs:</p>
+<pre><code>      <span class="c-string">&quot;ij,jk&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum2"><span class="c-libfunc">ᶜᵗe̲insum2</span></a> (<span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[bad-einsum]: a spec gives its output after -&gt;, like ij,jk-&gt;ik: got ij,jk
+      <span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum2"><span class="c-libfunc">ᶜᵗe̲insum2</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">4</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[shape-mismatch]: letter j has lengths 3 and 4: shapes 2 3 and 4 2
+      <span class="c-string">&quot;ij-&gt;ji&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum1"><span class="c-libfunc">ᶜᵗe̲insum1</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+error[rank]: term ij has 2 letters for a tensor of shape 3
+      <span class="c-string">&quot;ij-&gt;ji&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum2"><span class="c-libfunc">ᶜᵗe̲insum2</span></a> (<span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>, <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>)
+error[bad-einsum]: e_insum2 takes a spec with two terms, like ij,jk-&gt;ik: got ij-&gt;ji
+</code></pre>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Contract-operations.html"><code>demos/operations.xtl</code></a>: the table above,
+  each row computed, and contraction giving the matrix and dot products.</li>
+<li><a href="lib-Contract-einsum.html"><code>demos/einsum.xtl</code></a>: matrix and dot products,
+  outer product, trace, diagonal, transpose and column sums, each one
+  spec checked when the program is compiled; and a spec computed at run
+  time, given to the function.</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of NumPy
+(<code>multiply</code>, <code>dot</code>, <code>outer</code>, <code>matmul</code>, <code>sum</code>/<code>max</code>/<code>min</code>/<code>mean</code> with a
+tuple of axes, <code>tensordot</code>) and PyTorch (<code>mul</code>, <code>dot</code>, <code>outer</code>, <code>mm</code>,
+<code>bmm</code>, <code>tensordot</code>), and the research behind this repository
+(<code>docs/research.txt</code>, section 8, demo 3: tensor operations and
+contractions, and its suggestion of Einstein notation); einsum after
+NumPy's and PyTorch's <code>einsum</code> with an explicit output. Why einsum has
+a macro: docs/plan.md T13 (a spec is checked when the program is
+compiled, X_eTaL-libraries' macro rule 2). <code>m_atmul</code> is X_eTaL's inner product <code>&#x27;+ &#x27;* i_nner</code>;
+<code>c_ontract</code> is one matrix product after a permute and a reshape, as
+<code>tensordot</code> is usually computed.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

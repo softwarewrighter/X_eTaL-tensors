@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08. Convolution - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>08. Convolution</h1>
+<p>A kernel slides over an image, each output the sum of the kernel times the window under it (cross-correlation, as ML libraries define it).</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 08. Convolution: a kernel slides over an image, each output the sum</span>
+<span class="c-comment">⍝ of the kernel times the window under it (cross-correlation, as ML</span>
+<span class="c-comment">⍝ libraries define it). Run with &quot;just demos 08&quot;.</span>
+<span class="c-string">&quot;cv:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Conv&quot;</span>
+<span class="c-heading">⍝━━ The research's case: a 5 by 5 image, the Laplacian kernel, stride 1, no padding -&gt; 3 by 3</span>
+img ← <span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span>  <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span>  <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">9</span> <span class="c-number">9</span> <span class="c-number">0</span>  <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">0</span> <span class="c-number">0</span>  <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span>
+lap ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">4</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span>
+img <a class="xref" href="lib-Conv-source.html#c_onv2d"><span class="c-libfunc">ᶜᵛc̲onv2d</span></a> lap
+<span class="c-heading">⍝━━ Padding 1 keeps the size; stride 2 halves it</span>
+<span class="c-builtin">s̲hape</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (img, lap)
+<span class="c-builtin">s̲hape</span> <span class="c-number">2</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (img, lap)
+<span class="c-heading">⍝━━ Channels and batches: [B,3,H,W] with weights [O,3,KH,KW] -&gt; [B,O,Hout,Wout]</span>
+<span class="c-builtin">s̲hape</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">8</span> <span class="c-number">8</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>, <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.1</span>)
+<span class="c-heading">⍝━━ Max pooling halves each side</span>
+<span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Conv-source.html#m_axPool"><span class="c-libfunc">ᶜᵛm̲axPool</span></a> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">16</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>-18 27 -18
+ 27  0  27
+-18 27 -18
+5 5
+3 3
+2 4 8 8
+ 6  8
+14 16</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 08. Convolution: a kernel slides over an image, each output the sum
+# of the kernel times the window under it (cross-correlation, as ML
+# libraries define it). Run with &quot;just demos 08&quot;.
+&quot;cv:&quot; u_se&lt; &quot;Conv&quot;
+### The research&#x27;s case: a 5 by 5 image, the Laplacian kernel, stride 1, no padding -&gt; 3 by 3
+img := 5 5 r_eshape 0 0 0 0 0  0 0 9 0 0  0 9 9 9 0  0 0 9 0 0  0 0 0 0 0
+lap := 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+img cv:c_onv2d lap
+### Padding 1 keeps the size; stride 2 halves it
+s_hape 1 1 cv:c_onv (img, lap)
+s_hape 2 1 cv:c_onv (img, lap)
+### Channels and batches: [B,3,H,W] with weights [O,3,KH,KW] -&gt; [B,O,Hout,Wout]
+s_hape 1 1 cv:c_onv (2 3 8 8 r_eshape 1.0, 4 3 3 3 r_eshape 0.1)
+### Max pooling halves each side
+2 2 cv:m_axPool 4 4 r_eshape r_ange 16</code></pre></details>
+<p><a href="play/?run#demo-08-convolution">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/08-convolution.xtl">demos/08-convolution.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

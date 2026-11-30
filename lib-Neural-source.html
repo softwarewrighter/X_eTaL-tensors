@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Neural.html">The Neural library</a></p>
+<h1>Neural: source</h1>
+<p><a href="#Neural.xtl">Neural.xtl</a>, drawn as X_eTaL shows it. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Neural.xtl">Neural.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Neural: activations, softmax, dense layers, an MLP forward pass, losses.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;nn:&quot; u_se&lt; &quot;Neural&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Neural/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Neural/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ A tensor is an X_eTaL array (the Tensor library). A batch of inputs</span>
+<span class="c-doc">⍝│ is a matrix, one row per example: the research's network takes a</span>
+<span class="c-doc">⍝│ 32 784 batch to 32 128, then to 32 10 logits, then to a rank-0 loss.</span>
+<span class="c-doc">⍝│ Functions that work along an axis (softmax, argmax, the losses) use</span>
+<span class="c-doc">⍝│ the last axis, the classes, for a tensor of any rank, through</span>
+<span class="c-doc">⍝│ X_eTaL's rank form (k 'f r_ank t). The activations return Floats.</span>
+<span class="c-doc">⍝│ Only the forward pass is here: there are no gradients.</span>
+
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+
+<span class="c-heading">⍝━━ Messages</span>
+
+<span class="c-doc">⍝│ The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.</span>
+<a class="def" id="h-s_hown" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> ← { s → <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> s ? <span class="c-string">&quot;(scalar)&quot;</span>◆ <span class="c-builtin">f̲ormat</span> s }
+
+<span class="c-heading">⍝━━ Activations</span>
+
+<span class="c-doc">⍝│ r_elu t: each element, or 0 when it is negative (max(0, x)).</span>
+<a class="def" id="r_elu" href="#r_elu"><span class="c-libfunc">ˡr̲elu</span></a> ← { t → <span class="c-number">0</span> <span class="c-builtin">m̲ax</span> t }
+
+<span class="c-doc">⍝│ s_igmoid t: 1 / (1 + e^-x) for each element, between 0 and 1.</span>
+<a class="def" id="s_igmoid" href="#s_igmoid"><span class="c-libfunc">ˡs̲igmoid</span></a> ← { t →
+  x ← <span class="c-builtin">f̲loat</span> t
+  <span class="c-number">1.0</span> <span class="c-symbol">÷</span> <span class="c-number">1.0</span> <span class="c-symbol">+</span> <span class="c-builtin">e̲xp</span> <span class="c-builtin">n̲eg</span> x
+}
+
+<span class="c-doc">⍝│ g_elu t: the Gaussian error linear unit in its tanh approximation</span>
+<span class="c-doc">⍝│ (as in GPT-2 and BERT, PyTorch gelu with approximate='tanh'):</span>
+<span class="c-doc">⍝│ 0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3))).</span>
+<a class="def" id="g_elu" href="#g_elu"><span class="c-libfunc">ˡg̲elu</span></a> ← { t →
+  x ← <span class="c-builtin">f̲loat</span> t
+  <span class="c-number">0.5</span> <span class="c-symbol">×</span> x <span class="c-symbol">×</span> <span class="c-number">1.0</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲anh</span> (<span class="c-builtin">s̲qrt</span> <span class="c-number">2.0</span> <span class="c-symbol">÷</span> <span class="c-builtin">p̲i</span> @) <span class="c-symbol">×</span> x <span class="c-symbol">+</span> <span class="c-number">0.044715</span> <span class="c-symbol">×</span> x <span class="c-symbol">×</span> x <span class="c-symbol">×</span> x
+}
+
+<span class="c-heading">⍝━━ Along the last axis</span>
+
+<span class="c-doc">⍝│ A vector's softmax: e^(v - max v), divided by its sum.</span>
+<a class="def" id="h-s_oftmax1" href="#h-s_oftmax1"><span class="c-libfunc">ʰs̲oftmax1</span></a> ← { v →
+  e ← <span class="c-builtin">e̲xp</span> v <span class="c-symbol">−</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> v
+  e <span class="c-symbol">÷</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> e
+}
+
+<span class="c-doc">⍝│ A vector's log softmax: v - max v - log(sum of e^(v - max v)).</span>
+<a class="def" id="h-l_ogSoftmax1" href="#h-l_ogSoftmax1"><span class="c-libfunc">ʰl̲ogSoftmax1</span></a> ← { v →
+  d ← v <span class="c-symbol">−</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> v
+  d <span class="c-symbol">−</span> <span class="c-builtin">l̲og</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">e̲xp</span> d
+}
+
+<span class="c-doc">⍝│ The position (from 1) of a vector's first largest item.</span>
+<a class="def" id="h-a_rgmax1" href="#h-a_rgmax1"><span class="c-libfunc">ʰa̲rgmax1</span></a> ← { v → <span class="c-builtin">f̲irst</span> <span class="c-builtin">w̲here</span> v <span class="c-symbol">=</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> v }
+
+<span class="c-doc">⍝│ Stops with a rank error unless t has an axis for name to work along.</span>
+<a class="def" id="h-a_xisNeeded" href="#h-a_xisNeeded"><span class="c-libfunc">ʰa̲xisNeeded</span></a> ← { n t →
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> n <span class="c-builtin">c̲at</span> <span class="c-string">&quot; works along the last axis; a scalar has none&quot;</span>
+  t
+}
+
+<span class="c-doc">⍝│ s_oftmax t: along the last axis, each row's e^x divided by the row's</span>
+<span class="c-doc">⍝│ sum, so every row is positive and sums to 1. The row's maximum is</span>
+<span class="c-doc">⍝│ subtracted first, which changes nothing in exact arithmetic and keeps</span>
+<span class="c-doc">⍝│ e^x from overflowing (1000 1001 1002 gives what 1 2 3 gives).</span>
+<a class="def" id="s_oftmax" href="#s_oftmax"><span class="c-libfunc">ˡs̲oftmax</span></a> ← { t →
+  x ← <span class="c-builtin">f̲loat</span> <span class="c-string">&quot;s_oftmax&quot;</span> <a class="xref" href="#h-a_xisNeeded"><span class="c-libfunc">ʰa̲xisNeeded</span></a> t
+  <span class="c-number">1</span> <span class="c-libfunc">'ʰs̲oftmax1</span> <span class="c-builtin">r̲ank</span> x
+}
+
+<span class="c-doc">⍝│ l_ogSoftmax t: the logarithm of s_oftmax along the last axis,</span>
+<span class="c-doc">⍝│ computed without taking the logarithm of a tiny number.</span>
+<a class="def" id="l_ogSoftmax" href="#l_ogSoftmax"><span class="c-libfunc">ˡl̲ogSoftmax</span></a> ← { t →
+  x ← <span class="c-builtin">f̲loat</span> <span class="c-string">&quot;l_ogSoftmax&quot;</span> <a class="xref" href="#h-a_xisNeeded"><span class="c-libfunc">ʰa̲xisNeeded</span></a> t
+  <span class="c-number">1</span> <span class="c-libfunc">'ʰl̲ogSoftmax1</span> <span class="c-builtin">r̲ank</span> x
+}
+
+<span class="c-doc">⍝│ a_rgmax t: along the last axis, the position (counted from 1) of</span>
+<span class="c-doc">⍝│ each row's largest element, the first if several are equal; the</span>
+<span class="c-doc">⍝│ result has one axis fewer (the predicted class of each example).</span>
+<a class="def" id="a_rgmax" href="#a_rgmax"><span class="c-libfunc">ˡa̲rgmax</span></a> ← { t →
+  x ← <span class="c-string">&quot;a_rgmax&quot;</span> <a class="xref" href="#h-a_xisNeeded"><span class="c-libfunc">ʰa̲xisNeeded</span></a> t
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> x ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a_rgmax of an empty axis, shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> x
+  <span class="c-number">1</span> <span class="c-libfunc">'ʰa̲rgmax1</span> <span class="c-builtin">r̲ank</span> x
+}
+
+<span class="c-heading">⍝━━ Layers</span>
+
+<span class="c-doc">⍝│ d_ense (x, w, b): a fully connected layer, x matmul w plus b on every</span>
+<span class="c-doc">⍝│ row: x is a batch (n by i), w the weights (i by o), b the bias (o</span>
+<span class="c-doc">⍝│ values), the result n by o. The bias is broadcast over the batch by</span>
+<span class="c-doc">⍝│ name (Tensor's b_roadcastTo), never implicitly; a bias of the wrong</span>
+<span class="c-doc">⍝│ length is a shape-mismatch, and so are weights whose input length</span>
+<span class="c-doc">⍝│ is not x's (from Contract's m_atmul).</span>
+<a class="def" id="d_ense" href="#d_ense"><span class="c-libfunc">ˡd̲ense</span></a> ← { (x, w, b) →
+  y ← x <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> w
+  o ← <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> y
+  <span class="c-builtin">n̲ot</span> (<span class="c-builtin">s̲hape</span> b) <span class="c-builtin">m̲atch</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> o ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a bias of shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> b) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; for a layer of &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> o) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; outputs (weights of shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> w) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;), which needs shape &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> o
+  y <span class="c-symbol">+</span> (<span class="c-builtin">s̲hape</span> y) <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> b
+}
+
+<span class="c-doc">⍝│ layers m_lp x: a multilayer perceptron's forward pass. layers is a</span>
+<span class="c-doc">⍝│ vector of boxed (weights, bias) tuples, first layer first, as</span>
+<span class="c-doc">⍝│ (e_nclose (w1, b1)) c_at e_nclose (w2, b2); each layer is d_ense,</span>
+<span class="c-doc">⍝│ followed by r_elu on every layer but the last, whose outputs are the</span>
+<span class="c-doc">⍝│ logits. No layers leave x as it is.</span>
+<a class="def" id="m_lp" href="#m_lp"><span class="c-libfunc">ˡm̲lp</span></a> ← { ls x →
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> ls ? x
+  (w, b) ← <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> ls
+  y ← <a class="xref" href="#d_ense"><span class="c-libfunc">ˡd̲ense</span></a> (x, w, b)
+  <span class="c-number">1</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> ls ? y
+  (<span class="c-number">1</span> <span class="c-builtin">d̲rop</span> ls) <a class="xref" href="#m_lp"><span class="c-libfunc">ˡm̲lp</span></a> <a class="xref" href="#r_elu"><span class="c-libfunc">ˡr̲elu</span></a> y
+}
+
+<span class="c-doc">⍝│ p_arameters layers: the number of weights and biases in those layers</span>
+<span class="c-doc">⍝│ (the elements of every w and b), as a model's parameter count.</span>
+<a class="def" id="p_arameters" href="#p_arameters"><span class="c-libfunc">ˡp̲arameters</span></a> ← { ls →
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> ls ? <span class="c-number">0</span>
+  (w, b) ← <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> ls
+  (<a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> w) <span class="c-symbol">+</span> (<a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> b) <span class="c-symbol">+</span> <a class="xref" href="#p_arameters"><span class="c-libfunc">ˡp̲arameters</span></a> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> ls
+}
+
+<span class="c-heading">⍝━━ Losses</span>
+
+<span class="c-doc">⍝│ p m_se y: the mean squared error of predictions p against targets y</span>
+<span class="c-doc">⍝│ of the same shape, a rank-0 tensor; shape-mismatch when they differ.</span>
+<a class="def" id="m_se" href="#m_se"><span class="c-libfunc">ˡm̲se</span></a> ← { p y →
+  d ← p <span class="c-symbol">−</span> p <a class="xref" href="lib-Tensor-source.html#r_equireSame"><span class="c-libfunc">ᵗⁿr̲equireSame</span></a> y
+  (<span class="c-builtin">f̲loat</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> d <span class="c-symbol">×</span> d) <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> d
+}
+
+<span class="c-doc">⍝│ z c_rossEntropy y: the cross-entropy of logits z (one row of class</span>
+<span class="c-doc">⍝│ scores per example) against labels y (one class number, counted from</span>
+<span class="c-doc">⍝│ 1, per row), averaged over the rows: the mean of -log softmax at each</span>
+<span class="c-doc">⍝│ row's label, a rank-0 tensor (PyTorch cross_entropy, its classes</span>
+<span class="c-doc">⍝│ counted from 1 here). y has z's shape without its last axis.</span>
+<a class="def" id="c_rossEntropy" href="#c_rossEntropy"><span class="c-libfunc">ˡc̲rossEntropy</span></a> ← { z y →
+  _ ← <span class="c-string">&quot;c_rossEntropy&quot;</span> <a class="xref" href="#h-a_xisNeeded"><span class="c-libfunc">ʰa̲xisNeeded</span></a> z
+  s ← <span class="c-number">-1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">s̲hape</span> z
+  c ← <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> z
+  <span class="c-builtin">n̲ot</span> s <span class="c-builtin">m̲atch</span> <span class="c-builtin">s̲hape</span> y ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;labels of shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> y) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; for logits of shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;: one label for each row, shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s
+  k ← <span class="c-builtin">r̲avel</span> y
+  <span class="c-builtin">n̲ot</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (k <span class="c-symbol">≥</span> <span class="c-number">1</span>) <span class="c-symbol">∧</span> k <span class="c-symbol">≤</span> c ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a label is a class from 1 to &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> c) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> k
+  n ← <span class="c-builtin">t̲ally</span> k
+  p ← (k <span class="c-symbol">+</span> c <span class="c-symbol">×</span> (<span class="c-builtin">r̲ange</span> n) <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲avel</span> <a class="xref" href="#l_ogSoftmax"><span class="c-libfunc">ˡl̲ogSoftmax</span></a> z
+  (<span class="c-builtin">n̲eg</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> p) <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> n
+}</code></pre>
+<details><summary>Neural.xtl as typed (ASCII)</summary><pre><code>## Neural: activations, softmax, dense layers, an MLP forward pass, losses.
+## Import it with an alias of your choice: &quot;nn:&quot; u_se&lt; &quot;Neural&quot;.
+## Put libs/Neural/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Neural/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array (the Tensor library). A batch of inputs
+## is a matrix, one row per example: the research&#x27;s network takes a
+## 32 784 batch to 32 128, then to 32 10 logits, then to a rank-0 loss.
+## Functions that work along an axis (softmax, argmax, the losses) use
+## the last axis, the classes, for a tensor of any rank, through
+## X_eTaL&#x27;s rank form (k &#x27;f r_ank t). The activations return Floats.
+## Only the forward pass is here: there are no gradients.
+
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+
+### Messages
+
+## The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.
+h:s_hown := { s -&gt; 0 = t_ally s ? &quot;(scalar)&quot;; f_ormat s }
+
+### Activations
+
+## r_elu t: each element, or 0 when it is negative (max(0, x)).
+l:r_elu := { t -&gt; 0 m_ax t }
+
+## s_igmoid t: 1 / (1 + e^-x) for each element, between 0 and 1.
+l:s_igmoid := { t -&gt;
+  x := f_loat t
+  1.0 / 1.0 + e_xp n_eg x
+}
+
+## g_elu t: the Gaussian error linear unit in its tanh approximation
+## (as in GPT-2 and BERT, PyTorch gelu with approximate=&#x27;tanh&#x27;):
+## 0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3))).
+l:g_elu := { t -&gt;
+  x := f_loat t
+  0.5 * x * 1.0 + t_anh (s_qrt 2.0 / p_i @) * x + 0.044715 * x * x * x
+}
+
+### Along the last axis
+
+## A vector&#x27;s softmax: e^(v - max v), divided by its sum.
+h:s_oftmax1 := { v -&gt;
+  e := e_xp v - &#x27;m_ax r_/ v
+  e / &#x27;+ r_/ e
+}
+
+## A vector&#x27;s log softmax: v - max v - log(sum of e^(v - max v)).
+h:l_ogSoftmax1 := { v -&gt;
+  d := v - &#x27;m_ax r_/ v
+  d - l_og &#x27;+ r_/ e_xp d
+}
+
+## The position (from 1) of a vector&#x27;s first largest item.
+h:a_rgmax1 := { v -&gt; f_irst w_here v = &#x27;m_ax r_/ v }
+
+## Stops with a rank error unless t has an axis for name to work along.
+h:a_xisNeeded := { n t -&gt;
+  0 = tn:r_ankOf t ? &quot;rank&quot; []S_IGNAL n c_at &quot; works along the last axis; a scalar has none&quot;
+  t
+}
+
+## s_oftmax t: along the last axis, each row&#x27;s e^x divided by the row&#x27;s
+## sum, so every row is positive and sums to 1. The row&#x27;s maximum is
+## subtracted first, which changes nothing in exact arithmetic and keeps
+## e^x from overflowing (1000 1001 1002 gives what 1 2 3 gives).
+l:s_oftmax := { t -&gt;
+  x := f_loat &quot;s_oftmax&quot; h:a_xisNeeded t
+  1 &#x27;h:s_oftmax1 r_ank x
+}
+
+## l_ogSoftmax t: the logarithm of s_oftmax along the last axis,
+## computed without taking the logarithm of a tiny number.
+l:l_ogSoftmax := { t -&gt;
+  x := f_loat &quot;l_ogSoftmax&quot; h:a_xisNeeded t
+  1 &#x27;h:l_ogSoftmax1 r_ank x
+}
+
+## a_rgmax t: along the last axis, the position (counted from 1) of
+## each row&#x27;s largest element, the first if several are equal; the
+## result has one axis fewer (the predicted class of each example).
+l:a_rgmax := { t -&gt;
+  x := &quot;a_rgmax&quot; h:a_xisNeeded t
+  0 = f_irst -1 t_ake s_hape x ? &quot;domain&quot; []S_IGNAL &quot;a_rgmax of an empty axis, shape &quot; c_at h:s_hown s_hape x
+  1 &#x27;h:a_rgmax1 r_ank x
+}
+
+### Layers
+
+## d_ense (x, w, b): a fully connected layer, x matmul w plus b on every
+## row: x is a batch (n by i), w the weights (i by o), b the bias (o
+## values), the result n by o. The bias is broadcast over the batch by
+## name (Tensor&#x27;s b_roadcastTo), never implicitly; a bias of the wrong
+## length is a shape-mismatch, and so are weights whose input length
+## is not x&#x27;s (from Contract&#x27;s m_atmul).
+l:d_ense := { (x, w, b) -&gt;
+  y := x ct:m_atmul w
+  o := f_irst -1 t_ake s_hape y
+  n_ot (s_hape b) m_atch 1 r_eshape o ? &quot;shape-mismatch&quot; []S_IGNAL &quot;a bias of shape &quot; c_at (h:s_hown s_hape b) c_at &quot; for a layer of &quot; c_at (f_ormat o) c_at &quot; outputs (weights of shape &quot; c_at (h:s_hown s_hape w) c_at &quot;), which needs shape &quot; c_at f_ormat o
+  y + (s_hape y) tn:b_roadcastTo b
+}
+
+## layers m_lp x: a multilayer perceptron&#x27;s forward pass. layers is a
+## vector of boxed (weights, bias) tuples, first layer first, as
+## (e_nclose (w1, b1)) c_at e_nclose (w2, b2); each layer is d_ense,
+## followed by r_elu on every layer but the last, whose outputs are the
+## logits. No layers leave x as it is.
+l:m_lp := { ls x -&gt;
+  0 = t_ally ls ? x
+  (w, b) := d_isclose f_irst ls
+  y := l:d_ense (x, w, b)
+  1 = t_ally ls ? y
+  (1 d_rop ls) l:m_lp l:r_elu y
+}
+
+## p_arameters layers: the number of weights and biases in those layers
+## (the elements of every w and b), as a model&#x27;s parameter count.
+l:p_arameters := { ls -&gt;
+  0 = t_ally ls ? 0
+  (w, b) := d_isclose f_irst ls
+  (tn:s_ize w) + (tn:s_ize b) + l:p_arameters 1 d_rop ls
+}
+
+### Losses
+
+## p m_se y: the mean squared error of predictions p against targets y
+## of the same shape, a rank-0 tensor; shape-mismatch when they differ.
+l:m_se := { p y -&gt;
+  d := p - p tn:r_equireSame y
+  (f_loat &#x27;+ r_/ r_avel d * d) / f_loat t_ally r_avel d
+}
+
+## z c_rossEntropy y: the cross-entropy of logits z (one row of class
+## scores per example) against labels y (one class number, counted from
+## 1, per row), averaged over the rows: the mean of -log softmax at each
+## row&#x27;s label, a rank-0 tensor (PyTorch cross_entropy, its classes
+## counted from 1 here). y has z&#x27;s shape without its last axis.
+l:c_rossEntropy := { z y -&gt;
+  _ := &quot;c_rossEntropy&quot; h:a_xisNeeded z
+  s := -1 d_rop s_hape z
+  c := f_irst -1 t_ake s_hape z
+  n_ot s m_atch s_hape y ? &quot;shape-mismatch&quot; []S_IGNAL &quot;labels of shape &quot; c_at (h:s_hown s_hape y) c_at &quot; for logits of shape &quot; c_at (h:s_hown s_hape z) c_at &quot;: one label for each row, shape &quot; c_at h:s_hown s
+  k := r_avel y
+  n_ot &#x27;&amp; r_/ (k &gt;= 1) &amp; k &lt;= c ? &quot;domain&quot; []S_IGNAL &quot;a label is a class from 1 to &quot; c_at (f_ormat c) c_at &quot;, got &quot; c_at f_ormat k
+  n := t_ally k
+  p := (k + c * (r_ange n) - 1) s_elect r_avel l:l_ogSoftmax z
+  (n_eg &#x27;+ r_/ p) / f_loat n
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Neural/src/Neural.xtl">libs/Neural/src/Neural.xtl</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

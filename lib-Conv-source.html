@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conv source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Conv.html">The Conv library</a></p>
+<h1>Conv: source</h1>
+<p><a href="#Conv.xtl">Conv.xtl</a>, drawn as X_eTaL shows it. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Conv.xtl">Conv.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Conv: 2-D convolution (stride, padding, channels, batches), im2col, pooling.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;cv:&quot; u_se&lt; &quot;Conv&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Conv/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Conv/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ A convolution here is what PyTorch's conv2d and every ML library</span>
+<span class="c-doc">⍝│ compute: cross-correlation, the kernel laid on the image as it is,</span>
+<span class="c-doc">⍝│ each output the sum of the kernel times the window under it. The</span>
+<span class="c-doc">⍝│ convolution of mathematics and signal processing turns the kernel</span>
+<span class="c-doc">⍝│ by 180 degrees first: f_lip a kernel to get it. Images are channels</span>
+<span class="c-doc">⍝│ first (NCHW, as PyTorch): [H,W], [C,H,W], a batch [B,C,H,W]; weights</span>
+<span class="c-doc">⍝│ [O,C,KH,KW] give O output channels.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ Every window is read at once: an index tensor of shape</span>
+<span class="c-doc">⍝│ [B,C,KH,KW,Hout,Wout] picks, from the padded image, the element</span>
+<span class="c-doc">⍝│ under kernel position (i, j) for output position (y, x); the</span>
+<span class="c-doc">⍝│ convolution contracts the weights with it over C, KH and KW</span>
+<span class="c-doc">⍝│ (Contract's tensordot), pooling reduces it over KH and KW, and</span>
+<span class="c-doc">⍝│ i_m2col lays it out as a matrix.</span>
+
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+
+<span class="c-heading">⍝━━ Messages</span>
+
+<span class="c-doc">⍝│ The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.</span>
+<a class="def" id="h-s_hown" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> ← { s → <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> s ? <span class="c-string">&quot;(scalar)&quot;</span>◆ <span class="c-builtin">f̲ormat</span> s }
+
+<span class="c-doc">⍝│ The text of two tensors' shapes: &quot;shapes A and B&quot;.</span>
+<a class="def" id="h-b_oth" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> ← { a b → <span class="c-string">&quot;shapes &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> b }
+
+<span class="c-heading">⍝━━ Sizes</span>
+
+<span class="c-doc">⍝│ kernel stride padding o_utSize n: the output length along an axis of</span>
+<span class="c-doc">⍝│ length n, 1 + (n + 2 padding - kernel) / stride, rounded down (each</span>
+<span class="c-doc">⍝│ of H and W when n is H W).</span>
+<a class="def" id="o_utSize" href="#o_utSize"><span class="c-libfunc">ˡo̲utSize</span></a> ← { ksp n →
+  <span class="c-number">3</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> ksp ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;o_utSize takes a kernel, a stride and a padding, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> ksp
+  k ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> ksp
+  s ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> ksp
+  p ← <span class="c-builtin">f̲irst</span> <span class="c-number">2</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> ksp
+  <span class="c-number">1</span> <span class="c-symbol">+</span> (n <span class="c-symbol">+</span> (<span class="c-number">2</span> <span class="c-symbol">×</span> p) <span class="c-symbol">−</span> k) <span class="c-builtin">d̲iv</span> s
+}
+
+<span class="c-doc">⍝│ p p_ad x: x with p zeros added on each side of its last two axes</span>
+<span class="c-doc">⍝│ (a border p wide around each image).</span>
+<a class="def" id="p_ad" href="#p_ad"><span class="c-libfunc">ˡp̲ad</span></a> ← { p x →
+  <span class="c-number">1</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> p ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;padding is one number, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> p
+  q ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> p
+  q <span class="c-symbol">&lt;</span> <span class="c-number">0</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;padding is 0 or more, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> q
+  (<span class="c-number">2</span> <span class="c-symbol">&gt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> x) ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;p_ad pads the last two axes, got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> x
+  a ← <span class="c-number">1</span> <span class="c-quote">'</span>{ v → (<span class="c-builtin">n̲eg</span> (<span class="c-number">2</span> <span class="c-symbol">×</span> q) <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> v) <span class="c-builtin">t̲ake</span> (q <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> v) <span class="c-builtin">t̲ake</span> v } <span class="c-builtin">r̲ank</span> x
+  <span class="c-number">2</span> <span class="c-quote">'</span>{ m → (<span class="c-builtin">n̲eg</span> (<span class="c-number">2</span> <span class="c-symbol">×</span> q) <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> m) <span class="c-builtin">t̲ake</span> (q <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> m) <span class="c-builtin">t̲ake</span> m } <span class="c-builtin">r̲ank</span> a
+}
+
+<span class="c-doc">⍝│ f_lip k: the kernel turned by 180 degrees (its last two axes</span>
+<span class="c-doc">⍝│ reversed), which turns cross-correlation into the convolution of</span>
+<span class="c-doc">⍝│ mathematics: (f_lip k) is the kernel the textbook formula slides.</span>
+<a class="def" id="f_lip" href="#f_lip"><span class="c-libfunc">ˡf̲lip</span></a> ← { k →
+  (<span class="c-number">2</span> <span class="c-symbol">&gt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> k) ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;f_lip reverses the last two axes, got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> k
+  <span class="c-number">2</span> <span class="c-quote">'</span>{ m → <span class="c-builtin">r̲ev</span> <span class="c-number">1</span> <span class="c-builtin">'r̲ev</span> <span class="c-builtin">r̲ank</span> m } <span class="c-builtin">r̲ank</span> k
+}
+
+<span class="c-heading">⍝━━ Windows</span>
+
+<span class="c-doc">⍝│ (s, p, kh kw) p_atches x: for x [B,C,H,W], every window: the</span>
+<span class="c-doc">⍝│ element of x (padded by p) under kernel position (i, j) for output</span>
+<span class="c-doc">⍝│ position (y, x), at stride s; shape [B,C,KH,KW,Hout,Wout].</span>
+<a class="def" id="h-p_atches" href="#h-p_atches"><span class="c-libfunc">ʰp̲atches</span></a> ← { (s, p, k) x →
+  xp ← p <a class="xref" href="#p_ad"><span class="c-libfunc">ˡp̲ad</span></a> x
+  z ← <span class="c-builtin">s̲hape</span> xp
+  hp ← <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> z
+  wp ← <span class="c-number">4</span> <span class="c-builtin">s̲elect</span> z
+  kh ← <span class="c-builtin">f̲irst</span> k
+  kw ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> k
+  ho ← <span class="c-number">1</span> <span class="c-symbol">+</span> (hp <span class="c-symbol">−</span> kh) <span class="c-builtin">d̲iv</span> s
+  wo ← <span class="c-number">1</span> <span class="c-symbol">+</span> (wp <span class="c-symbol">−</span> kw) <span class="c-builtin">d̲iv</span> s
+  r ← ((<span class="c-builtin">r̲ange</span> kh) <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-symbol">'+</span> <span class="c-builtin">t̲able</span> s <span class="c-symbol">×</span> (<span class="c-builtin">r̲ange</span> ho) <span class="c-symbol">−</span> <span class="c-number">1</span>
+  q ← ((<span class="c-builtin">r̲ange</span> kw) <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-symbol">'+</span> <span class="c-builtin">t̲able</span> s <span class="c-symbol">×</span> (<span class="c-builtin">r̲ange</span> wo) <span class="c-symbol">−</span> <span class="c-number">1</span>
+  rq ← <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> (wp <span class="c-symbol">×</span> r) <span class="c-symbol">'+</span> <span class="c-builtin">t̲able</span> q
+  base ← (hp <span class="c-symbol">×</span> wp) <span class="c-symbol">×</span> (<span class="c-number">2</span> <span class="c-builtin">t̲ake</span> z) <span class="c-builtin">r̲eshape</span> (<span class="c-builtin">r̲ange</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">2</span> <span class="c-builtin">t̲ake</span> z) <span class="c-symbol">−</span> <span class="c-number">1</span>
+  (<span class="c-number">1</span> <span class="c-symbol">+</span> base <span class="c-symbol">'+</span> <span class="c-builtin">t̲able</span> rq) <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲avel</span> xp
+}
+
+<span class="c-doc">⍝│ Stops unless stride and padding are two numbers, stride 1 or more</span>
+<span class="c-doc">⍝│ and padding 0 or more; gives them as a tuple.</span>
+<a class="def" id="h-s_trideOk" href="#h-s_trideOk"><span class="c-libfunc">ʰs̲trideOk</span></a> ← { sp →
+  v ← <span class="c-builtin">r̲avel</span> sp
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> v ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a stride and a padding, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> sp
+  (<span class="c-number">1</span> <span class="c-symbol">&gt;</span> <span class="c-builtin">f̲irst</span> v) <span class="c-symbol">∨</span> <span class="c-number">0</span> <span class="c-symbol">&gt;</span> <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> v ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;the stride is 1 or more and the padding 0 or more, got stride &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> v) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, padding &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> v
+  v
+}
+
+<span class="c-doc">⍝│ w, when its input channels (axis 2 of [O,C,KH,KW]) are x's</span>
+<span class="c-doc">⍝│ channels (axis -3 of [C,H,W] or [B,C,H,W]); shape-mismatch otherwise.</span>
+<a class="def" id="h-c_hannelsOk" href="#h-c_hannelsOk"><span class="c-libfunc">ʰc̲hannelsOk</span></a> ← { x w →
+  c ← <span class="c-builtin">f̲irst</span> <span class="c-number">-3</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> x
+  k ← <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> w
+  (<span class="c-number">4</span> <span class="c-symbol">=</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> w) <span class="c-symbol">∧</span> (<span class="c-number">2</span> <span class="c-symbol">&lt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> x) <span class="c-symbol">∧</span> c <span class="c-symbol">≠</span> k ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;the input has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> c) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; channels, the weights take &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> k) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;: &quot;</span> <span class="c-builtin">c̲at</span> x <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> w
+  w
+}
+
+<span class="c-doc">⍝│ Stops unless a kh by kw window fits the h by w image padded by p.</span>
+<a class="def" id="h-f_its" href="#h-f_its"><span class="c-libfunc">ʰf̲its</span></a> ← { (k, s, p) hw →
+  <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> k <span class="c-symbol">≤</span> hw <span class="c-symbol">+</span> <span class="c-number">2</span> <span class="c-symbol">×</span> p ? hw
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> k) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; window does not fit a &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> hw) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; image padded by &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> p
+}
+
+<span class="c-heading">⍝━━ Convolution</span>
+
+<span class="c-doc">⍝│ (s, p) of x [B,C,H,W] with w [O,C,KH,KW]: [B,O,Hout,Wout].</span>
+<a class="def" id="h-c_onv4" href="#h-c_onv4"><span class="c-libfunc">ʰc̲onv4</span></a> ← { (s, p) (x, w) →
+  sx ← <span class="c-builtin">s̲hape</span> x
+  sw ← <span class="c-builtin">s̲hape</span> w
+  _ ← (<span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sw, s, p) <a class="xref" href="#h-f_its"><span class="c-libfunc">ʰf̲its</span></a> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sx
+  g ← (s, p, <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sw) <a class="xref" href="#h-p_atches"><span class="c-libfunc">ʰp̲atches</span></a> x
+  <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>, <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (w, g)
+}
+
+<span class="c-doc">⍝│ stride padding c_onv (x, w): the cross-correlation of x with the</span>
+<span class="c-doc">⍝│ weights w at that stride and zero padding, for</span>
+<span class="c-doc">⍝│   x [H,W]     with w [KH,KW]       -&gt; [Hout,Wout]</span>
+<span class="c-doc">⍝│   x [C,H,W]   with w [O,C,KH,KW]   -&gt; [O,Hout,Wout]</span>
+<span class="c-doc">⍝│   x [B,C,H,W] with w [O,C,KH,KW]   -&gt; [B,O,Hout,Wout]</span>
+<span class="c-doc">⍝│ Each output channel sums over every input channel (PyTorch conv2d,</span>
+<span class="c-doc">⍝│ no bias, dilation 1, groups 1); Hout and Wout as o_utSize gives them.</span>
+<a class="def" id="c_onv" href="#c_onv"><span class="c-libfunc">ˡc̲onv</span></a> ← { sp (x, w) →
+  v ← <a class="xref" href="#h-s_trideOk"><span class="c-libfunc">ʰs̲trideOk</span></a> sp
+  s ← <span class="c-builtin">f̲irst</span> v
+  p ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> v
+  rx ← <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> x
+  rw ← <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> w
+  _ ← x <a class="xref" href="#h-c_hannelsOk"><span class="c-libfunc">ʰc̲hannelsOk</span></a> w
+  (rx <span class="c-symbol">=</span> <span class="c-number">2</span>) <span class="c-symbol">∧</span> rw <span class="c-symbol">=</span> <span class="c-number">2</span> ? <a class="xref" href="#h-s_queeze2"><span class="c-libfunc">ʰs̲queeze2</span></a> (s, p) <a class="xref" href="#h-c_onv4"><span class="c-libfunc">ʰc̲onv4</span></a> ((<span class="c-number">1</span> <span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> x) <span class="c-builtin">r̲eshape</span> x, (<span class="c-number">1</span> <span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> w) <span class="c-builtin">r̲eshape</span> w)
+  (rx <span class="c-symbol">=</span> <span class="c-number">3</span>) <span class="c-symbol">∧</span> rw <span class="c-symbol">=</span> <span class="c-number">4</span> ? <a class="xref" href="#h-s_queeze1"><span class="c-libfunc">ʰs̲queeze1</span></a> (s, p) <a class="xref" href="#h-c_onv4"><span class="c-libfunc">ʰc̲onv4</span></a> ((<span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> x) <span class="c-builtin">r̲eshape</span> x, w)
+  (rx <span class="c-symbol">=</span> <span class="c-number">4</span>) <span class="c-symbol">∧</span> rw <span class="c-symbol">=</span> <span class="c-number">4</span> ? (s, p) <a class="xref" href="#h-c_onv4"><span class="c-libfunc">ʰc̲onv4</span></a> (x, w)
+  <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;c_onv takes [H,W] with [KH,KW], [C,H,W] or [B,C,H,W] with [O,C,KH,KW]; got &quot;</span> <span class="c-builtin">c̲at</span> x <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> w
+}
+
+<span class="c-doc">⍝│ t without its first axis (of length 1).</span>
+<a class="def" id="h-s_queeze1" href="#h-s_queeze1"><span class="c-libfunc">ʰs̲queeze1</span></a> ← { t → (<span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">r̲eshape</span> t }
+
+<span class="c-doc">⍝│ t without its first two axes (each of length 1).</span>
+<a class="def" id="h-s_queeze2" href="#h-s_queeze2"><span class="c-libfunc">ʰs̲queeze2</span></a> ← { t → (<span class="c-number">2</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">r̲eshape</span> t }
+
+<span class="c-doc">⍝│ x c_onv2d k: the research's case, an image [H,W] and a kernel</span>
+<span class="c-doc">⍝│ [KH,KW] at stride 1 with no padding: [H-KH+1, W-KW+1]</span>
+<span class="c-doc">⍝│ (1 0 c_onv (x, k)).</span>
+<a class="def" id="c_onv2d" href="#c_onv2d"><span class="c-libfunc">ˡc̲onv2d</span></a> ← { x k → <span class="c-number">1</span> <span class="c-number">0</span> <a class="xref" href="#c_onv"><span class="c-libfunc">ˡc̲onv</span></a> (x, k) }
+
+<span class="c-doc">⍝│ (stride padding, kh kw) i_m2col x: the image x [C,H,W] (or [H,W],</span>
+<span class="c-doc">⍝│ one channel) as a matrix with one column per output position and one</span>
+<span class="c-doc">⍝│ row per (channel, kernel row, kernel column), C*KH*KW by Hout*Wout</span>
+<span class="c-doc">⍝│ (Caffe's im2col, PyTorch's unfold): the convolution is then a matrix</span>
+<span class="c-doc">⍝│ product, ((O, C*KH*KW) r_eshape w) m_atmul that matrix, reshaped to</span>
+<span class="c-doc">⍝│ [O,Hout,Wout].</span>
+<a class="def" id="i_m2col" href="#i_m2col"><span class="c-libfunc">ˡi̲m2col</span></a> ← { (sp, k) x →
+  v ← <a class="xref" href="#h-s_trideOk"><span class="c-libfunc">ʰs̲trideOk</span></a> sp
+  s ← <span class="c-builtin">f̲irst</span> v
+  p ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> v
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> k ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a kernel height and width, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> k
+  rx ← <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> x
+  (rx <span class="c-symbol">&lt;</span> <span class="c-number">2</span>) <span class="c-symbol">∨</span> rx <span class="c-symbol">&gt;</span> <span class="c-number">3</span> ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;i_m2col takes [C,H,W] or [H,W], got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> x
+  x3 ← ((<span class="c-number">-3</span> <span class="c-builtin">t̲ake</span> <span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> x)) <span class="c-builtin">r̲eshape</span> x
+  _ ← (<span class="c-builtin">r̲avel</span> k, s, p) <a class="xref" href="#h-f_its"><span class="c-libfunc">ʰf̲its</span></a> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> x3
+  g ← (s, p, <span class="c-builtin">r̲avel</span> k) <a class="xref" href="#h-p_atches"><span class="c-libfunc">ʰp̲atches</span></a> (<span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> x3) <span class="c-builtin">r̲eshape</span> x3
+  z ← <span class="c-builtin">s̲hape</span> g
+  ((<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">3</span> <span class="c-builtin">t̲ake</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> z) <span class="c-builtin">c̲at</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> z) <span class="c-builtin">r̲eshape</span> g
+}
+
+<span class="c-heading">⍝━━ Pooling</span>
+
+<span class="c-doc">⍝│ Stops unless a pooling window and stride are two numbers 1 or more,</span>
+<span class="c-doc">⍝│ and x has two axes to pool over.</span>
+<a class="def" id="h-p_oolOk" href="#h-p_oolOk"><span class="c-libfunc">ʰp̲oolOk</span></a> ← { ks x →
+  v ← <span class="c-builtin">r̲avel</span> ks
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> v ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a pooling window and a stride, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> ks
+  <span class="c-symbol">'∨</span> <span class="c-builtin">r̲/</span> v <span class="c-symbol">&lt;</span> <span class="c-number">1</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;the window and stride are 1 or more, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> ks
+  <span class="c-number">2</span> <span class="c-symbol">&gt;</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> x ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;pooling works on the last two axes, got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> x
+  v
+}
+
+<span class="c-doc">⍝│ f_ p_ool (window stride, x): each k by k window of x's last two axes at stride s</span>
+<span class="c-doc">⍝│ reduced by f_ over the window; the leading axes kept.</span>
+<a class="def" id="h-p_ool" href="#h-p_ool"><span class="c-libfunc">ʰp̲ool</span></a> ← { <span class="c-builtin">f̲</span> (v, x) →
+  k ← <span class="c-builtin">f̲irst</span> v
+  s ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> v
+  sx ← <span class="c-builtin">s̲hape</span> x
+  _ ← (k <span class="c-builtin">c̲at</span> k, s, <span class="c-number">0</span>) <a class="xref" href="#h-f_its"><span class="c-libfunc">ʰf̲its</span></a> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sx
+  x4 ← ((<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">-2</span> <span class="c-builtin">d̲rop</span> sx) <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-builtin">c̲at</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sx) <span class="c-builtin">r̲eshape</span> x
+  g ← (s, <span class="c-number">0</span>, k <span class="c-builtin">c̲at</span> k) <a class="xref" href="#h-p_atches"><span class="c-libfunc">ʰp̲atches</span></a> x4
+  y ← <span class="c-builtin">f̲</span> g
+  ((<span class="c-number">-2</span> <span class="c-builtin">d̲rop</span> sx) <span class="c-builtin">c̲at</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> y) <span class="c-builtin">r̲eshape</span> y
+}
+
+<span class="c-doc">⍝│ window stride m_axPool x: the largest element of each window of x's</span>
+<span class="c-doc">⍝│ last two axes, windows of window by window elements stepping by</span>
+<span class="c-doc">⍝│ stride (PyTorch max_pool2d without padding); any leading axes kept.</span>
+<a class="def" id="m_axPool" href="#m_axPool"><span class="c-libfunc">ˡm̲axPool</span></a> ← { ks x →
+  v ← ks <a class="xref" href="#h-p_oolOk"><span class="c-libfunc">ʰp̲oolOk</span></a> x
+  <span class="c-quote">'</span>{ g → <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <a class="xref" href="lib-Contract-source.html#m_axAxes"><span class="c-libfunc">ᶜᵗm̲axAxes</span></a> g } <a class="xref" href="#h-p_ool"><span class="c-libfunc">ʰp̲ool</span></a> (v, x)
+}
+
+<span class="c-doc">⍝│ window stride a_vgPool x: the mean of each window, as m_axPool</span>
+<span class="c-doc">⍝│ (PyTorch avg_pool2d without padding); Floats.</span>
+<a class="def" id="a_vgPool" href="#a_vgPool"><span class="c-libfunc">ˡa̲vgPool</span></a> ← { ks x →
+  v ← ks <a class="xref" href="#h-p_oolOk"><span class="c-libfunc">ʰp̲oolOk</span></a> x
+  <span class="c-quote">'</span>{ g → <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <a class="xref" href="lib-Contract-source.html#m_eanAxes"><span class="c-libfunc">ᶜᵗm̲eanAxes</span></a> g } <a class="xref" href="#h-p_ool"><span class="c-libfunc">ʰp̲ool</span></a> (v, x)
+}</code></pre>
+<details><summary>Conv.xtl as typed (ASCII)</summary><pre><code>## Conv: 2-D convolution (stride, padding, channels, batches), im2col, pooling.
+## Import it with an alias of your choice: &quot;cv:&quot; u_se&lt; &quot;Conv&quot;.
+## Put libs/Conv/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Conv/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A convolution here is what PyTorch&#x27;s conv2d and every ML library
+## compute: cross-correlation, the kernel laid on the image as it is,
+## each output the sum of the kernel times the window under it. The
+## convolution of mathematics and signal processing turns the kernel
+## by 180 degrees first: f_lip a kernel to get it. Images are channels
+## first (NCHW, as PyTorch): [H,W], [C,H,W], a batch [B,C,H,W]; weights
+## [O,C,KH,KW] give O output channels.
+##
+## Every window is read at once: an index tensor of shape
+## [B,C,KH,KW,Hout,Wout] picks, from the padded image, the element
+## under kernel position (i, j) for output position (y, x); the
+## convolution contracts the weights with it over C, KH and KW
+## (Contract&#x27;s tensordot), pooling reduces it over KH and KW, and
+## i_m2col lays it out as a matrix.
+
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+
+### Messages
+
+## The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.
+h:s_hown := { s -&gt; 0 = t_ally s ? &quot;(scalar)&quot;; f_ormat s }
+
+## The text of two tensors&#x27; shapes: &quot;shapes A and B&quot;.
+h:b_oth := { a b -&gt; &quot;shapes &quot; c_at (h:s_hown s_hape a) c_at &quot; and &quot; c_at h:s_hown s_hape b }
+
+### Sizes
+
+## kernel stride padding o_utSize n: the output length along an axis of
+## length n, 1 + (n + 2 padding - kernel) / stride, rounded down (each
+## of H and W when n is H W).
+l:o_utSize := { ksp n -&gt;
+  3 != t_ally r_avel ksp ? &quot;length-mismatch&quot; []S_IGNAL &quot;o_utSize takes a kernel, a stride and a padding, got &quot; c_at f_ormat ksp
+  k := f_irst r_avel ksp
+  s := f_irst 1 d_rop r_avel ksp
+  p := f_irst 2 d_rop r_avel ksp
+  1 + (n + (2 * p) - k) d_iv s
+}
+
+## p p_ad x: x with p zeros added on each side of its last two axes
+## (a border p wide around each image).
+l:p_ad := { p x -&gt;
+  1 != t_ally r_avel p ? &quot;length-mismatch&quot; []S_IGNAL &quot;padding is one number, got &quot; c_at f_ormat p
+  q := f_irst r_avel p
+  q &lt; 0 ? &quot;domain&quot; []S_IGNAL &quot;padding is 0 or more, got &quot; c_at f_ormat q
+  (2 &gt; tn:r_ankOf x) ? &quot;rank&quot; []S_IGNAL &quot;p_ad pads the last two axes, got shape &quot; c_at h:s_hown s_hape x
+  a := 1 &#x27;{ v -&gt; (n_eg (2 * q) + t_ally v) t_ake (q + t_ally v) t_ake v } r_ank x
+  2 &#x27;{ m -&gt; (n_eg (2 * q) + t_ally m) t_ake (q + t_ally m) t_ake m } r_ank a
+}
+
+## f_lip k: the kernel turned by 180 degrees (its last two axes
+## reversed), which turns cross-correlation into the convolution of
+## mathematics: (f_lip k) is the kernel the textbook formula slides.
+l:f_lip := { k -&gt;
+  (2 &gt; tn:r_ankOf k) ? &quot;rank&quot; []S_IGNAL &quot;f_lip reverses the last two axes, got shape &quot; c_at h:s_hown s_hape k
+  2 &#x27;{ m -&gt; r_ev 1 &#x27;r_ev r_ank m } r_ank k
+}
+
+### Windows
+
+## (s, p, kh kw) p_atches x: for x [B,C,H,W], every window: the
+## element of x (padded by p) under kernel position (i, j) for output
+## position (y, x), at stride s; shape [B,C,KH,KW,Hout,Wout].
+h:p_atches := { (s, p, k) x -&gt;
+  xp := p l:p_ad x
+  z := s_hape xp
+  hp := 3 s_elect z
+  wp := 4 s_elect z
+  kh := f_irst k
+  kw := f_irst 1 d_rop k
+  ho := 1 + (hp - kh) d_iv s
+  wo := 1 + (wp - kw) d_iv s
+  r := ((r_ange kh) - 1) &#x27;+ t_able s * (r_ange ho) - 1
+  q := ((r_ange kw) - 1) &#x27;+ t_able s * (r_ange wo) - 1
+  rq := 1 3 2 4 tn:p_ermute (wp * r) &#x27;+ t_able q
+  base := (hp * wp) * (2 t_ake z) r_eshape (r_ange &#x27;* r_/ 2 t_ake z) - 1
+  (1 + base &#x27;+ t_able rq) s_elect r_avel xp
+}
+
+## Stops unless stride and padding are two numbers, stride 1 or more
+## and padding 0 or more; gives them as a tuple.
+h:s_trideOk := { sp -&gt;
+  v := r_avel sp
+  2 != t_ally v ? &quot;length-mismatch&quot; []S_IGNAL &quot;a stride and a padding, got &quot; c_at f_ormat sp
+  (1 &gt; f_irst v) | 0 &gt; f_irst 1 d_rop v ? &quot;domain&quot; []S_IGNAL &quot;the stride is 1 or more and the padding 0 or more, got stride &quot; c_at (f_ormat f_irst v) c_at &quot;, padding &quot; c_at f_ormat f_irst 1 d_rop v
+  v
+}
+
+## w, when its input channels (axis 2 of [O,C,KH,KW]) are x&#x27;s
+## channels (axis -3 of [C,H,W] or [B,C,H,W]); shape-mismatch otherwise.
+h:c_hannelsOk := { x w -&gt;
+  c := f_irst -3 t_ake s_hape x
+  k := 2 s_elect s_hape w
+  (4 = tn:r_ankOf w) &amp; (2 &lt; tn:r_ankOf x) &amp; c != k ? &quot;shape-mismatch&quot; []S_IGNAL &quot;the input has &quot; c_at (f_ormat c) c_at &quot; channels, the weights take &quot; c_at (f_ormat k) c_at &quot;: &quot; c_at x h:b_oth w
+  w
+}
+
+## Stops unless a kh by kw window fits the h by w image padded by p.
+h:f_its := { (k, s, p) hw -&gt;
+  &#x27;&amp; r_/ k &lt;= hw + 2 * p ? hw
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;a &quot; c_at (f_ormat k) c_at &quot; window does not fit a &quot; c_at (f_ormat hw) c_at &quot; image padded by &quot; c_at f_ormat p
+}
+
+### Convolution
+
+## (s, p) of x [B,C,H,W] with w [O,C,KH,KW]: [B,O,Hout,Wout].
+h:c_onv4 := { (s, p) (x, w) -&gt;
+  sx := s_hape x
+  sw := s_hape w
+  _ := (-2 t_ake sw, s, p) h:f_its -2 t_ake sx
+  g := (s, p, -2 t_ake sw) h:p_atches x
+  2 1 3 4 tn:p_ermute (2 3 4, 2 3 4) ct:c_ontract (w, g)
+}
+
+## stride padding c_onv (x, w): the cross-correlation of x with the
+## weights w at that stride and zero padding, for
+##   x [H,W]     with w [KH,KW]       -&gt; [Hout,Wout]
+##   x [C,H,W]   with w [O,C,KH,KW]   -&gt; [O,Hout,Wout]
+##   x [B,C,H,W] with w [O,C,KH,KW]   -&gt; [B,O,Hout,Wout]
+## Each output channel sums over every input channel (PyTorch conv2d,
+## no bias, dilation 1, groups 1); Hout and Wout as o_utSize gives them.
+l:c_onv := { sp (x, w) -&gt;
+  v := h:s_trideOk sp
+  s := f_irst v
+  p := f_irst 1 d_rop v
+  rx := tn:r_ankOf x
+  rw := tn:r_ankOf w
+  _ := x h:c_hannelsOk w
+  (rx = 2) &amp; rw = 2 ? h:s_queeze2 (s, p) h:c_onv4 ((1 1 c_at s_hape x) r_eshape x, (1 1 c_at s_hape w) r_eshape w)
+  (rx = 3) &amp; rw = 4 ? h:s_queeze1 (s, p) h:c_onv4 ((1 c_at s_hape x) r_eshape x, w)
+  (rx = 4) &amp; rw = 4 ? (s, p) h:c_onv4 (x, w)
+  &quot;rank&quot; []S_IGNAL &quot;c_onv takes [H,W] with [KH,KW], [C,H,W] or [B,C,H,W] with [O,C,KH,KW]; got &quot; c_at x h:b_oth w
+}
+
+## t without its first axis (of length 1).
+h:s_queeze1 := { t -&gt; (1 d_rop s_hape t) r_eshape t }
+
+## t without its first two axes (each of length 1).
+h:s_queeze2 := { t -&gt; (2 d_rop s_hape t) r_eshape t }
+
+## x c_onv2d k: the research&#x27;s case, an image [H,W] and a kernel
+## [KH,KW] at stride 1 with no padding: [H-KH+1, W-KW+1]
+## (1 0 c_onv (x, k)).
+l:c_onv2d := { x k -&gt; 1 0 l:c_onv (x, k) }
+
+## (stride padding, kh kw) i_m2col x: the image x [C,H,W] (or [H,W],
+## one channel) as a matrix with one column per output position and one
+## row per (channel, kernel row, kernel column), C*KH*KW by Hout*Wout
+## (Caffe&#x27;s im2col, PyTorch&#x27;s unfold): the convolution is then a matrix
+## product, ((O, C*KH*KW) r_eshape w) m_atmul that matrix, reshaped to
+## [O,Hout,Wout].
+l:i_m2col := { (sp, k) x -&gt;
+  v := h:s_trideOk sp
+  s := f_irst v
+  p := f_irst 1 d_rop v
+  2 != t_ally r_avel k ? &quot;length-mismatch&quot; []S_IGNAL &quot;a kernel height and width, got &quot; c_at f_ormat k
+  rx := tn:r_ankOf x
+  (rx &lt; 2) | rx &gt; 3 ? &quot;rank&quot; []S_IGNAL &quot;i_m2col takes [C,H,W] or [H,W], got shape &quot; c_at h:s_hown s_hape x
+  x3 := ((-3 t_ake 1 c_at s_hape x)) r_eshape x
+  _ := (r_avel k, s, p) h:f_its -2 t_ake s_hape x3
+  g := (s, p, r_avel k) h:p_atches (1 c_at s_hape x3) r_eshape x3
+  z := s_hape g
+  ((&#x27;* r_/ 3 t_ake 1 d_rop z) c_at &#x27;* r_/ -2 t_ake z) r_eshape g
+}
+
+### Pooling
+
+## Stops unless a pooling window and stride are two numbers 1 or more,
+## and x has two axes to pool over.
+h:p_oolOk := { ks x -&gt;
+  v := r_avel ks
+  2 != t_ally v ? &quot;length-mismatch&quot; []S_IGNAL &quot;a pooling window and a stride, got &quot; c_at f_ormat ks
+  &#x27;| r_/ v &lt; 1 ? &quot;domain&quot; []S_IGNAL &quot;the window and stride are 1 or more, got &quot; c_at f_ormat ks
+  2 &gt; tn:r_ankOf x ? &quot;rank&quot; []S_IGNAL &quot;pooling works on the last two axes, got shape &quot; c_at h:s_hown s_hape x
+  v
+}
+
+## f_ p_ool (window stride, x): each k by k window of x&#x27;s last two axes at stride s
+## reduced by f_ over the window; the leading axes kept.
+h:p_ool := { f_ (v, x) -&gt;
+  k := f_irst v
+  s := f_irst 1 d_rop v
+  sx := s_hape x
+  _ := (k c_at k, s, 0) h:f_its -2 t_ake sx
+  x4 := ((&#x27;* r_/ -2 d_rop sx) c_at 1 c_at -2 t_ake sx) r_eshape x
+  g := (s, 0, k c_at k) h:p_atches x4
+  y := f_ g
+  ((-2 d_rop sx) c_at -2 t_ake s_hape y) r_eshape y
+}
+
+## window stride m_axPool x: the largest element of each window of x&#x27;s
+## last two axes, windows of window by window elements stepping by
+## stride (PyTorch max_pool2d without padding); any leading axes kept.
+l:m_axPool := { ks x -&gt;
+  v := ks h:p_oolOk x
+  &#x27;{ g -&gt; 2 3 4 ct:m_axAxes g } h:p_ool (v, x)
+}
+
+## window stride a_vgPool x: the mean of each window, as m_axPool
+## (PyTorch avg_pool2d without padding); Floats.
+l:a_vgPool := { ks x -&gt;
+  v := ks h:p_oolOk x
+  &#x27;{ g -&gt; 2 3 4 ct:m_eanAxes g } h:p_ool (v, x)
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Conv/src/Conv.xtl">libs/Conv/src/Conv.xtl</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

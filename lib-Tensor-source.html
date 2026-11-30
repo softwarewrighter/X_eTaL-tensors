@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Tensor.html">The Tensor library</a></p>
+<h1>Tensor: source</h1>
+<p><a href="#Tensor.xtl">Tensor.xtl</a>, drawn as X_eTaL shows it. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Tensor.xtl">Tensor.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Tensor: tensors as X_eTaL arrays: rank, size, creation, shapes, explicit broadcasting.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;tn:&quot; u_se&lt; &quot;Tensor&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Tensor/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Tensor/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ A tensor is an X_eTaL array of any rank: a number is a rank-0</span>
+<span class="c-doc">⍝│ tensor, a vector rank 1, a matrix rank 2. Its shape is s_hape t</span>
+<span class="c-doc">⍝│ (built in), the length of each axis; its element type, Int or Float,</span>
+<span class="c-doc">⍝│ is in its static type. Shapes are values checked as the program</span>
+<span class="c-doc">⍝│ runs: a function given shapes it cannot use stops with an error</span>
+<span class="c-doc">⍝│ naming them (shape-mismatch, length-mismatch, rank, domain), never</span>
+<span class="c-doc">⍝│ a silent repair. After NumPy's and PyTorch's documented behavior</span>
+<span class="c-doc">⍝│ where they have the same function, with X_eTaL's axes counted from 1.</span>
+
+<span class="c-heading">⍝━━ Errors</span>
+
+<span class="c-doc">⍝│ The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.</span>
+<a class="def" id="h-s_hown" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> ← { s → <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> s ? <span class="c-string">&quot;(scalar)&quot;</span>◆ <span class="c-builtin">f̲ormat</span> s }
+
+<span class="c-doc">⍝│ &quot; element&quot; or &quot; elements&quot;, as n is 1 or not.</span>
+<a class="def" id="h-e_lements" href="#h-e_lements"><span class="c-libfunc">ʰe̲lements</span></a> ← { n → <span class="c-number">1</span> <span class="c-symbol">=</span> n ? <span class="c-string">&quot; element&quot;</span>◆ <span class="c-string">&quot; elements&quot;</span> }
+
+<span class="c-heading">⍝━━ Inspection</span>
+
+<span class="c-doc">⍝│ r_ankOf t: the number of axes; 0 for a scalar (PyTorch dim, NumPy ndim).</span>
+<span class="c-doc">⍝│ X_eTaL has decided on a built-in of this name and meaning (B30, not</span>
+<span class="c-doc">⍝│ yet built at XETAL_COMMIT; docs/xetal-asks.md T2): this export goes</span>
+<span class="c-doc">⍝│ when it lands. (The built-in r_ank is the rank form, k 'f r_ank x.)</span>
+<a class="def" id="r_ankOf" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> ← { t → <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> t }
+
+<span class="c-doc">⍝│ s_ize t: the number of elements, the product of the shape: 1 for a</span>
+<span class="c-doc">⍝│ scalar (the product of no lengths), 0 when an axis is empty</span>
+<span class="c-doc">⍝│ (PyTorch numel, NumPy size).</span>
+<a class="def" id="s_ize" href="#s_ize"><span class="c-libfunc">ˡs̲ize</span></a> ← { t → <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">s̲hape</span> t }
+
+<span class="c-doc">⍝│ s_calar? t: whether t has rank 0.</span>
+<a class="def" id="s_calar?" href="#s_calar?"><span class="c-libfunc">ˡs̲calar?</span></a> ← { t → <span class="c-number">0</span> <span class="c-symbol">=</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t }
+
+<span class="c-doc">⍝│ a_xes t: the axis numbers 1 to r_ankOf t (none for a scalar), as the</span>
+<span class="c-doc">⍝│ functions that take an axis count them.</span>
+<a class="def" id="a_xes" href="#a_xes"><span class="c-libfunc">ˡa̲xes</span></a> ← { t → <span class="c-builtin">r̲ange</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t }
+
+<span class="c-doc">⍝│ d_escribe t: one line saying what t is: its shape, rank and number</span>
+<span class="c-doc">⍝│ of elements.</span>
+<a class="def" id="d_escribe" href="#d_escribe"><span class="c-libfunc">ˡd̲escribe</span></a> ← { t →
+  n ← <a class="xref" href="#s_ize"><span class="c-libfunc">ˡs̲ize</span></a> t
+  <span class="c-string">&quot;shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, rank &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> n) <span class="c-builtin">c̲at</span> <a class="xref" href="#h-e_lements"><span class="c-libfunc">ʰe̲lements</span></a> n
+}
+
+<span class="c-heading">⍝━━ Checks</span>
+
+<span class="c-doc">⍝│ a s_ameShape? b: whether a and b have the same shape (their items</span>
+<span class="c-doc">⍝│ may differ).</span>
+<a class="def" id="s_ameShape?" href="#s_ameShape?"><span class="c-libfunc">ˡs̲ameShape?</span></a> ← { a b → (<span class="c-builtin">s̲hape</span> a) <span class="c-builtin">m̲atch</span> <span class="c-builtin">s̲hape</span> b }
+
+<span class="c-doc">⍝│ a r_equireSame b: b, unchanged, when it has a's shape; otherwise</span>
+<span class="c-doc">⍝│ stop with shape-mismatch naming both shapes. The built-in</span>
+<span class="c-doc">⍝│ r_equireShape checks against a shape written out.</span>
+<a class="def" id="r_equireSame" href="#r_equireSame"><span class="c-libfunc">ˡr̲equireSame</span></a> ← { a b →
+  a <a class="xref" href="#s_ameShape?"><span class="c-libfunc">ˡs̲ameShape?</span></a> b ? b
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;shapes &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> b) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ&quot;</span>
+}
+
+<span class="c-doc">⍝│ s as a shape, a vector of lengths 0 or more (one length alone is a</span>
+<span class="c-doc">⍝│ one-axis shape, as r_eshape takes it); rank or domain otherwise.</span>
+<a class="def" id="h-s_hapeOk" href="#h-s_hapeOk"><span class="c-libfunc">ʰs̲hapeOk</span></a> ← { s →
+  <span class="c-number">1</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> s ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a shape is a vector of lengths, got rank &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> s
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> (<span class="c-builtin">r̲avel</span> s) <span class="c-symbol">&lt;</span> <span class="c-number">0</span> ? <span class="c-builtin">r̲avel</span> s
+  <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a length is 0 or more, got shape &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> s
+}
+
+<span class="c-heading">⍝━━ Creation</span>
+
+<span class="c-doc">⍝│ shape f_ill v: a tensor of that shape, every element v (a scalar;</span>
+<span class="c-doc">⍝│ NumPy full). The empty shape gives the scalar v.</span>
+<a class="def" id="f_ill" href="#f_ill"><span class="c-libfunc">ˡf̲ill</span></a> ← { s v →
+  <span class="c-number">0</span> <span class="c-symbol">≠</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> v ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;f_ill takes one value, got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> v
+  (<a class="xref" href="#h-s_hapeOk"><span class="c-libfunc">ʰs̲hapeOk</span></a> s) <span class="c-builtin">r̲eshape</span> v
+}
+
+<span class="c-doc">⍝│ z_eros shape: Int zeros of that shape (NumPy zeros, PyTorch zeros).</span>
+<a class="def" id="z_eros" href="#z_eros"><span class="c-libfunc">ˡz̲eros</span></a> ← { s → s <a class="xref" href="#f_ill"><span class="c-libfunc">ˡf̲ill</span></a> <span class="c-number">0</span> }
+
+<span class="c-doc">⍝│ z_erosF shape: Float zeros of that shape.</span>
+<a class="def" id="z_erosF" href="#z_erosF"><span class="c-libfunc">ˡz̲erosF</span></a> ← { s → s <a class="xref" href="#f_ill"><span class="c-libfunc">ˡf̲ill</span></a> <span class="c-number">0.0</span> }
+
+<span class="c-doc">⍝│ o_nes shape: Int ones of that shape.</span>
+<a class="def" id="o_nes" href="#o_nes"><span class="c-libfunc">ˡo̲nes</span></a> ← { s → s <a class="xref" href="#f_ill"><span class="c-libfunc">ˡf̲ill</span></a> <span class="c-number">1</span> }
+
+<span class="c-doc">⍝│ o_nesF shape: Float ones of that shape.</span>
+<a class="def" id="o_nesF" href="#o_nesF"><span class="c-libfunc">ˡo̲nesF</span></a> ← { s → s <a class="xref" href="#f_ill"><span class="c-libfunc">ˡf̲ill</span></a> <span class="c-number">1.0</span> }
+
+<span class="c-doc">⍝│ a_range n: the Ints 0 to n - 1 (NumPy arange, PyTorch arange; the</span>
+<span class="c-doc">⍝│ built-in r_ange counts from 1).</span>
+<a class="def" id="a_range" href="#a_range"><span class="c-libfunc">ˡa̲range</span></a> ← { n → <span class="c-builtin">o̲ffsets</span> n }
+
+<span class="c-doc">⍝│ shape f_romData d: the vector d laid into that shape, row after row</span>
+<span class="c-doc">⍝│ (row-major, C order), when d has exactly as many items as the shape</span>
+<span class="c-doc">⍝│ has places; length-mismatch otherwise, where r_eshape would repeat</span>
+<span class="c-doc">⍝│ or drop items (PyTorch tensor(data).reshape).</span>
+<a class="def" id="f_romData" href="#f_romData"><span class="c-libfunc">ˡf̲romData</span></a> ← { s d →
+  <span class="c-number">1</span> <span class="c-symbol">≠</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> d ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;f_romData takes a vector of data, got shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> d
+  n ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <a class="xref" href="#h-s_hapeOk"><span class="c-libfunc">ʰs̲hapeOk</span></a> s
+  n <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> d ? s <span class="c-builtin">r̲eshape</span> d
+  <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> d) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; values for shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; (&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> n) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; places)&quot;</span>
+}
+
+<span class="c-heading">⍝━━ Axes</span>
+
+<span class="c-doc">⍝│ a, when it is an axis of a rank-r tensor (1 to r); axis otherwise.</span>
+<a class="def" id="h-a_xisOk" href="#h-a_xisOk"><span class="c-libfunc">ʰa̲xisOk</span></a> ← { r a →
+  <span class="c-number">0</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> a ? <span class="c-string">&quot;axis&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;an axis is one number, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> a
+  (a <span class="c-symbol">≥</span> <span class="c-number">1</span>) <span class="c-symbol">∧</span> a <span class="c-symbol">≤</span> r ? a
+  <span class="c-string">&quot;axis&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;axis &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; of a rank-&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> r) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; tensor, whose axes are 1 to &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> r
+}
+
+<span class="c-doc">⍝│ The row-major strides of the shape s: how many elements apart two</span>
+<span class="c-doc">⍝│ neighbors along each axis lie (the last axis 1); none for a scalar.</span>
+<a class="def" id="h-s_trides" href="#h-s_trides"><span class="c-libfunc">ʰs̲trides</span></a> ← { s → (<span class="c-builtin">n̲eg</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">t̲ake</span> (<span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲ev</span> <span class="c-symbol">'×</span> <span class="c-builtin">s̲\</span> <span class="c-builtin">r̲ev</span> s) <span class="c-builtin">c̲at</span> <span class="c-number">1</span> }
+
+<span class="c-doc">⍝│ The tensor of shape z whose element at each index is t's element at</span>
+<span class="c-doc">⍝│ the index whose axes of length 1 (in p, t's shape padded to z's</span>
+<span class="c-doc">⍝│ rank) are 0: the gather behind broadcasting, done for every rank at</span>
+<span class="c-doc">⍝│ once by index arithmetic (each of z's indices in mixed radix z, its</span>
+<span class="c-doc">⍝│ offset in t by t's strides, 0 along a repeated axis).</span>
+<a class="def" id="h-g_ather" href="#h-g_ather"><span class="c-libfunc">ʰg̲ather</span></a> ← { (z, p) t →
+  w ← (<a class="xref" href="#h-s_trides"><span class="c-libfunc">ʰs̲trides</span></a> p) <span class="c-symbol">×</span> p <span class="c-symbol">≠</span> <span class="c-number">1</span>
+  d ← z <span class="c-builtin">e̲ncode</span> <span class="c-builtin">o̲ffsets</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> z
+  z <span class="c-builtin">r̲eshape</span> (<span class="c-number">1</span> <span class="c-symbol">+</span> w <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> d) <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲avel</span> t
+}
+
+<span class="c-doc">⍝│ The shape s padded on the left with 1s to rank r.</span>
+<a class="def" id="h-p_ad" href="#h-p_ad"><span class="c-libfunc">ʰp̲ad</span></a> ← { r s → ((r <span class="c-symbol">−</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span>) <span class="c-builtin">c̲at</span> s }
+
+<span class="c-heading">⍝━━ Shapes</span>
+
+<span class="c-doc">⍝│ shape r_eshapeTo t: t's elements in that shape, row after row; one</span>
+<span class="c-doc">⍝│ length may be -1, inferred from the others (NumPy and PyTorch</span>
+<span class="c-doc">⍝│ reshape). Unlike the built-in r_eshape it never repeats or drops an</span>
+<span class="c-doc">⍝│ element: a shape with other than s_ize t places is length-mismatch.</span>
+<a class="def" id="r_eshapeTo" href="#r_eshapeTo"><span class="c-libfunc">ˡr̲eshapeTo</span></a> ← { s t →
+  z ← <span class="c-builtin">r̲avel</span> s
+  u ← <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> z <span class="c-symbol">=</span> <span class="c-number">-1</span>
+  <span class="c-number">1</span> <span class="c-symbol">&lt;</span> u ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a shape has one -1 at most, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> z
+  <span class="c-number">1</span> <span class="c-symbol">=</span> u ? z <a class="xref" href="#h-i_nfer"><span class="c-libfunc">ʰi̲nfer</span></a> t
+  n ← <a class="xref" href="#s_ize"><span class="c-libfunc">ˡs̲ize</span></a> t
+  n <span class="c-symbol">=</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <a class="xref" href="#h-s_hapeOk"><span class="c-libfunc">ʰs̲hapeOk</span></a> z ? z <span class="c-builtin">r̲eshape</span> t
+  <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; places for &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> n) <span class="c-builtin">c̲at</span> <a class="xref" href="#h-e_lements"><span class="c-libfunc">ʰe̲lements</span></a> n
+}
+
+<span class="c-doc">⍝│ The shape z with its -1 replaced by what makes s_ize t places.</span>
+<a class="def" id="h-i_nfer" href="#h-i_nfer"><span class="c-libfunc">ʰi̲nfer</span></a> ← { z t →
+  n ← <a class="xref" href="#s_ize"><span class="c-libfunc">ˡs̲ize</span></a> t
+  k ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> (z <span class="c-symbol">≠</span> <span class="c-number">-1</span>) <span class="c-builtin">r̲eplicate</span> z
+  (k <span class="c-symbol">&gt;</span> <span class="c-number">0</span>) <span class="c-symbol">∧</span> <span class="c-number">0</span> <span class="c-symbol">=</span> n <span class="c-builtin">m̲od</span> <span class="c-number">1</span> <span class="c-builtin">m̲ax</span> k ? (z <span class="c-symbol">+</span> (z <span class="c-symbol">=</span> <span class="c-number">-1</span>) <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-symbol">+</span> n <span class="c-builtin">d̲iv</span> k) <span class="c-builtin">r̲eshape</span> t
+  <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;no length for the -1 in shape &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; makes &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> n) <span class="c-builtin">c̲at</span> <a class="xref" href="#h-e_lements"><span class="c-libfunc">ʰe̲lements</span></a> n
+}
+
+<span class="c-doc">⍝│ f_latten t: every element as one vector, row after row (rank 1;</span>
+<span class="c-doc">⍝│ a scalar becomes a one-element vector).</span>
+<a class="def" id="f_latten" href="#f_latten"><span class="c-libfunc">ˡf̲latten</span></a> ← { t → <span class="c-builtin">r̲avel</span> t }
+
+<span class="c-doc">⍝│ s_queeze t: t without its length-1 axes (NumPy and PyTorch squeeze);</span>
+<span class="c-doc">⍝│ all of them gone leaves a scalar.</span>
+<a class="def" id="s_queeze" href="#s_queeze"><span class="c-libfunc">ˡs̲queeze</span></a> ← { t → (((<span class="c-builtin">s̲hape</span> t) <span class="c-symbol">≠</span> <span class="c-number">1</span>) <span class="c-builtin">r̲eplicate</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">r̲eshape</span> t }
+
+<span class="c-doc">⍝│ axis i_nsertAxis t: t with a new length-1 axis at that position, 1</span>
+<span class="c-doc">⍝│ to r_ankOf t + 1 (PyTorch unsqueeze, NumPy expand_dims); the elements</span>
+<span class="c-doc">⍝│ do not move.</span>
+<a class="def" id="i_nsertAxis" href="#i_nsertAxis"><span class="c-libfunc">ˡi̲nsertAxis</span></a> ← { a t →
+  s ← <span class="c-builtin">s̲hape</span> t
+  r ← <span class="c-builtin">t̲ally</span> s
+  <span class="c-number">0</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> a ? <span class="c-string">&quot;axis&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;an axis is one number, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> a
+  (a <span class="c-symbol">≥</span> <span class="c-number">1</span>) <span class="c-symbol">∧</span> a <span class="c-symbol">≤</span> r <span class="c-symbol">+</span> <span class="c-number">1</span> ? (((a <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">t̲ake</span> s) <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-builtin">c̲at</span> (a <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">d̲rop</span> s) <span class="c-builtin">r̲eshape</span> t
+  <span class="c-string">&quot;axis&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a new axis goes at position 1 to &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> r <span class="c-symbol">+</span> <span class="c-number">1</span>) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; of a rank-&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> r) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; tensor, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> a
+}
+
+<span class="c-doc">⍝│ axis r_emoveAxis t: t without that axis, which must have length 1</span>
+<span class="c-doc">⍝│ (the inverse of i_nsertAxis; PyTorch squeeze(dim)).</span>
+<a class="def" id="r_emoveAxis" href="#r_emoveAxis"><span class="c-libfunc">ˡr̲emoveAxis</span></a> ← { a t →
+  s ← <span class="c-builtin">s̲hape</span> t
+  k ← (<span class="c-builtin">t̲ally</span> s) <a class="xref" href="#h-a_xisOk"><span class="c-libfunc">ʰa̲xisOk</span></a> a
+  <span class="c-number">1</span> <span class="c-symbol">=</span> k <span class="c-builtin">s̲elect</span> s ? (((<span class="c-builtin">r̲ange</span> <span class="c-builtin">t̲ally</span> s) <span class="c-symbol">≠</span> k) <span class="c-builtin">r̲eplicate</span> s) <span class="c-builtin">r̲eshape</span> t
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;axis &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> k) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has length &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> k <span class="c-builtin">s̲elect</span> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;; only a length-1 axis can be removed&quot;</span>
+}
+
+<span class="c-doc">⍝│ perm p_ermute t: t with its axes reordered so that axis i of the</span>
+<span class="c-doc">⍝│ result is axis i of perm in t (PyTorch permute, NumPy transpose</span>
+<span class="c-doc">⍝│ with axes). The built-in t_ranspose takes the inverse order: perm</span>
+<span class="c-doc">⍝│ p_ermute t is (g_rade perm) t_ranspose t.</span>
+<a class="def" id="p_ermute" href="#p_ermute"><span class="c-libfunc">ˡp̲ermute</span></a> ← { p t →
+  q ← <span class="c-builtin">r̲avel</span> p
+  (<span class="c-builtin">r̲ange</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t) <span class="c-builtin">m̲atch</span> <span class="c-builtin">s̲ort</span> q ? (<span class="c-builtin">g̲rade</span> q) <span class="c-builtin">t̲ranspose</span> t
+  <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a permutation lists each of the axes 1 to &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; once, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> q
+}
+
+<span class="c-doc">⍝│ from to m_oveAxis t: t with axis from moved to position to, the</span>
+<span class="c-doc">⍝│ other axes in their order (NumPy moveaxis, PyTorch movedim).</span>
+<a class="def" id="m_oveAxis" href="#m_oveAxis"><span class="c-libfunc">ˡm̲oveAxis</span></a> ← { ft t →
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> ft ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;m_oveAxis takes two axes, from and to, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> ft
+  r ← <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t
+  f ← r <a class="xref" href="#h-a_xisOk"><span class="c-libfunc">ʰa̲xisOk</span></a> <span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> ft
+  d ← r <a class="xref" href="#h-a_xisOk"><span class="c-libfunc">ʰa̲xisOk</span></a> <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> ft
+  o ← ((<span class="c-builtin">r̲ange</span> r) <span class="c-symbol">≠</span> f) <span class="c-builtin">r̲eplicate</span> <span class="c-builtin">r̲ange</span> r
+  (((d <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">t̲ake</span> o) <span class="c-builtin">c̲at</span> f <span class="c-builtin">c̲at</span> (d <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">d̲rop</span> o) <a class="xref" href="#p_ermute"><span class="c-libfunc">ˡp̲ermute</span></a> t
+}
+
+<span class="c-heading">⍝━━ Broadcasting</span>
+
+<span class="c-doc">⍝│ sa b_roadcastShape sb: the shape tensors of shapes sa and sb both</span>
+<span class="c-doc">⍝│ broadcast to (NumPy broadcast_shapes): the shapes aligned from the</span>
+<span class="c-doc">⍝│ right, the shorter padded with 1s, and at each axis the lengths</span>
+<span class="c-doc">⍝│ equal or one of them 1; shape-mismatch naming the axis otherwise.</span>
+<span class="c-doc">⍝│ The result is the larger length, or 0 where one is 0, computed by</span>
+<span class="c-doc">⍝│ m_ax and m_in (a comparison in it would leave its type open,</span>
+<span class="c-doc">⍝│ (Num a, Truthy a): docs/xetal-asks.md T1).</span>
+<a class="def" id="b_roadcastShape" href="#b_roadcastShape"><span class="c-libfunc">ˡb̲roadcastShape</span></a> ← { a b →
+  r ← (<span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> a) <span class="c-builtin">m̲ax</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> b
+  p ← r <a class="xref" href="#h-p_ad"><span class="c-libfunc">ʰp̲ad</span></a> <span class="c-builtin">r̲avel</span> a
+  q ← r <a class="xref" href="#h-p_ad"><span class="c-libfunc">ʰp̲ad</span></a> <span class="c-builtin">r̲avel</span> b
+  k ← (p <span class="c-symbol">=</span> q) <span class="c-symbol">∨</span> (p <span class="c-symbol">=</span> <span class="c-number">1</span>) <span class="c-symbol">∨</span> q <span class="c-symbol">=</span> <span class="c-number">1</span>
+  <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> k ? (p <span class="c-builtin">m̲ax</span> q) <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-builtin">m̲in</span> p <span class="c-builtin">m̲in</span> q
+  i ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">w̲here</span> <span class="c-builtin">n̲ot</span> k
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;shapes &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">r̲avel</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">r̲avel</span> b) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; do not broadcast: lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> i <span class="c-builtin">s̲elect</span> p) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> i <span class="c-builtin">s̲elect</span> q) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; at axis &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> i
+}
+
+<span class="c-doc">⍝│ shape b_roadcastTo t: t repeated to that shape (NumPy broadcast_to,</span>
+<span class="c-doc">⍝│ PyTorch expand): t's shape aligned to the right of it, padded with</span>
+<span class="c-doc">⍝│ 1s, each length either equal to the target's or 1, a length-1 axis</span>
+<span class="c-doc">⍝│ repeated. It never removes an axis (rank) and never stretches a</span>
+<span class="c-doc">⍝│ length other than 1 (shape-mismatch). The one way to combine tensors</span>
+<span class="c-doc">⍝│ of different shapes here: X_eTaL's own arithmetic extends a single</span>
+<span class="c-doc">⍝│ value, and nothing else.</span>
+<a class="def" id="b_roadcastTo" href="#b_roadcastTo"><span class="c-libfunc">ˡb̲roadcastTo</span></a> ← { s t →
+  z ← <a class="xref" href="#h-s_hapeOk"><span class="c-libfunc">ʰs̲hapeOk</span></a> s
+  v ← <span class="c-builtin">s̲hape</span> t
+  (<span class="c-builtin">t̲ally</span> v) <span class="c-symbol">&gt;</span> <span class="c-builtin">t̲ally</span> z ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;broadcasting never removes an axis: shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> v) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; to &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> z
+  p ← (<span class="c-builtin">t̲ally</span> z) <a class="xref" href="#h-p_ad"><span class="c-libfunc">ʰp̲ad</span></a> v
+  <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (p <span class="c-symbol">=</span> z) <span class="c-symbol">∨</span> p <span class="c-symbol">=</span> <span class="c-number">1</span> ? (z, p) <a class="xref" href="#h-g_ather"><span class="c-libfunc">ʰg̲ather</span></a> t
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;shape &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> v) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; cannot broadcast to &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> z) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;: each length must be 1 or the target's&quot;</span>
+}
+
+<span class="c-doc">⍝│ a e_xpandAs b: b broadcast to a's shape (PyTorch expand_as).</span>
+<a class="def" id="e_xpandAs" href="#e_xpandAs"><span class="c-libfunc">ˡe̲xpandAs</span></a> ← { a b → (<span class="c-builtin">s̲hape</span> a) <a class="xref" href="#b_roadcastTo"><span class="c-libfunc">ˡb̲roadcastTo</span></a> b }
+
+<span class="c-doc">⍝│ axis n r_epeatAxis t: each item of t along that axis repeated n</span>
+<span class="c-doc">⍝│ times (NumPy repeat with an axis; 0 empties the axis).</span>
+<a class="def" id="r_epeatAxis" href="#r_epeatAxis"><span class="c-libfunc">ˡr̲epeatAxis</span></a> ← { an t →
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> an ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;r_epeatAxis takes an axis and a count, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> an
+  r ← <a class="xref" href="#r_ankOf"><span class="c-libfunc">ˡr̲ankOf</span></a> t
+  a ← r <a class="xref" href="#h-a_xisOk"><span class="c-libfunc">ʰa̲xisOk</span></a> <span class="c-builtin">f̲irst</span> <span class="c-builtin">r̲avel</span> an
+  n ← <span class="c-builtin">f̲irst</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲avel</span> an
+  n <span class="c-symbol">&lt;</span> <span class="c-number">0</span> ? <span class="c-string">&quot;domain&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;a count is 0 or more, got &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> n
+  q ← a <span class="c-builtin">c̲at</span> ((<span class="c-builtin">r̲ange</span> r) <span class="c-symbol">≠</span> a) <span class="c-builtin">r̲eplicate</span> <span class="c-builtin">r̲ange</span> r
+  (<span class="c-builtin">g̲rade</span> q) <a class="xref" href="#p_ermute"><span class="c-libfunc">ˡp̲ermute</span></a> n <span class="c-builtin">r̲eplicate</span> q <a class="xref" href="#p_ermute"><span class="c-libfunc">ˡp̲ermute</span></a> t
+}</code></pre>
+<details><summary>Tensor.xtl as typed (ASCII)</summary><pre><code>## Tensor: tensors as X_eTaL arrays: rank, size, creation, shapes, explicit broadcasting.
+## Import it with an alias of your choice: &quot;tn:&quot; u_se&lt; &quot;Tensor&quot;.
+## Put libs/Tensor/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Tensor/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A tensor is an X_eTaL array of any rank: a number is a rank-0
+## tensor, a vector rank 1, a matrix rank 2. Its shape is s_hape t
+## (built in), the length of each axis; its element type, Int or Float,
+## is in its static type. Shapes are values checked as the program
+## runs: a function given shapes it cannot use stops with an error
+## naming them (shape-mismatch, length-mismatch, rank, domain), never
+## a silent repair. After NumPy&#x27;s and PyTorch&#x27;s documented behavior
+## where they have the same function, with X_eTaL&#x27;s axes counted from 1.
+
+### Errors
+
+## The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.
+h:s_hown := { s -&gt; 0 = t_ally s ? &quot;(scalar)&quot;; f_ormat s }
+
+## &quot; element&quot; or &quot; elements&quot;, as n is 1 or not.
+h:e_lements := { n -&gt; 1 = n ? &quot; element&quot;; &quot; elements&quot; }
+
+### Inspection
+
+## r_ankOf t: the number of axes; 0 for a scalar (PyTorch dim, NumPy ndim).
+## X_eTaL has decided on a built-in of this name and meaning (B30, not
+## yet built at XETAL_COMMIT; docs/xetal-asks.md T2): this export goes
+## when it lands. (The built-in r_ank is the rank form, k &#x27;f r_ank x.)
+l:r_ankOf := { t -&gt; t_ally s_hape t }
+
+## s_ize t: the number of elements, the product of the shape: 1 for a
+## scalar (the product of no lengths), 0 when an axis is empty
+## (PyTorch numel, NumPy size).
+l:s_ize := { t -&gt; &#x27;* r_/ s_hape t }
+
+## s_calar? t: whether t has rank 0.
+l:s_calar? := { t -&gt; 0 = l:r_ankOf t }
+
+## a_xes t: the axis numbers 1 to r_ankOf t (none for a scalar), as the
+## functions that take an axis count them.
+l:a_xes := { t -&gt; r_ange l:r_ankOf t }
+
+## d_escribe t: one line saying what t is: its shape, rank and number
+## of elements.
+l:d_escribe := { t -&gt;
+  n := l:s_ize t
+  &quot;shape &quot; c_at (h:s_hown s_hape t) c_at &quot;, rank &quot; c_at (f_ormat l:r_ankOf t) c_at &quot;, &quot; c_at (f_ormat n) c_at h:e_lements n
+}
+
+### Checks
+
+## a s_ameShape? b: whether a and b have the same shape (their items
+## may differ).
+l:s_ameShape? := { a b -&gt; (s_hape a) m_atch s_hape b }
+
+## a r_equireSame b: b, unchanged, when it has a&#x27;s shape; otherwise
+## stop with shape-mismatch naming both shapes. The built-in
+## r_equireShape checks against a shape written out.
+l:r_equireSame := { a b -&gt;
+  a l:s_ameShape? b ? b
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;shapes &quot; c_at (h:s_hown s_hape a) c_at &quot; and &quot; c_at (h:s_hown s_hape b) c_at &quot; differ&quot;
+}
+
+## s as a shape, a vector of lengths 0 or more (one length alone is a
+## one-axis shape, as r_eshape takes it); rank or domain otherwise.
+h:s_hapeOk := { s -&gt;
+  1 &lt; t_ally s_hape s ? &quot;rank&quot; []S_IGNAL &quot;a shape is a vector of lengths, got rank &quot; c_at f_ormat t_ally s_hape s
+  0 = t_ally w_here (r_avel s) &lt; 0 ? r_avel s
+  &quot;domain&quot; []S_IGNAL &quot;a length is 0 or more, got shape &quot; c_at f_ormat s
+}
+
+### Creation
+
+## shape f_ill v: a tensor of that shape, every element v (a scalar;
+## NumPy full). The empty shape gives the scalar v.
+l:f_ill := { s v -&gt;
+  0 != l:r_ankOf v ? &quot;rank&quot; []S_IGNAL &quot;f_ill takes one value, got shape &quot; c_at h:s_hown s_hape v
+  (h:s_hapeOk s) r_eshape v
+}
+
+## z_eros shape: Int zeros of that shape (NumPy zeros, PyTorch zeros).
+l:z_eros := { s -&gt; s l:f_ill 0 }
+
+## z_erosF shape: Float zeros of that shape.
+l:z_erosF := { s -&gt; s l:f_ill 0.0 }
+
+## o_nes shape: Int ones of that shape.
+l:o_nes := { s -&gt; s l:f_ill 1 }
+
+## o_nesF shape: Float ones of that shape.
+l:o_nesF := { s -&gt; s l:f_ill 1.0 }
+
+## a_range n: the Ints 0 to n - 1 (NumPy arange, PyTorch arange; the
+## built-in r_ange counts from 1).
+l:a_range := { n -&gt; o_ffsets n }
+
+## shape f_romData d: the vector d laid into that shape, row after row
+## (row-major, C order), when d has exactly as many items as the shape
+## has places; length-mismatch otherwise, where r_eshape would repeat
+## or drop items (PyTorch tensor(data).reshape).
+l:f_romData := { s d -&gt;
+  1 != l:r_ankOf d ? &quot;rank&quot; []S_IGNAL &quot;f_romData takes a vector of data, got shape &quot; c_at h:s_hown s_hape d
+  n := &#x27;* r_/ h:s_hapeOk s
+  n = t_ally d ? s r_eshape d
+  &quot;length-mismatch&quot; []S_IGNAL (f_ormat t_ally d) c_at &quot; values for shape &quot; c_at (h:s_hown s) c_at &quot; (&quot; c_at (f_ormat n) c_at &quot; places)&quot;
+}
+
+### Axes
+
+## a, when it is an axis of a rank-r tensor (1 to r); axis otherwise.
+h:a_xisOk := { r a -&gt;
+  0 != t_ally s_hape a ? &quot;axis&quot; []S_IGNAL &quot;an axis is one number, got &quot; c_at f_ormat a
+  (a &gt;= 1) &amp; a &lt;= r ? a
+  &quot;axis&quot; []S_IGNAL &quot;axis &quot; c_at (f_ormat a) c_at &quot; of a rank-&quot; c_at (f_ormat r) c_at &quot; tensor, whose axes are 1 to &quot; c_at f_ormat r
+}
+
+## The row-major strides of the shape s: how many elements apart two
+## neighbors along each axis lie (the last axis 1); none for a scalar.
+h:s_trides := { s -&gt; (n_eg t_ally s) t_ake (1 d_rop r_ev &#x27;* s_\ r_ev s) c_at 1 }
+
+## The tensor of shape z whose element at each index is t&#x27;s element at
+## the index whose axes of length 1 (in p, t&#x27;s shape padded to z&#x27;s
+## rank) are 0: the gather behind broadcasting, done for every rank at
+## once by index arithmetic (each of z&#x27;s indices in mixed radix z, its
+## offset in t by t&#x27;s strides, 0 along a repeated axis).
+h:g_ather := { (z, p) t -&gt;
+  w := (h:s_trides p) * p != 1
+  d := z e_ncode o_ffsets &#x27;* r_/ z
+  z r_eshape (1 + w &#x27;+ &#x27;* i_nner d) s_elect r_avel t
+}
+
+## The shape s padded on the left with 1s to rank r.
+h:p_ad := { r s -&gt; ((r - t_ally s) r_eshape 1) c_at s }
+
+### Shapes
+
+## shape r_eshapeTo t: t&#x27;s elements in that shape, row after row; one
+## length may be -1, inferred from the others (NumPy and PyTorch
+## reshape). Unlike the built-in r_eshape it never repeats or drops an
+## element: a shape with other than s_ize t places is length-mismatch.
+l:r_eshapeTo := { s t -&gt;
+  z := r_avel s
+  u := t_ally w_here z = -1
+  1 &lt; u ? &quot;domain&quot; []S_IGNAL &quot;a shape has one -1 at most, got &quot; c_at f_ormat z
+  1 = u ? z h:i_nfer t
+  n := l:s_ize t
+  n = &#x27;* r_/ h:s_hapeOk z ? z r_eshape t
+  &quot;length-mismatch&quot; []S_IGNAL &quot;shape &quot; c_at (h:s_hown z) c_at &quot; has &quot; c_at (f_ormat &#x27;* r_/ z) c_at &quot; places for &quot; c_at (f_ormat n) c_at h:e_lements n
+}
+
+## The shape z with its -1 replaced by what makes s_ize t places.
+h:i_nfer := { z t -&gt;
+  n := l:s_ize t
+  k := &#x27;* r_/ (z != -1) r_eplicate z
+  (k &gt; 0) &amp; 0 = n m_od 1 m_ax k ? (z + (z = -1) * 1 + n d_iv k) r_eshape t
+  &quot;length-mismatch&quot; []S_IGNAL &quot;no length for the -1 in shape &quot; c_at (f_ormat z) c_at &quot; makes &quot; c_at (f_ormat n) c_at h:e_lements n
+}
+
+## f_latten t: every element as one vector, row after row (rank 1;
+## a scalar becomes a one-element vector).
+l:f_latten := { t -&gt; r_avel t }
+
+## s_queeze t: t without its length-1 axes (NumPy and PyTorch squeeze);
+## all of them gone leaves a scalar.
+l:s_queeze := { t -&gt; (((s_hape t) != 1) r_eplicate s_hape t) r_eshape t }
+
+## axis i_nsertAxis t: t with a new length-1 axis at that position, 1
+## to r_ankOf t + 1 (PyTorch unsqueeze, NumPy expand_dims); the elements
+## do not move.
+l:i_nsertAxis := { a t -&gt;
+  s := s_hape t
+  r := t_ally s
+  0 != t_ally s_hape a ? &quot;axis&quot; []S_IGNAL &quot;an axis is one number, got &quot; c_at f_ormat a
+  (a &gt;= 1) &amp; a &lt;= r + 1 ? (((a - 1) t_ake s) c_at 1 c_at (a - 1) d_rop s) r_eshape t
+  &quot;axis&quot; []S_IGNAL &quot;a new axis goes at position 1 to &quot; c_at (f_ormat r + 1) c_at &quot; of a rank-&quot; c_at (f_ormat r) c_at &quot; tensor, got &quot; c_at f_ormat a
+}
+
+## axis r_emoveAxis t: t without that axis, which must have length 1
+## (the inverse of i_nsertAxis; PyTorch squeeze(dim)).
+l:r_emoveAxis := { a t -&gt;
+  s := s_hape t
+  k := (t_ally s) h:a_xisOk a
+  1 = k s_elect s ? (((r_ange t_ally s) != k) r_eplicate s) r_eshape t
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;axis &quot; c_at (f_ormat k) c_at &quot; has length &quot; c_at (f_ormat k s_elect s) c_at &quot;; only a length-1 axis can be removed&quot;
+}
+
+## perm p_ermute t: t with its axes reordered so that axis i of the
+## result is axis i of perm in t (PyTorch permute, NumPy transpose
+## with axes). The built-in t_ranspose takes the inverse order: perm
+## p_ermute t is (g_rade perm) t_ranspose t.
+l:p_ermute := { p t -&gt;
+  q := r_avel p
+  (r_ange l:r_ankOf t) m_atch s_ort q ? (g_rade q) t_ranspose t
+  &quot;domain&quot; []S_IGNAL &quot;a permutation lists each of the axes 1 to &quot; c_at (f_ormat l:r_ankOf t) c_at &quot; once, got &quot; c_at f_ormat q
+}
+
+## from to m_oveAxis t: t with axis from moved to position to, the
+## other axes in their order (NumPy moveaxis, PyTorch movedim).
+l:m_oveAxis := { ft t -&gt;
+  2 != t_ally r_avel ft ? &quot;length-mismatch&quot; []S_IGNAL &quot;m_oveAxis takes two axes, from and to, got &quot; c_at f_ormat ft
+  r := l:r_ankOf t
+  f := r h:a_xisOk f_irst r_avel ft
+  d := r h:a_xisOk f_irst 1 d_rop r_avel ft
+  o := ((r_ange r) != f) r_eplicate r_ange r
+  (((d - 1) t_ake o) c_at f c_at (d - 1) d_rop o) l:p_ermute t
+}
+
+### Broadcasting
+
+## sa b_roadcastShape sb: the shape tensors of shapes sa and sb both
+## broadcast to (NumPy broadcast_shapes): the shapes aligned from the
+## right, the shorter padded with 1s, and at each axis the lengths
+## equal or one of them 1; shape-mismatch naming the axis otherwise.
+## The result is the larger length, or 0 where one is 0, computed by
+## m_ax and m_in (a comparison in it would leave its type open,
+## (Num a, Truthy a): docs/xetal-asks.md T1).
+l:b_roadcastShape := { a b -&gt;
+  r := (t_ally r_avel a) m_ax t_ally r_avel b
+  p := r h:p_ad r_avel a
+  q := r h:p_ad r_avel b
+  k := (p = q) | (p = 1) | q = 1
+  &#x27;&amp; r_/ k ? (p m_ax q) * 1 m_in p m_in q
+  i := f_irst w_here n_ot k
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;shapes &quot; c_at (h:s_hown r_avel a) c_at &quot; and &quot; c_at (h:s_hown r_avel b) c_at &quot; do not broadcast: lengths &quot; c_at (f_ormat i s_elect p) c_at &quot; and &quot; c_at (f_ormat i s_elect q) c_at &quot; at axis &quot; c_at f_ormat i
+}
+
+## shape b_roadcastTo t: t repeated to that shape (NumPy broadcast_to,
+## PyTorch expand): t&#x27;s shape aligned to the right of it, padded with
+## 1s, each length either equal to the target&#x27;s or 1, a length-1 axis
+## repeated. It never removes an axis (rank) and never stretches a
+## length other than 1 (shape-mismatch). The one way to combine tensors
+## of different shapes here: X_eTaL&#x27;s own arithmetic extends a single
+## value, and nothing else.
+l:b_roadcastTo := { s t -&gt;
+  z := h:s_hapeOk s
+  v := s_hape t
+  (t_ally v) &gt; t_ally z ? &quot;rank&quot; []S_IGNAL &quot;broadcasting never removes an axis: shape &quot; c_at (h:s_hown v) c_at &quot; to &quot; c_at h:s_hown z
+  p := (t_ally z) h:p_ad v
+  &#x27;&amp; r_/ (p = z) | p = 1 ? (z, p) h:g_ather t
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;shape &quot; c_at (h:s_hown v) c_at &quot; cannot broadcast to &quot; c_at (h:s_hown z) c_at &quot;: each length must be 1 or the target&#x27;s&quot;
+}
+
+## a e_xpandAs b: b broadcast to a&#x27;s shape (PyTorch expand_as).
+l:e_xpandAs := { a b -&gt; (s_hape a) l:b_roadcastTo b }
+
+## axis n r_epeatAxis t: each item of t along that axis repeated n
+## times (NumPy repeat with an axis; 0 empties the axis).
+l:r_epeatAxis := { an t -&gt;
+  2 != t_ally r_avel an ? &quot;length-mismatch&quot; []S_IGNAL &quot;r_epeatAxis takes an axis and a count, got &quot; c_at f_ormat an
+  r := l:r_ankOf t
+  a := r h:a_xisOk f_irst r_avel an
+  n := f_irst 1 d_rop r_avel an
+  n &lt; 0 ? &quot;domain&quot; []S_IGNAL &quot;a count is 0 or more, got &quot; c_at f_ormat n
+  q := a c_at ((r_ange r) != a) r_eplicate r_ange r
+  (g_rade q) l:p_ermute n r_eplicate q l:p_ermute t
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Tensor/src/Tensor.xtl">libs/Tensor/src/Tensor.xtl</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

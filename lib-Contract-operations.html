@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>operations - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Contract.html">The Contract library</a></p>
+<h1>operations</h1>
+<p>The research&#x27;s table of tensor operations, each row computed: the operation, its input shapes and the shape it gives.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ The research's table of tensor operations, each row computed: the</span>
+<span class="c-comment">⍝ operation, its input shapes and the shape it gives.</span>
+<span class="c-comment">⍝ Run with &quot;just demo Contract operations&quot;.</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Format&quot;</span>
+<span class="c-doc">⍝│ The text of a shape: its lengths in brackets, [] for a scalar.</span>
+<span class="c-libfunc">ʰs̲h</span> ← { t → <span class="c-string">&quot;[&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;]&quot;</span> }
+<span class="c-doc">⍝│ One row of the table: the operation's name, its inputs' shapes, its result's.</span>
+<span class="c-libfunc">ʰr̲ow</span> ← { n (a, b, r) → (<span class="c-builtin">e̲nclose</span> n) <span class="c-builtin">c̲at</span> (<span class="c-builtin">e̲nclose</span> (<span class="c-libfunc">ʰs̲h</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰs̲h</span> b) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰs̲h</span> r }
+<span class="c-doc">⍝│ A row for an operation on one tensor.</span>
+<span class="c-libfunc">ʰr̲owOne</span> ← { n (a, r) → (<span class="c-builtin">e̲nclose</span> n) <span class="c-builtin">c̲at</span> (<span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰs̲h</span> a) <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰs̲h</span> r }
+u ← <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span>
+v ← <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>
+m ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+k ← <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>
+x ← <span class="c-number">8</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>
+y ← <span class="c-number">8</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span>
+c ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">24</span>
+rows ← (<span class="c-string">&quot;Element-wise multiplication&quot;</span> <span class="c-libfunc">ʰr̲ow</span> (u, u, u <a class="xref" href="lib-Contract-source.html#h_adamard"><span class="c-libfunc">ᶜᵗh̲adamard</span></a> u)) <span class="c-builtin">c̲at</span> (<span class="c-string">&quot;Dot product&quot;</span> <span class="c-libfunc">ʰr̲ow</span> (u, u, u <a class="xref" href="lib-Contract-source.html#d_ot"><span class="c-libfunc">ᶜᵗd̲ot</span></a> u)) <span class="c-builtin">c̲at</span> (<span class="c-string">&quot;Outer product&quot;</span> <span class="c-libfunc">ʰr̲ow</span> (u, v, u <a class="xref" href="lib-Contract-source.html#o_uter"><span class="c-libfunc">ᶜᵗo̲uter</span></a> v)) <span class="c-builtin">c̲at</span> (<span class="c-string">&quot;Matrix multiplication&quot;</span> <span class="c-libfunc">ʰr̲ow</span> (m, k, m <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> k)) <span class="c-builtin">c̲at</span> (<span class="c-string">&quot;Batched matrix multiplication&quot;</span> <span class="c-libfunc">ʰr̲ow</span> (x, y, x <a class="xref" href="lib-Contract-source.html#b_atchMatmul"><span class="c-libfunc">ᶜᵗb̲atchMatmul</span></a> y)) <span class="c-builtin">c̲at</span> (<span class="c-string">&quot;Sum over middle axis&quot;</span> <span class="c-libfunc">ʰr̲owOne</span> (c, <span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> c)) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;Sum over all axes&quot;</span> <span class="c-libfunc">ʰr̲owOne</span> (c, <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> c)
+<span class="c-libfunc">ᶠt̲able</span> (<span class="c-string">&quot;Operation&quot;</span> <span class="c-string">&quot;Input shapes&quot;</span> <span class="c-string">&quot;Output shape&quot;</span>) <span class="c-builtin">c̲at</span> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> rows
+<span class="c-heading">⍝━━ Contraction generalizes them: matmul contracts axis 2 of m with axis 1 of k</span>
+(<span class="c-number">2</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (m, k)
+<span class="c-heading">⍝━━ and the dot product contracts the only axis of each vector</span>
+(<span class="c-number">1</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (u, u)</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>Operation                      Input shapes      Output shape
+-----------------------------  ----------------  ------------
+Element-wise multiplication    [3], [3]          [3]         
+Dot product                    [3], [3]          []          
+Outer product                  [3], [4]          [3 4]       
+Matrix multiplication          [2 3], [3 4]      [2 4]       
+Batched matrix multiplication  [8 2 3], [8 3 4]  [8 2 4]     
+Sum over middle axis           [2 3 4]           [2 4]       
+Sum over all axes              [2 3 4]           []          
+ 6.0  6.0  6.0  6.0
+15.0 15.0 15.0 15.0
+14.0</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# The research&#x27;s table of tensor operations, each row computed: the
+# operation, its input shapes and the shape it gives.
+# Run with &quot;just demo Contract operations&quot;.
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+&quot;f:&quot; u_se&lt; &quot;Format&quot;
+## The text of a shape: its lengths in brackets, [] for a scalar.
+h:s_h := { t -&gt; &quot;[&quot; c_at (f_ormat s_hape t) c_at &quot;]&quot; }
+## One row of the table: the operation&#x27;s name, its inputs&#x27; shapes, its result&#x27;s.
+h:r_ow := { n (a, b, r) -&gt; (e_nclose n) c_at (e_nclose (h:s_h a) c_at &quot;, &quot; c_at h:s_h b) c_at e_nclose h:s_h r }
+## A row for an operation on one tensor.
+h:r_owOne := { n (a, r) -&gt; (e_nclose n) c_at (e_nclose h:s_h a) c_at e_nclose h:s_h r }
+u := 1.0 2.0 3.0
+v := 4 r_eshape 1.0
+m := 2 3 r_eshape f_loat r_ange 6
+k := 3 4 r_eshape 1.0
+x := 8 2 3 r_eshape 1.0
+y := 8 3 4 r_eshape 1.0
+c := 2 3 4 r_eshape f_loat r_ange 24
+rows := (&quot;Element-wise multiplication&quot; h:r_ow (u, u, u ct:h_adamard u)) c_at (&quot;Dot product&quot; h:r_ow (u, u, u ct:d_ot u)) c_at (&quot;Outer product&quot; h:r_ow (u, v, u ct:o_uter v)) c_at (&quot;Matrix multiplication&quot; h:r_ow (m, k, m ct:m_atmul k)) c_at (&quot;Batched matrix multiplication&quot; h:r_ow (x, y, x ct:b_atchMatmul y)) c_at (&quot;Sum over middle axis&quot; h:r_owOne (c, 2 ct:s_umAxes c)) c_at &quot;Sum over all axes&quot; h:r_owOne (c, 1 2 3 ct:s_umAxes c)
+f:t_able (&quot;Operation&quot; &quot;Input shapes&quot; &quot;Output shape&quot;) c_at 7 3 r_eshape rows
+### Contraction generalizes them: matmul contracts axis 2 of m with axis 1 of k
+(2, 1) ct:c_ontract (m, k)
+### and the dot product contracts the only axis of each vector
+(1, 1) ct:c_ontract (u, u)</code></pre></details>
+<p><a href="play/?run#lib-Contract-operations">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Contract/demos/operations.xtl">libs/Contract/demos/operations.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract source - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Contract.html">The Contract library</a></p>
+<h1>Contract: source</h1>
+<p><a href="#Contract.xtl">Contract.xtl</a>, <a href="#Contract.xtlm">Contract.xtlm</a>, drawn as X_eTaL shows them. Each definition's name is a link to
+itself, to share; each library name used links to its definition.</p>
+<h2 id="Contract.xtl">Contract.xtl</h2>
+<pre><code><span class="c-doc">⍝│ Contract: tensor products and contractions: dot, outer, matmul, batched matmul, sums over axes, tensordot, einsum.</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;ct:&quot; u_se&lt; &quot;Contract&quot;.</span>
+<span class="c-doc">⍝│ Put libs/Contract/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Contract/docs.</span>
+<span class="c-doc">⍝│ Names with l: are exported; those under h: are private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ The products that pair the elements of two tensors, and the sums</span>
+<span class="c-doc">⍝│ that contract axes away. Tensors are X_eTaL arrays; axes count from</span>
+<span class="c-doc">⍝│ 1. Every function checks the lengths it pairs and stops with an</span>
+<span class="c-doc">⍝│ error naming both shapes (shape-mismatch, length-mismatch, rank,</span>
+<span class="c-doc">⍝│ axis). Uses the Tensor library for shapes and axis moves.</span>
+
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+
+<span class="c-heading">⍝━━ Messages</span>
+
+<span class="c-doc">⍝│ The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.</span>
+<a class="def" id="h-s_hown" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> ← { s → <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> s ? <span class="c-string">&quot;(scalar)&quot;</span>◆ <span class="c-builtin">f̲ormat</span> s }
+
+<span class="c-doc">⍝│ &quot;shapes A and B&quot;, for a message about two tensors.</span>
+<a class="def" id="h-b_oth" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> ← { a b → <span class="c-string">&quot;shapes &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> b }
+
+<span class="c-doc">⍝│ The axes ax (one number or a vector) of a rank-r tensor, as a</span>
+<span class="c-doc">⍝│ vector: each from 1 to r, none twice; axis otherwise.</span>
+<a class="def" id="h-a_xesOk" href="#h-a_xesOk"><span class="c-libfunc">ʰa̲xesOk</span></a> ← { r ax →
+  q ← <span class="c-builtin">r̲avel</span> ax
+  (<span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> (q <span class="c-symbol">≥</span> <span class="c-number">1</span>) <span class="c-symbol">∧</span> q <span class="c-symbol">≤</span> r) <span class="c-symbol">∧</span> (<span class="c-builtin">t̲ally</span> q) <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">u̲nique</span> q ? q
+  <span class="c-string">&quot;axis&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;axes &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> q) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; of a rank-&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> r) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; tensor: each axis once, from 1 to &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> r
+}
+
+<span class="c-doc">⍝│ The axes 1 to r that are not among q, in order.</span>
+<a class="def" id="h-o_thers" href="#h-o_thers"><span class="c-libfunc">ʰo̲thers</span></a> ← { r q → (<span class="c-builtin">n̲ot</span> (<span class="c-builtin">r̲ange</span> r) <span class="c-builtin">m̲ember?</span> q) <span class="c-builtin">r̲eplicate</span> <span class="c-builtin">r̲ange</span> r }
+
+<span class="c-heading">⍝━━ Products</span>
+
+<span class="c-doc">⍝│ a h_adamard b: the elementwise product of two tensors of one shape</span>
+<span class="c-doc">⍝│ (the Hadamard product); shape-mismatch otherwise, never broadcast.</span>
+<a class="def" id="h_adamard" href="#h_adamard"><span class="c-libfunc">ˡh̲adamard</span></a> ← { a b → a <span class="c-symbol">×</span> a <a class="xref" href="lib-Tensor-source.html#r_equireSame"><span class="c-libfunc">ᵗⁿr̲equireSame</span></a> b }
+
+<span class="c-doc">⍝│ a d_ot b: the dot product of two vectors of one length, a rank-0</span>
+<span class="c-doc">⍝│ tensor: the sum of their elementwise product.</span>
+<a class="def" id="d_ot" href="#d_ot"><span class="c-libfunc">ˡd̲ot</span></a> ← { a b →
+  (<span class="c-number">1</span> <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> a) <span class="c-symbol">∨</span> <span class="c-number">1</span> <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> b ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;d_ot takes two vectors, got &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  (<span class="c-builtin">t̲ally</span> a) <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> b ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;contracted lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> a) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> b) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> a <span class="c-symbol">×</span> b
+}
+
+<span class="c-doc">⍝│ a o_uter b: every element of a times every element of b; its shape</span>
+<span class="c-doc">⍝│ is a's shape then b's.</span>
+<a class="def" id="o_uter" href="#o_uter"><span class="c-libfunc">ˡo̲uter</span></a> ← { a b → a <span class="c-symbol">'×</span> <span class="c-builtin">t̲able</span> b }
+
+<span class="c-doc">⍝│ a m_atmul b: the matrix product of an n by k and a k by m matrix,</span>
+<span class="c-doc">⍝│ n by m: each row of a with each column of b. The inner lengths must</span>
+<span class="c-doc">⍝│ match (the research's &quot;contracted lengths 3 and 5 differ&quot;).</span>
+<a class="def" id="m_atmul" href="#m_atmul"><span class="c-libfunc">ˡm̲atmul</span></a> ← { a b →
+  (<span class="c-number">2</span> <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> a) <span class="c-symbol">∨</span> <span class="c-number">2</span> <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> b ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;m_atmul takes two matrices, got &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  k ← <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">s̲hape</span> a
+  j ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">s̲hape</span> b
+  k <span class="c-symbol">=</span> j ? a <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> b
+  <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;contracted lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> k) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> j) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+}
+
+<span class="c-doc">⍝│ a b_atchMatmul b: the matrix product of each pair of matrices along</span>
+<span class="c-doc">⍝│ the leading (batch) axes, which must be equal: 8 2 3 with 8 3 4</span>
+<span class="c-doc">⍝│ gives 8 2 4 (PyTorch bmm and matmul, without broadcasting the batch</span>
+<span class="c-doc">⍝│ axes). Computed as the sum over k of a[..., i, k, *] * b[..., *, k, j],</span>
+<span class="c-doc">⍝│ each side broadcast explicitly over the axis it lacks.</span>
+<a class="def" id="b_atchMatmul" href="#b_atchMatmul"><span class="c-libfunc">ˡb̲atchMatmul</span></a> ← { a b →
+  sa ← <span class="c-builtin">s̲hape</span> a
+  sb ← <span class="c-builtin">s̲hape</span> b
+  ((<span class="c-builtin">t̲ally</span> sa) <span class="c-symbol">&lt;</span> <span class="c-number">2</span>) <span class="c-symbol">∨</span> (<span class="c-builtin">t̲ally</span> sb) <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> sa ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;b_atchMatmul takes two tensors of one rank, 2 or more, got &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  t ← <span class="c-number">-2</span> <span class="c-builtin">d̲rop</span> sa
+  <span class="c-builtin">n̲ot</span> t <span class="c-builtin">m̲atch</span> <span class="c-number">-2</span> <span class="c-builtin">d̲rop</span> sb ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;batch shapes &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> t) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-number">-2</span> <span class="c-builtin">d̲rop</span> sb) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  (<span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> sa) <span class="c-symbol">≠</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sb ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;contracted lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> sa) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sb) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  n ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> t
+  z ← n <span class="c-builtin">c̲at</span> (<span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sa) <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> sb
+  x ← z <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> (n <span class="c-builtin">c̲at</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sa) <span class="c-builtin">r̲eshape</span> a
+  y ← z <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> (n <span class="c-builtin">c̲at</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sb) <span class="c-builtin">r̲eshape</span> b
+  (t <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲irst</span> <span class="c-number">-2</span> <span class="c-builtin">t̲ake</span> sa) <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲irst</span> <span class="c-number">-1</span> <span class="c-builtin">t̲ake</span> sb) <span class="c-builtin">r̲eshape</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/₃</span> x <span class="c-symbol">×</span> y
+}
+
+<span class="c-heading">⍝━━ Reductions over axes</span>
+
+<span class="c-doc">⍝│ f_ reduced over the axes of t in ax, any order: those axes moved to</span>
+<span class="c-doc">⍝│ the front, joined into one and reduced, the others kept in order.</span>
+<a class="def" id="h-r_educe" href="#h-r_educe"><span class="c-libfunc">ʰr̲educe</span></a> ← { <span class="c-builtin">f̲</span> (ax, t) →
+  r ← <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t
+  q ← r <a class="xref" href="#h-a_xesOk"><span class="c-libfunc">ʰa̲xesOk</span></a> ax
+  o ← r <a class="xref" href="#h-o_thers"><span class="c-libfunc">ʰo̲thers</span></a> q
+  k ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> q <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> t
+  <span class="c-builtin">'f̲</span> <span class="c-builtin">r̲/</span> (k <span class="c-builtin">c̲at</span> o <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> t) <span class="c-builtin">r̲eshape</span> (q <span class="c-builtin">c̲at</span> o) <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> t
+}
+
+<span class="c-doc">⍝│ axes s_umAxes t: t summed over those axes (one or several, any</span>
+<span class="c-doc">⍝│ order; all of them give a rank-0 tensor, none change nothing)</span>
+<span class="c-doc">⍝│ (NumPy sum with a tuple of axes).</span>
+<a class="def" id="s_umAxes" href="#s_umAxes"><span class="c-libfunc">ˡs̲umAxes</span></a> ← { ax t → <span class="c-symbol">'+</span> <a class="xref" href="#h-r_educe"><span class="c-libfunc">ʰr̲educe</span></a> (ax, t) }
+
+<span class="c-doc">⍝│ axes m_axAxes t: the largest element over those axes.</span>
+<a class="def" id="m_axAxes" href="#m_axAxes"><span class="c-libfunc">ˡm̲axAxes</span></a> ← { ax t → <span class="c-builtin">'m̲ax</span> <a class="xref" href="#h-r_educe"><span class="c-libfunc">ʰr̲educe</span></a> (ax, t) }
+
+<span class="c-doc">⍝│ axes m_inAxes t: the smallest element over those axes.</span>
+<a class="def" id="m_inAxes" href="#m_inAxes"><span class="c-libfunc">ˡm̲inAxes</span></a> ← { ax t → <span class="c-builtin">'m̲in</span> <a class="xref" href="#h-r_educe"><span class="c-libfunc">ʰr̲educe</span></a> (ax, t) }
+
+<span class="c-doc">⍝│ axes m_eanAxes t: the mean over those axes, a Float.</span>
+<a class="def" id="m_eanAxes" href="#m_eanAxes"><span class="c-libfunc">ˡm̲eanAxes</span></a> ← { ax t →
+  q ← (<a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> t) <a class="xref" href="#h-a_xesOk"><span class="c-libfunc">ʰa̲xesOk</span></a> ax
+  (<span class="c-builtin">f̲loat</span> ax <a class="xref" href="#s_umAxes"><span class="c-libfunc">ˡs̲umAxes</span></a> t) <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> q <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> t
+}
+
+<span class="c-heading">⍝━━ Contraction</span>
+
+<span class="c-doc">⍝│ (axesA, axesB) c_ontract (a, b): the sum over each pair of axes, an</span>
+<span class="c-doc">⍝│ axis of a with the matching axis of b, of the products of their</span>
+<span class="c-doc">⍝│ elements (NumPy tensordot with two axis lists): the result's axes are</span>
+<span class="c-doc">⍝│ a's other axes, then b's. No pairs is the outer product; (2, 1) of</span>
+<span class="c-doc">⍝│ two matrices is m_atmul. Computed as one matrix product: a permuted</span>
+<span class="c-doc">⍝│ to (its other axes, the paired axes) and flattened to a matrix, b to</span>
+<span class="c-doc">⍝│ (the paired axes, its other axes).</span>
+<a class="def" id="c_ontract" href="#c_ontract"><span class="c-libfunc">ˡc̲ontract</span></a> ← { (xa, xb) (a, b) →
+  (<span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> xa) <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> xb ? <span class="c-string">&quot;length-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;c_ontract pairs axes, one of a with one of b: got &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> xa) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">r̲avel</span> xb
+  sa ← <span class="c-builtin">s̲hape</span> a
+  sb ← <span class="c-builtin">s̲hape</span> b
+  p ← (<span class="c-builtin">t̲ally</span> sa) <a class="xref" href="#h-a_xesOk"><span class="c-libfunc">ʰa̲xesOk</span></a> xa
+  q ← (<span class="c-builtin">t̲ally</span> sb) <a class="xref" href="#h-a_xesOk"><span class="c-libfunc">ʰa̲xesOk</span></a> xb
+  <span class="c-builtin">n̲ot</span> (p <span class="c-builtin">s̲elect</span> sa) <span class="c-builtin">m̲atch</span> q <span class="c-builtin">s̲elect</span> sb ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;contracted lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> p <span class="c-builtin">s̲elect</span> sa) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> q <span class="c-builtin">s̲elect</span> sb) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; differ: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  fa ← (<span class="c-builtin">t̲ally</span> sa) <a class="xref" href="#h-o_thers"><span class="c-libfunc">ʰo̲thers</span></a> p
+  fb ← (<span class="c-builtin">t̲ally</span> sb) <a class="xref" href="#h-o_thers"><span class="c-libfunc">ʰo̲thers</span></a> q
+  k ← <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> p <span class="c-builtin">s̲elect</span> sa
+  x ← ((<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> fa <span class="c-builtin">s̲elect</span> sa) <span class="c-builtin">c̲at</span> k) <span class="c-builtin">r̲eshape</span> (fa <span class="c-builtin">c̲at</span> p) <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> a
+  y ← (k <span class="c-builtin">c̲at</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> fb <span class="c-builtin">s̲elect</span> sb) <span class="c-builtin">r̲eshape</span> (q <span class="c-builtin">c̲at</span> fb) <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> b
+  ((fa <span class="c-builtin">s̲elect</span> sa) <span class="c-builtin">c̲at</span> fb <span class="c-builtin">s̲elect</span> sb) <span class="c-builtin">r̲eshape</span> x <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> y
+}
+
+<span class="c-heading">⍝━━ Einsum</span>
+
+<span class="c-doc">⍝│ The lowercase letters, which name axes in a spec.</span>
+<a class="def" id="h-l_etters" href="#h-l_etters"><span class="c-libfunc">ʰl̲etters</span></a> ← { @ → <span class="c-builtin">⎕U̲CHAR</span> <span class="c-number">97</span> <span class="c-symbol">+</span> <span class="c-builtin">o̲ffsets</span> <span class="c-number">26</span> }
+
+<span class="c-doc">⍝│ The character c in double quotes, for a message.</span>
+<a class="def" id="h-q_uoted" href="#h-q_uoted"><span class="c-libfunc">ʰq̲uoted</span></a> ← { c → (<span class="c-builtin">f̲irst</span> <span class="c-string">&quot;\&quot;&quot;</span>) <span class="c-builtin">c̲at</span> c <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;\&quot;&quot;</span> }
+
+<span class="c-doc">⍝│ Where &quot;-&gt;&quot; starts in the spec s (none, one, or more positions).</span>
+<a class="def" id="h-a_rrows" href="#h-a_rrows"><span class="c-libfunc">ʰa̲rrows</span></a> ← { s → <span class="c-builtin">w̲here</span> (<span class="c-number">-1</span> <span class="c-builtin">d̲rop</span> s <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;-&quot;</span>) <span class="c-symbol">∧</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> s <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;&gt;&quot;</span> }
+
+<span class="c-doc">⍝│ s_pecProblem spec: &quot;&quot; for a well-formed einsum spec, else what is</span>
+<span class="c-doc">⍝│ wrong with it, found from the text alone: one or two terms of</span>
+<span class="c-doc">⍝│ lowercase letters, a comma between them, &quot;-&gt;&quot;, the output's letters,</span>
+<span class="c-doc">⍝│ each in some term and none twice. The e_insum&lt; macro rejects a spec</span>
+<span class="c-doc">⍝│ with it when the program is compiled; e_insum1 and e_insum2 when</span>
+<span class="c-doc">⍝│ they run.</span>
+<a class="def" id="s_pecProblem" href="#s_pecProblem"><span class="c-libfunc">ˡs̲pecProblem</span></a> ← { s →
+  p ← <a class="xref" href="#h-a_rrows"><span class="c-libfunc">ʰa̲rrows</span></a> s
+  <span class="c-number">0</span> <span class="c-symbol">=</span> <span class="c-builtin">t̲ally</span> p ? <span class="c-string">&quot;a spec gives its output after -&gt;, like ij,jk-&gt;ik: got &quot;</span> <span class="c-builtin">c̲at</span> s
+  <span class="c-number">1</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> p ? <span class="c-string">&quot;a spec has one -&gt;, got &quot;</span> <span class="c-builtin">c̲at</span> s
+  l ← (<span class="c-number">-1</span> <span class="c-symbol">+</span> <span class="c-builtin">f̲irst</span> p) <span class="c-builtin">t̲ake</span> s
+  o ← (<span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">f̲irst</span> p) <span class="c-builtin">d̲rop</span> s
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> <span class="c-builtin">n̲ot</span> l <span class="c-builtin">m̲ember?</span> (<a class="xref" href="#h-l_etters"><span class="c-libfunc">ʰl̲etters</span></a> @) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,&quot;</span> ? <span class="c-string">&quot;only lowercase letters name axes, and a comma parts two terms: got &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-q_uoted"><span class="c-libfunc">ʰq̲uoted</span></a> <span class="c-builtin">f̲irst</span> (<span class="c-builtin">n̲ot</span> l <span class="c-builtin">m̲ember?</span> (<a class="xref" href="#h-l_etters"><span class="c-libfunc">ʰl̲etters</span></a> @) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,&quot;</span>) <span class="c-builtin">r̲eplicate</span> l) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; in &quot;</span> <span class="c-builtin">c̲at</span> s
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> <span class="c-builtin">n̲ot</span> o <span class="c-builtin">m̲ember?</span> <a class="xref" href="#h-l_etters"><span class="c-libfunc">ʰl̲etters</span></a> @ ? <span class="c-string">&quot;only lowercase letters name the output's axes: got &quot;</span> <span class="c-builtin">c̲at</span> (<a class="xref" href="#h-q_uoted"><span class="c-libfunc">ʰq̲uoted</span></a> <span class="c-builtin">f̲irst</span> (<span class="c-builtin">n̲ot</span> o <span class="c-builtin">m̲ember?</span> <a class="xref" href="#h-l_etters"><span class="c-libfunc">ʰl̲etters</span></a> @) <span class="c-builtin">r̲eplicate</span> o) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; in &quot;</span> <span class="c-builtin">c̲at</span> s
+  <span class="c-number">2</span> <span class="c-symbol">&lt;</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> l <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;,&quot;</span> ? <span class="c-string">&quot;one or two terms before -&gt;, got &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> l <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;,&quot;</span>) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; in &quot;</span> <span class="c-builtin">c̲at</span> s
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> <span class="c-builtin">n̲ot</span> o <span class="c-builtin">m̲ember?</span> l ? <span class="c-string">&quot;output letter &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲irst</span> (<span class="c-builtin">n̲ot</span> o <span class="c-builtin">m̲ember?</span> l) <span class="c-builtin">r̲eplicate</span> o) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; is in no term of &quot;</span> <span class="c-builtin">c̲at</span> s
+  (<span class="c-builtin">t̲ally</span> o) <span class="c-symbol">≠</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">u̲nique</span> o ? <span class="c-string">&quot;an output letter is written twice in &quot;</span> <span class="c-builtin">c̲at</span> s
+  <span class="c-string">&quot;&quot;</span>
+}
+
+<span class="c-doc">⍝│ The parts of a well-formed spec: (first term, second term or &quot;&quot;,</span>
+<span class="c-doc">⍝│ output, number of terms).</span>
+<a class="def" id="h-p_arts" href="#h-p_arts"><span class="c-libfunc">ʰp̲arts</span></a> ← { s →
+  k ← <span class="c-builtin">f̲irst</span> <a class="xref" href="#h-a_rrows"><span class="c-libfunc">ʰa̲rrows</span></a> s
+  l ← (k <span class="c-symbol">−</span> <span class="c-number">1</span>) <span class="c-builtin">t̲ake</span> s
+  c ← <span class="c-builtin">w̲here</span> l <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;,&quot;</span>
+  x ← (<span class="c-number">-1</span> <span class="c-symbol">+</span> <span class="c-builtin">f̲irst</span> c <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> l) <span class="c-builtin">t̲ake</span> l
+  ((x, (<span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> x) <span class="c-builtin">d̲rop</span> l), (k <span class="c-symbol">+</span> <span class="c-number">1</span>) <span class="c-builtin">d̲rop</span> s, <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> c)
+}
+
+<span class="c-doc">⍝│ The row-major strides of the shape s; none for a scalar.</span>
+<a class="def" id="h-s_trides" href="#h-s_trides"><span class="c-libfunc">ʰs̲trides</span></a> ← { s → (<span class="c-builtin">n̲eg</span> <span class="c-builtin">t̲ally</span> s) <span class="c-builtin">t̲ake</span> (<span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲ev</span> <span class="c-symbol">'×</span> <span class="c-builtin">s̲\</span> <span class="c-builtin">r̲ev</span> s) <span class="c-builtin">c̲at</span> <span class="c-number">1</span> }
+
+<span class="c-doc">⍝│ spec e_insum2 (a, b): Einstein summation of two tensors (NumPy and</span>
+<span class="c-doc">⍝│ PyTorch einsum with an explicit output): each letter names an axis,</span>
+<span class="c-doc">⍝│ a letter in both terms pairs those axes, a letter not in the output</span>
+<span class="c-doc">⍝│ is summed, and the output's letters give its axes in their order.</span>
+<span class="c-doc">⍝│ &quot;ij,jk-&gt;ik&quot; is m_atmul, &quot;i,i-&gt;&quot; d_ot, &quot;i,j-&gt;ij&quot; o_uter, &quot;bij,bjk-&gt;bik&quot;</span>
+<span class="c-doc">⍝│ b_atchMatmul. Computed over the grid of every letter's index: each</span>
+<span class="c-doc">⍝│ operand's elements gathered by their letters' indexes (a letter</span>
+<span class="c-doc">⍝│ repeated in a term reads its diagonal), multiplied, and summed over</span>
+<span class="c-doc">⍝│ the letters not in the output. A malformed spec is bad-einsum (the</span>
+<span class="c-doc">⍝│ e_insum&lt; macro finds it at compile time instead); a letter whose</span>
+<span class="c-doc">⍝│ lengths differ is shape-mismatch, a term with other than its</span>
+<span class="c-doc">⍝│ operand's rank in letters rank.</span>
+<a class="def" id="e_insum2" href="#e_insum2"><span class="c-libfunc">ˡe̲insum2</span></a> ← { s (a, b) →
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <a class="xref" href="#s_pecProblem"><span class="c-libfunc">ˡs̲pecProblem</span></a> s ? <span class="c-string">&quot;bad-einsum&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <a class="xref" href="#s_pecProblem"><span class="c-libfunc">ˡs̲pecProblem</span></a> s
+  ((x, y), o, n) ← <a class="xref" href="#h-p_arts"><span class="c-libfunc">ʰp̲arts</span></a> s
+  <span class="c-number">2</span> <span class="c-symbol">≠</span> n ? <span class="c-string">&quot;bad-einsum&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;e_insum2 takes a spec with two terms, like ij,jk-&gt;ik: got &quot;</span> <span class="c-builtin">c̲at</span> s
+  (<span class="c-builtin">t̲ally</span> x) <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> a ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;term &quot;</span> <span class="c-builtin">c̲at</span> x <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> x) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; letters for a tensor of shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> a
+  (<span class="c-builtin">t̲ally</span> y) <span class="c-symbol">≠</span> <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> b ? <span class="c-string">&quot;rank&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;term &quot;</span> <span class="c-builtin">c̲at</span> y <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> y) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; letters for a tensor of shape &quot;</span> <span class="c-builtin">c̲at</span> <a class="xref" href="#h-s_hown"><span class="c-libfunc">ʰs̲hown</span></a> <span class="c-builtin">s̲hape</span> b
+  L ← <span class="c-builtin">u̲nique</span> x <span class="c-builtin">c̲at</span> y
+  P ← L <span class="c-builtin">i̲ndexOf</span> x <span class="c-builtin">c̲at</span> y
+  V ← (<span class="c-builtin">s̲hape</span> a) <span class="c-builtin">c̲at</span> <span class="c-builtin">s̲hape</span> b
+  len ← (P <span class="c-builtin">i̲ndexOf</span> <span class="c-builtin">r̲ange</span> <span class="c-builtin">t̲ally</span> L) <span class="c-builtin">s̲elect</span> V
+  bad ← <span class="c-builtin">w̲here</span> V <span class="c-symbol">≠</span> P <span class="c-builtin">s̲elect</span> len
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> bad ? <span class="c-string">&quot;shape-mismatch&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;letter &quot;</span> <span class="c-builtin">c̲at</span> ((<span class="c-builtin">f̲irst</span> bad) <span class="c-builtin">s̲elect</span> x <span class="c-builtin">c̲at</span> y) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; has lengths &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> (<span class="c-builtin">f̲irst</span> bad) <span class="c-builtin">s̲elect</span> P <span class="c-builtin">s̲elect</span> len) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; and &quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> (<span class="c-builtin">f̲irst</span> bad) <span class="c-builtin">s̲elect</span> V) <span class="c-builtin">c̲at</span> <span class="c-string">&quot;: &quot;</span> <span class="c-builtin">c̲at</span> a <a class="xref" href="#h-b_oth"><span class="c-libfunc">ʰb̲oth</span></a> b
+  r ← (L <span class="c-builtin">i̲ndexOf</span> o) <span class="c-builtin">c̲at</span> <span class="c-builtin">w̲here</span> <span class="c-builtin">n̲ot</span> L <span class="c-builtin">m̲ember?</span> o
+  g ← r <span class="c-builtin">s̲elect</span> len
+  d ← g <span class="c-builtin">e̲ncode</span> <span class="c-builtin">o̲ffsets</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> g
+  va ← (<span class="c-number">1</span> <span class="c-symbol">+</span> (<a class="xref" href="#h-s_trides"><span class="c-libfunc">ʰs̲trides</span></a> <span class="c-builtin">s̲hape</span> a) <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> (r <span class="c-builtin">i̲ndexOf</span> L <span class="c-builtin">i̲ndexOf</span> x) <span class="c-builtin">s̲elect</span> d) <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲avel</span> a
+  vb ← (<span class="c-number">1</span> <span class="c-symbol">+</span> (<a class="xref" href="#h-s_trides"><span class="c-libfunc">ʰs̲trides</span></a> <span class="c-builtin">s̲hape</span> b) <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> (r <span class="c-builtin">i̲ndexOf</span> L <span class="c-builtin">i̲ndexOf</span> y) <span class="c-builtin">s̲elect</span> d) <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲avel</span> b
+  k ← <span class="c-builtin">t̲ally</span> o
+  (k <span class="c-builtin">t̲ake</span> g) <span class="c-builtin">r̲eshape</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/₂</span> ((<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> k <span class="c-builtin">t̲ake</span> g) <span class="c-builtin">c̲at</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> k <span class="c-builtin">d̲rop</span> g) <span class="c-builtin">r̲eshape</span> va <span class="c-symbol">×</span> vb
+}
+
+<span class="c-doc">⍝│ spec e_insum1 t: Einstein summation of one tensor: &quot;ii-&gt;&quot; is the</span>
+<span class="c-doc">⍝│ trace, &quot;ii-&gt;i&quot; the diagonal, &quot;ij-&gt;ji&quot; the transpose, &quot;ij-&gt;j&quot; the sum</span>
+<span class="c-doc">⍝│ of the rows, &quot;ijk-&gt;&quot; the sum of all. Computed as e_insum2 with a</span>
+<span class="c-doc">⍝│ second operand of rank 0, the number 1.</span>
+<a class="def" id="e_insum1" href="#e_insum1"><span class="c-libfunc">ˡe̲insum1</span></a> ← { s t →
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <a class="xref" href="#s_pecProblem"><span class="c-libfunc">ˡs̲pecProblem</span></a> s ? <span class="c-string">&quot;bad-einsum&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <a class="xref" href="#s_pecProblem"><span class="c-libfunc">ˡs̲pecProblem</span></a> s
+  ((x, y), o, n) ← <a class="xref" href="#h-p_arts"><span class="c-libfunc">ʰp̲arts</span></a> s
+  <span class="c-number">1</span> <span class="c-symbol">≠</span> n ? <span class="c-string">&quot;bad-einsum&quot;</span> <span class="c-builtin">⎕S̲IGNAL</span> <span class="c-string">&quot;e_insum1 takes a spec with one term, like ij-&gt;ji: got &quot;</span> <span class="c-builtin">c̲at</span> s
+  (x <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,-&gt;&quot;</span> <span class="c-builtin">c̲at</span> o) <a class="xref" href="#e_insum2"><span class="c-libfunc">ˡe̲insum2</span></a> (t, <span class="c-number">1</span>)
+}</code></pre>
+<details><summary>Contract.xtl as typed (ASCII)</summary><pre><code>## Contract: tensor products and contractions: dot, outer, matmul, batched matmul, sums over axes, tensordot, einsum.
+## Import it with an alias of your choice: &quot;ct:&quot; u_se&lt; &quot;Contract&quot;.
+## Put libs/Contract/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Contract/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## The products that pair the elements of two tensors, and the sums
+## that contract axes away. Tensors are X_eTaL arrays; axes count from
+## 1. Every function checks the lengths it pairs and stops with an
+## error naming both shapes (shape-mismatch, length-mismatch, rank,
+## axis). Uses the Tensor library for shapes and axis moves.
+
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+
+### Messages
+
+## The text of a shape for a message: its lengths, or &quot;(scalar)&quot;.
+h:s_hown := { s -&gt; 0 = t_ally s ? &quot;(scalar)&quot;; f_ormat s }
+
+## &quot;shapes A and B&quot;, for a message about two tensors.
+h:b_oth := { a b -&gt; &quot;shapes &quot; c_at (h:s_hown s_hape a) c_at &quot; and &quot; c_at h:s_hown s_hape b }
+
+## The axes ax (one number or a vector) of a rank-r tensor, as a
+## vector: each from 1 to r, none twice; axis otherwise.
+h:a_xesOk := { r ax -&gt;
+  q := r_avel ax
+  (&#x27;&amp; r_/ (q &gt;= 1) &amp; q &lt;= r) &amp; (t_ally q) = t_ally u_nique q ? q
+  &quot;axis&quot; []S_IGNAL &quot;axes &quot; c_at (f_ormat q) c_at &quot; of a rank-&quot; c_at (f_ormat r) c_at &quot; tensor: each axis once, from 1 to &quot; c_at f_ormat r
+}
+
+## The axes 1 to r that are not among q, in order.
+h:o_thers := { r q -&gt; (n_ot (r_ange r) m_ember? q) r_eplicate r_ange r }
+
+### Products
+
+## a h_adamard b: the elementwise product of two tensors of one shape
+## (the Hadamard product); shape-mismatch otherwise, never broadcast.
+l:h_adamard := { a b -&gt; a * a tn:r_equireSame b }
+
+## a d_ot b: the dot product of two vectors of one length, a rank-0
+## tensor: the sum of their elementwise product.
+l:d_ot := { a b -&gt;
+  (1 != tn:r_ankOf a) | 1 != tn:r_ankOf b ? &quot;rank&quot; []S_IGNAL &quot;d_ot takes two vectors, got &quot; c_at a h:b_oth b
+  (t_ally a) != t_ally b ? &quot;length-mismatch&quot; []S_IGNAL &quot;contracted lengths &quot; c_at (f_ormat t_ally a) c_at &quot; and &quot; c_at (f_ormat t_ally b) c_at &quot; differ: &quot; c_at a h:b_oth b
+  &#x27;+ r_/ a * b
+}
+
+## a o_uter b: every element of a times every element of b; its shape
+## is a&#x27;s shape then b&#x27;s.
+l:o_uter := { a b -&gt; a &#x27;* t_able b }
+
+## a m_atmul b: the matrix product of an n by k and a k by m matrix,
+## n by m: each row of a with each column of b. The inner lengths must
+## match (the research&#x27;s &quot;contracted lengths 3 and 5 differ&quot;).
+l:m_atmul := { a b -&gt;
+  (2 != tn:r_ankOf a) | 2 != tn:r_ankOf b ? &quot;rank&quot; []S_IGNAL &quot;m_atmul takes two matrices, got &quot; c_at a h:b_oth b
+  k := f_irst -1 t_ake s_hape a
+  j := f_irst s_hape b
+  k = j ? a &#x27;+ &#x27;* i_nner b
+  &quot;shape-mismatch&quot; []S_IGNAL &quot;contracted lengths &quot; c_at (f_ormat k) c_at &quot; and &quot; c_at (f_ormat j) c_at &quot; differ: &quot; c_at a h:b_oth b
+}
+
+## a b_atchMatmul b: the matrix product of each pair of matrices along
+## the leading (batch) axes, which must be equal: 8 2 3 with 8 3 4
+## gives 8 2 4 (PyTorch bmm and matmul, without broadcasting the batch
+## axes). Computed as the sum over k of a[..., i, k, *] * b[..., *, k, j],
+## each side broadcast explicitly over the axis it lacks.
+l:b_atchMatmul := { a b -&gt;
+  sa := s_hape a
+  sb := s_hape b
+  ((t_ally sa) &lt; 2) | (t_ally sb) != t_ally sa ? &quot;rank&quot; []S_IGNAL &quot;b_atchMatmul takes two tensors of one rank, 2 or more, got &quot; c_at a h:b_oth b
+  t := -2 d_rop sa
+  n_ot t m_atch -2 d_rop sb ? &quot;shape-mismatch&quot; []S_IGNAL &quot;batch shapes &quot; c_at (h:s_hown t) c_at &quot; and &quot; c_at (h:s_hown -2 d_rop sb) c_at &quot; differ: &quot; c_at a h:b_oth b
+  (f_irst -1 t_ake sa) != f_irst -2 t_ake sb ? &quot;shape-mismatch&quot; []S_IGNAL &quot;contracted lengths &quot; c_at (f_ormat f_irst -1 t_ake sa) c_at &quot; and &quot; c_at (f_ormat f_irst -2 t_ake sb) c_at &quot; differ: &quot; c_at a h:b_oth b
+  n := &#x27;* r_/ t
+  z := n c_at (-2 t_ake sa) c_at f_irst -1 t_ake sb
+  x := z tn:b_roadcastTo 4 tn:i_nsertAxis (n c_at -2 t_ake sa) r_eshape a
+  y := z tn:b_roadcastTo 2 tn:i_nsertAxis (n c_at -2 t_ake sb) r_eshape b
+  (t c_at (f_irst -2 t_ake sa) c_at f_irst -1 t_ake sb) r_eshape &#x27;+ r_/_3 x * y
+}
+
+### Reductions over axes
+
+## f_ reduced over the axes of t in ax, any order: those axes moved to
+## the front, joined into one and reduced, the others kept in order.
+h:r_educe := { f_ (ax, t) -&gt;
+  r := tn:r_ankOf t
+  q := r h:a_xesOk ax
+  o := r h:o_thers q
+  k := &#x27;* r_/ q s_elect s_hape t
+  &#x27;f_ r_/ (k c_at o s_elect s_hape t) r_eshape (q c_at o) tn:p_ermute t
+}
+
+## axes s_umAxes t: t summed over those axes (one or several, any
+## order; all of them give a rank-0 tensor, none change nothing)
+## (NumPy sum with a tuple of axes).
+l:s_umAxes := { ax t -&gt; &#x27;+ h:r_educe (ax, t) }
+
+## axes m_axAxes t: the largest element over those axes.
+l:m_axAxes := { ax t -&gt; &#x27;m_ax h:r_educe (ax, t) }
+
+## axes m_inAxes t: the smallest element over those axes.
+l:m_inAxes := { ax t -&gt; &#x27;m_in h:r_educe (ax, t) }
+
+## axes m_eanAxes t: the mean over those axes, a Float.
+l:m_eanAxes := { ax t -&gt;
+  q := (tn:r_ankOf t) h:a_xesOk ax
+  (f_loat ax l:s_umAxes t) / f_loat &#x27;* r_/ q s_elect s_hape t
+}
+
+### Contraction
+
+## (axesA, axesB) c_ontract (a, b): the sum over each pair of axes, an
+## axis of a with the matching axis of b, of the products of their
+## elements (NumPy tensordot with two axis lists): the result&#x27;s axes are
+## a&#x27;s other axes, then b&#x27;s. No pairs is the outer product; (2, 1) of
+## two matrices is m_atmul. Computed as one matrix product: a permuted
+## to (its other axes, the paired axes) and flattened to a matrix, b to
+## (the paired axes, its other axes).
+l:c_ontract := { (xa, xb) (a, b) -&gt;
+  (t_ally r_avel xa) != t_ally r_avel xb ? &quot;length-mismatch&quot; []S_IGNAL &quot;c_ontract pairs axes, one of a with one of b: got &quot; c_at (f_ormat t_ally r_avel xa) c_at &quot; and &quot; c_at f_ormat t_ally r_avel xb
+  sa := s_hape a
+  sb := s_hape b
+  p := (t_ally sa) h:a_xesOk xa
+  q := (t_ally sb) h:a_xesOk xb
+  n_ot (p s_elect sa) m_atch q s_elect sb ? &quot;shape-mismatch&quot; []S_IGNAL &quot;contracted lengths &quot; c_at (f_ormat p s_elect sa) c_at &quot; and &quot; c_at (f_ormat q s_elect sb) c_at &quot; differ: &quot; c_at a h:b_oth b
+  fa := (t_ally sa) h:o_thers p
+  fb := (t_ally sb) h:o_thers q
+  k := &#x27;* r_/ p s_elect sa
+  x := ((&#x27;* r_/ fa s_elect sa) c_at k) r_eshape (fa c_at p) tn:p_ermute a
+  y := (k c_at &#x27;* r_/ fb s_elect sb) r_eshape (q c_at fb) tn:p_ermute b
+  ((fa s_elect sa) c_at fb s_elect sb) r_eshape x &#x27;+ &#x27;* i_nner y
+}
+
+### Einsum
+
+## The lowercase letters, which name axes in a spec.
+h:l_etters := { @ -&gt; []U_CHAR 97 + o_ffsets 26 }
+
+## The character c in double quotes, for a message.
+h:q_uoted := { c -&gt; (f_irst &quot;\&quot;&quot;) c_at c c_at f_irst &quot;\&quot;&quot; }
+
+## Where &quot;-&gt;&quot; starts in the spec s (none, one, or more positions).
+h:a_rrows := { s -&gt; w_here (-1 d_rop s = f_irst &quot;-&quot;) &amp; 1 d_rop s = f_irst &quot;&gt;&quot; }
+
+## s_pecProblem spec: &quot;&quot; for a well-formed einsum spec, else what is
+## wrong with it, found from the text alone: one or two terms of
+## lowercase letters, a comma between them, &quot;-&gt;&quot;, the output&#x27;s letters,
+## each in some term and none twice. The e_insum&lt; macro rejects a spec
+## with it when the program is compiled; e_insum1 and e_insum2 when
+## they run.
+l:s_pecProblem := { s -&gt;
+  p := h:a_rrows s
+  0 = t_ally p ? &quot;a spec gives its output after -&gt;, like ij,jk-&gt;ik: got &quot; c_at s
+  1 &lt; t_ally p ? &quot;a spec has one -&gt;, got &quot; c_at s
+  l := (-1 + f_irst p) t_ake s
+  o := (1 + f_irst p) d_rop s
+  0 &lt; t_ally w_here n_ot l m_ember? (h:l_etters @) c_at &quot;,&quot; ? &quot;only lowercase letters name axes, and a comma parts two terms: got &quot; c_at (h:q_uoted f_irst (n_ot l m_ember? (h:l_etters @) c_at &quot;,&quot;) r_eplicate l) c_at &quot; in &quot; c_at s
+  0 &lt; t_ally w_here n_ot o m_ember? h:l_etters @ ? &quot;only lowercase letters name the output&#x27;s axes: got &quot; c_at (h:q_uoted f_irst (n_ot o m_ember? h:l_etters @) r_eplicate o) c_at &quot; in &quot; c_at s
+  2 &lt; 1 + t_ally w_here l = f_irst &quot;,&quot; ? &quot;one or two terms before -&gt;, got &quot; c_at (f_ormat 1 + t_ally w_here l = f_irst &quot;,&quot;) c_at &quot; in &quot; c_at s
+  0 &lt; t_ally w_here n_ot o m_ember? l ? &quot;output letter &quot; c_at (f_irst (n_ot o m_ember? l) r_eplicate o) c_at &quot; is in no term of &quot; c_at s
+  (t_ally o) != t_ally u_nique o ? &quot;an output letter is written twice in &quot; c_at s
+  &quot;&quot;
+}
+
+## The parts of a well-formed spec: (first term, second term or &quot;&quot;,
+## output, number of terms).
+h:p_arts := { s -&gt;
+  k := f_irst h:a_rrows s
+  l := (k - 1) t_ake s
+  c := w_here l = f_irst &quot;,&quot;
+  x := (-1 + f_irst c c_at 1 + t_ally l) t_ake l
+  ((x, (1 + t_ally x) d_rop l), (k + 1) d_rop s, 1 + t_ally c)
+}
+
+## The row-major strides of the shape s; none for a scalar.
+h:s_trides := { s -&gt; (n_eg t_ally s) t_ake (1 d_rop r_ev &#x27;* s_\ r_ev s) c_at 1 }
+
+## spec e_insum2 (a, b): Einstein summation of two tensors (NumPy and
+## PyTorch einsum with an explicit output): each letter names an axis,
+## a letter in both terms pairs those axes, a letter not in the output
+## is summed, and the output&#x27;s letters give its axes in their order.
+## &quot;ij,jk-&gt;ik&quot; is m_atmul, &quot;i,i-&gt;&quot; d_ot, &quot;i,j-&gt;ij&quot; o_uter, &quot;bij,bjk-&gt;bik&quot;
+## b_atchMatmul. Computed over the grid of every letter&#x27;s index: each
+## operand&#x27;s elements gathered by their letters&#x27; indexes (a letter
+## repeated in a term reads its diagonal), multiplied, and summed over
+## the letters not in the output. A malformed spec is bad-einsum (the
+## e_insum&lt; macro finds it at compile time instead); a letter whose
+## lengths differ is shape-mismatch, a term with other than its
+## operand&#x27;s rank in letters rank.
+l:e_insum2 := { s (a, b) -&gt;
+  0 &lt; t_ally l:s_pecProblem s ? &quot;bad-einsum&quot; []S_IGNAL l:s_pecProblem s
+  ((x, y), o, n) := h:p_arts s
+  2 != n ? &quot;bad-einsum&quot; []S_IGNAL &quot;e_insum2 takes a spec with two terms, like ij,jk-&gt;ik: got &quot; c_at s
+  (t_ally x) != tn:r_ankOf a ? &quot;rank&quot; []S_IGNAL &quot;term &quot; c_at x c_at &quot; has &quot; c_at (f_ormat t_ally x) c_at &quot; letters for a tensor of shape &quot; c_at h:s_hown s_hape a
+  (t_ally y) != tn:r_ankOf b ? &quot;rank&quot; []S_IGNAL &quot;term &quot; c_at y c_at &quot; has &quot; c_at (f_ormat t_ally y) c_at &quot; letters for a tensor of shape &quot; c_at h:s_hown s_hape b
+  L := u_nique x c_at y
+  P := L i_ndexOf x c_at y
+  V := (s_hape a) c_at s_hape b
+  len := (P i_ndexOf r_ange t_ally L) s_elect V
+  bad := w_here V != P s_elect len
+  0 &lt; t_ally bad ? &quot;shape-mismatch&quot; []S_IGNAL &quot;letter &quot; c_at ((f_irst bad) s_elect x c_at y) c_at &quot; has lengths &quot; c_at (f_ormat (f_irst bad) s_elect P s_elect len) c_at &quot; and &quot; c_at (f_ormat (f_irst bad) s_elect V) c_at &quot;: &quot; c_at a h:b_oth b
+  r := (L i_ndexOf o) c_at w_here n_ot L m_ember? o
+  g := r s_elect len
+  d := g e_ncode o_ffsets &#x27;* r_/ g
+  va := (1 + (h:s_trides s_hape a) &#x27;+ &#x27;* i_nner (r i_ndexOf L i_ndexOf x) s_elect d) s_elect r_avel a
+  vb := (1 + (h:s_trides s_hape b) &#x27;+ &#x27;* i_nner (r i_ndexOf L i_ndexOf y) s_elect d) s_elect r_avel b
+  k := t_ally o
+  (k t_ake g) r_eshape &#x27;+ r_/_2 ((&#x27;* r_/ k t_ake g) c_at &#x27;* r_/ k d_rop g) r_eshape va * vb
+}
+
+## spec e_insum1 t: Einstein summation of one tensor: &quot;ii-&gt;&quot; is the
+## trace, &quot;ii-&gt;i&quot; the diagonal, &quot;ij-&gt;ji&quot; the transpose, &quot;ij-&gt;j&quot; the sum
+## of the rows, &quot;ijk-&gt;&quot; the sum of all. Computed as e_insum2 with a
+## second operand of rank 0, the number 1.
+l:e_insum1 := { s t -&gt;
+  0 &lt; t_ally l:s_pecProblem s ? &quot;bad-einsum&quot; []S_IGNAL l:s_pecProblem s
+  ((x, y), o, n) := h:p_arts s
+  1 != n ? &quot;bad-einsum&quot; []S_IGNAL &quot;e_insum1 takes a spec with one term, like ij-&gt;ji: got &quot; c_at s
+  (x c_at &quot;,-&gt;&quot; c_at o) l:e_insum2 (t, 1)
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Contract/src/Contract.xtl">libs/Contract/src/Contract.xtl</a> on GitHub</p><h2 id="Contract.xtlm">Contract.xtlm</h2>
+<pre><code><span class="c-doc">⍝│ Contract: its macro library -- e_insum&lt;, an einsum spec checked when the program is compiled.</span>
+<span class="c-doc">⍝│ Imported with the functions, under one alias: &quot;ct:&quot; u_se&lt; &quot;Contract&quot;.</span>
+<span class="c-doc">⍝│ A macro is a function from the source text written left and right of</span>
+<span class="c-doc">⍝│ its call to the source that replaces the call, run before the program</span>
+<span class="c-doc">⍝│ is compiled (X_eTaL MC10). Names with m: are macros; those under h: are</span>
+<span class="c-doc">⍝│ private to this file.</span>
+<span class="c-doc">⍝│</span>
+<span class="c-doc">⍝│ Why a macro (docs/plan.md T13; X_eTaL-libraries' macro rule 2, an</span>
+<span class="c-doc">⍝│ embedded notation checked at compile time): a malformed spec stops</span>
+<span class="c-doc">⍝│ the compiler at the spec itself, even in code that never runs, where</span>
+<span class="c-doc">⍝│ the functions e_insum1 and e_insum2 would find it only when called;</span>
+<span class="c-doc">⍝│ and the spec's number of terms picks which of the two the call</span>
+<span class="c-doc">⍝│ becomes, which no function can do. Shapes are still checked when the</span>
+<span class="c-doc">⍝│ program runs, by the function the call becomes.</span>
+
+<span class="c-string">&quot;cc:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract.xtl&quot;</span>                    <span class="c-comment">⍝ this library's functions, by path (MC23)</span>
+
+<span class="c-doc">⍝│ The number of terms in a well-formed spec: 1, or 2 with a comma.</span>
+<a class="def" id="macros-h-t_erms" href="#macros-h-t_erms"><span class="c-libfunc">ʰt̲erms</span></a> ← { s → <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">w̲here</span> s <span class="c-symbol">=</span> <span class="c-builtin">f̲irst</span> <span class="c-string">&quot;,&quot;</span> }
+
+<span class="c-doc">⍝│ &quot;spec&quot; ct:e_insum&lt; c&quot;(a, b)&quot;: the spec checked by ct:s_pecProblem when</span>
+<span class="c-doc">⍝│ the program is compiled -- a malformed one stops the compiler at the</span>
+<span class="c-doc">⍝│ spec, error[bad-einsum] -- then written as &quot;spec&quot; ct:e_insum1 (a)</span>
+<span class="c-doc">⍝│ for a spec with one term, &quot;spec&quot; ct:e_insum2 ((a, b)) for two. The</span>
+<span class="c-doc">⍝│ right side is the operands as code, a code string: one tensor, or a</span>
+<span class="c-doc">⍝│ tuple of two.</span>
+<span class="c-doc">⍝│ takes: text code</span>
+<a class="def" id="e_insum-macro" href="#e_insum-macro"><span class="c-macro">ᵐe̲insum&lt;</span></a> ← { s c →
+  <span class="c-number">0</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">t̲ally</span> <a class="xref" href="lib-Contract-source.html#s_pecProblem"><span class="c-libfunc">ᶜᶜs̲pecProblem</span></a> s ? <span class="c-string">&quot;bad-einsum left&quot;</span> <span class="c-builtin">⎕R̲EJECT</span> <a class="xref" href="lib-Contract-source.html#s_pecProblem"><span class="c-libfunc">ᶜᶜs̲pecProblem</span></a> s
+  (<span class="c-builtin">f̲irst</span> <span class="c-string">&quot;\&quot;&quot;</span>) <span class="c-builtin">c̲at</span> s <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲irst</span> <span class="c-string">&quot;\&quot;&quot;</span>) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; m:e_insum&quot;</span> <span class="c-builtin">c̲at</span> (<span class="c-builtin">f̲ormat</span> <a class="xref" href="#macros-h-t_erms"><span class="c-libfunc">ʰt̲erms</span></a> s) <span class="c-builtin">c̲at</span> <span class="c-string">&quot; (&quot;</span> <span class="c-builtin">c̲at</span> c <span class="c-builtin">c̲at</span> <span class="c-string">&quot;)&quot;</span>
+}</code></pre>
+<details><summary>Contract.xtlm as typed (ASCII)</summary><pre><code>## Contract: its macro library -- e_insum&lt;, an einsum spec checked when the program is compiled.
+## Imported with the functions, under one alias: &quot;ct:&quot; u_se&lt; &quot;Contract&quot;.
+## A macro is a function from the source text written left and right of
+## its call to the source that replaces the call, run before the program
+## is compiled (X_eTaL MC10). Names with m: are macros; those under h: are
+## private to this file.
+##
+## Why a macro (docs/plan.md T13; X_eTaL-libraries&#x27; macro rule 2, an
+## embedded notation checked at compile time): a malformed spec stops
+## the compiler at the spec itself, even in code that never runs, where
+## the functions e_insum1 and e_insum2 would find it only when called;
+## and the spec&#x27;s number of terms picks which of the two the call
+## becomes, which no function can do. Shapes are still checked when the
+## program runs, by the function the call becomes.
+
+&quot;cc:&quot; u_se&lt; &quot;Contract.xtl&quot;                   # this library&#x27;s functions, by path (MC23)
+
+## The number of terms in a well-formed spec: 1, or 2 with a comma.
+h:t_erms := { s -&gt; 1 + t_ally w_here s = f_irst &quot;,&quot; }
+
+## &quot;spec&quot; ct:e_insum&lt; c&quot;(a, b)&quot;: the spec checked by ct:s_pecProblem when
+## the program is compiled -- a malformed one stops the compiler at the
+## spec, error[bad-einsum] -- then written as &quot;spec&quot; ct:e_insum1 (a)
+## for a spec with one term, &quot;spec&quot; ct:e_insum2 ((a, b)) for two. The
+## right side is the operands as code, a code string: one tensor, or a
+## tuple of two.
+## takes: text code
+m:e_insum&lt; := { s c -&gt;
+  0 &lt; t_ally cc:s_pecProblem s ? &quot;bad-einsum left&quot; []R_EJECT cc:s_pecProblem s
+  (f_irst &quot;\&quot;&quot;) c_at s c_at (f_irst &quot;\&quot;&quot;) c_at &quot; m:e_insum&quot; c_at (f_ormat h:t_erms s) c_at &quot; (&quot; c_at c c_at &quot;)&quot;
+}</code></pre></details>
+<p><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Contract/src/Contract.xtlm">libs/Contract/src/Contract.xtlm</a> on GitHub</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

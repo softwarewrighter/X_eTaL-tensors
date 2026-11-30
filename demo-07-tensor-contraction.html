@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07. Contraction - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>07. Contraction</h1>
+<p>The dot product, the outer product and matrix multiplication are one idea, multiplying along paired axes and summing them away; einsum names the axes with letters, and its spec is checked when the program is compiled.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 07. Contraction: the dot product, the outer product and matrix</span>
+<span class="c-comment">⍝ multiplication are one idea, multiplying along paired axes and</span>
+<span class="c-comment">⍝ summing them away; einsum names the axes with letters, and its spec</span>
+<span class="c-comment">⍝ is checked when the program is compiled. Run with &quot;just demos 07&quot;.</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+u ← <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span>
+v ← <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+a ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+b ← <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">1</span> <span class="c-number">1</span>
+<span class="c-heading">⍝━━ Dot: [3],[3] -&gt; [], outer: [3],[3] -&gt; [3,3], matmul: [2,3],[3,2] -&gt; [2,2]</span>
+u <a class="xref" href="lib-Contract-source.html#d_ot"><span class="c-libfunc">ᶜᵗd̲ot</span></a> v
+u <a class="xref" href="lib-Contract-source.html#o_uter"><span class="c-libfunc">ᶜᵗo̲uter</span></a> v
+a <a class="xref" href="lib-Contract-source.html#m_atmul"><span class="c-libfunc">ᶜᵗm̲atmul</span></a> b
+<span class="c-heading">⍝━━ The same three in Einstein notation</span>
+<span class="c-string">&quot;i,i-&gt;&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(u, v)<span class="c-string">&quot;</span>
+<span class="c-string">&quot;i,j-&gt;ij&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(u, v)<span class="c-string">&quot;</span>
+<span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(a, b)<span class="c-string">&quot;</span>
+<span class="c-heading">⍝━━ Contraction of any axis pairs (tensordot): axis 2 of a with axis 1 of b is matmul</span>
+(<span class="c-number">2</span>, <span class="c-number">1</span>) <a class="xref" href="lib-Contract-source.html#c_ontract"><span class="c-libfunc">ᶜᵗc̲ontract</span></a> (a, b)</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>32
+ 4  5  6
+ 8 10 12
+12 15 18
+ 4  5
+10 11
+32
+ 4  5  6
+ 8 10 12
+12 15 18
+ 4  5
+10 11
+ 4  5
+10 11</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 07. Contraction: the dot product, the outer product and matrix
+# multiplication are one idea, multiplying along paired axes and
+# summing them away; einsum names the axes with letters, and its spec
+# is checked when the program is compiled. Run with &quot;just demos 07&quot;.
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+u := 1 2 3
+v := 4 5 6
+a := 2 3 r_eshape 1 2 3 4 5 6
+b := 3 2 r_eshape 1 0 0 1 1 1
+### Dot: [3],[3] -&gt; [], outer: [3],[3] -&gt; [3,3], matmul: [2,3],[3,2] -&gt; [2,2]
+u ct:d_ot v
+u ct:o_uter v
+a ct:m_atmul b
+### The same three in Einstein notation
+&quot;i,i-&gt;&quot; ct:e_insum&lt; c&quot;(u, v)&quot;
+&quot;i,j-&gt;ij&quot; ct:e_insum&lt; c&quot;(u, v)&quot;
+&quot;ij,jk-&gt;ik&quot; ct:e_insum&lt; c&quot;(a, b)&quot;
+### Contraction of any axis pairs (tensordot): axis 2 of a with axis 1 of b is matmul
+(2, 1) ct:c_ontract (a, b)</code></pre></details>
+<p><a href="play/?run#demo-07-tensor-contraction">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/07-tensor-contraction.xtl">demos/07-tensor-contraction.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

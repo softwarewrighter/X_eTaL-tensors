@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Transformer tensors - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>10. Transformer tensors</h1>
+<p>Self-attention on a batch of 2 sequences of 4 tokens, 2 heads of dimension 3. Queries, keys and values are [B,H,T,D]; the scores Q K^T / sqrt(D) are [B,H,T,T]; softmax over the last axis weighs the values.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 10. Transformer tensors: self-attention on a batch of 2 sequences of</span>
+<span class="c-comment">⍝ 4 tokens, 2 heads of dimension 3. Queries, keys and values are</span>
+<span class="c-comment">⍝ [B,H,T,D]; the scores Q K^T / sqrt(D) are [B,H,T,T]; softmax over the</span>
+<span class="c-comment">⍝ last axis weighs the values. Run with &quot;just demos 10&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+<span class="c-string">&quot;nn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Neural&quot;</span>
+q ← <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.1</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">48</span>
+k ← <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.05</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">48</span>
+v ← <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">48</span>
+<span class="c-heading">⍝━━ K^T: swap the last two axes</span>
+kt ← <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">4</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> k
+<span class="c-builtin">s̲hape</span> kt
+<span class="c-heading">⍝━━ Scores: one T by T matrix per batch item and head</span>
+s ← (q <a class="xref" href="lib-Contract-source.html#b_atchMatmul"><span class="c-libfunc">ᶜᵗb̲atchMatmul</span></a> kt) <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-number">3.0</span>
+<span class="c-builtin">s̲hape</span> s
+<span class="c-heading">⍝━━ Attention weights: each row a probability distribution over the tokens</span>
+a ← <a class="xref" href="lib-Neural-source.html#s_oftmax"><span class="c-libfunc">ⁿⁿs̲oftmax</span></a> s
+<span class="c-string">&quot;every row sums to 1: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> <span class="c-number">1.0</span> <span class="c-builtin">e̲q~</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/₄</span> a
+<span class="c-heading">⍝━━ The output: the values weighted, back to [B,H,T,D]</span>
+o ← a <a class="xref" href="lib-Contract-source.html#b_atchMatmul"><span class="c-libfunc">ᶜᵗb̲atchMatmul</span></a> v
+<span class="c-builtin">s̲hape</span> o
+<span class="c-heading">⍝━━ The same scores in Einstein notation, for batch item 1 and head 1</span>
+q11 ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> q
+k11 ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> k
+e ← <span class="c-string">&quot;td,sd-&gt;ts&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(q11, k11)<span class="c-string">&quot;</span>
+<span class="c-builtin">s̲hape</span> e
+<span class="c-string">&quot;the same as the batched product: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-symbol">'∧</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> (e <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-number">3.0</span>) <span class="c-builtin">e̲q~</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> s</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>2 2 3 4
+2 2 4 4
+every row sums to 1: 1
+2 2 4 3
+4 4
+the same as the batched product: 1</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 10. Transformer tensors: self-attention on a batch of 2 sequences of
+# 4 tokens, 2 heads of dimension 3. Queries, keys and values are
+# [B,H,T,D]; the scores Q K^T / sqrt(D) are [B,H,T,T]; softmax over the
+# last axis weighs the values. Run with &quot;just demos 10&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+&quot;nn:&quot; u_se&lt; &quot;Neural&quot;
+q := 2 2 4 3 r_eshape 0.1 * f_loat r_ange 48
+k := 2 2 4 3 r_eshape 0.05 * f_loat r_ange 48
+v := 2 2 4 3 r_eshape f_loat r_ange 48
+### K^T: swap the last two axes
+kt := 1 2 4 3 tn:p_ermute k
+s_hape kt
+### Scores: one T by T matrix per batch item and head
+s := (q ct:b_atchMatmul kt) / s_qrt 3.0
+s_hape s
+### Attention weights: each row a probability distribution over the tokens
+a := nn:s_oftmax s
+&quot;every row sums to 1: &quot; c_at f_ormat &#x27;&amp; r_/ r_avel 1.0 e_q~ &#x27;+ r_/_4 a
+### The output: the values weighted, back to [B,H,T,D]
+o := a ct:b_atchMatmul v
+s_hape o
+### The same scores in Einstein notation, for batch item 1 and head 1
+q11 := 1 s_elect 1 s_elect q
+k11 := 1 s_elect 1 s_elect k
+e := &quot;td,sd-&gt;ts&quot; ct:e_insum&lt; c&quot;(q11, k11)&quot;
+s_hape e
+&quot;the same as the batched product: &quot; c_at f_ormat &#x27;&amp; r_/ r_avel (e / s_qrt 3.0) e_q~ 1 s_elect 1 s_elect s</code></pre></details>
+<p><a href="play/?run#demo-10-transformer-tensors">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/10-transformer-tensors.xtl">demos/10-transformer-tensors.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

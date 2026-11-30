@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06. Tensor arithmetic - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>06. Tensor arithmetic</h1>
+<p>Elementwise operations keep the shape; reductions over axes remove them.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 06. Tensor arithmetic: elementwise operations keep the shape;</span>
+<span class="c-comment">⍝ reductions over axes remove them. Run with &quot;just demos 06&quot;.</span>
+<span class="c-string">&quot;ct:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Contract&quot;</span>
+a ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+b ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">10</span> <span class="c-number">20</span> <span class="c-number">30</span> <span class="c-number">40</span> <span class="c-number">50</span> <span class="c-number">60</span>
+<span class="c-heading">⍝━━ Elementwise: same shape in, same shape out</span>
+a <span class="c-symbol">+</span> b
+a <a class="xref" href="lib-Contract-source.html#h_adamard"><span class="c-libfunc">ᶜᵗh̲adamard</span></a> b
+<span class="c-heading">⍝━━ Reductions: sum over axis 1 (down the columns), over axis 2 (along the rows), over both</span>
+<span class="c-number">1</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> a
+<span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> a
+<span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#s_umAxes"><span class="c-libfunc">ᶜᵗs̲umAxes</span></a> a
+<span class="c-heading">⍝━━ Mean and max over an axis</span>
+<span class="c-number">2</span> <a class="xref" href="lib-Contract-source.html#m_eanAxes"><span class="c-libfunc">ᶜᵗm̲eanAxes</span></a> a
+<span class="c-number">1</span> <a class="xref" href="lib-Contract-source.html#m_axAxes"><span class="c-libfunc">ᶜᵗm̲axAxes</span></a> a</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>11 22 33
+44 55 66
+ 10  40  90
+160 250 360
+5 7 9
+6 15
+21
+2.0 5.0
+4 5 6</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 06. Tensor arithmetic: elementwise operations keep the shape;
+# reductions over axes remove them. Run with &quot;just demos 06&quot;.
+&quot;ct:&quot; u_se&lt; &quot;Contract&quot;
+a := 2 3 r_eshape 1 2 3 4 5 6
+b := 2 3 r_eshape 10 20 30 40 50 60
+### Elementwise: same shape in, same shape out
+a + b
+a ct:h_adamard b
+### Reductions: sum over axis 1 (down the columns), over axis 2 (along the rows), over both
+1 ct:s_umAxes a
+2 ct:s_umAxes a
+1 2 ct:s_umAxes a
+### Mean and max over an axis
+2 ct:m_eanAxes a
+1 ct:m_axAxes a</code></pre></details>
+<p><a href="play/?run#demo-06-tensor-arithmetic">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/06-tensor-arithmetic.xtl">demos/06-tensor-arithmetic.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

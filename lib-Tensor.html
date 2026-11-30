@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<h1>Tensor</h1>
+<p><a href="lib-Tensor-source.html">Source</a>: every definition, drawn as X_eTaL shows it. Each function below links to its definition.</p>
+<p>Tensors as X_eTaL arrays: rank, size, creation, shapes, explicit
+broadcasting.</p>
+<pre><code><span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+</code></pre>
+<p>Put each library's <code>src/</code> directory on <code>XETAL_PATH</code> (<code>just path</code>
+prints them; see the <a href="index.html">README</a>); <code>tn:</code> is the
+recommended alias.</p>
+<p>A tensor is an X_eTaL array of any rank, and nothing more: a number is
+a rank-0 tensor, a vector rank 1, a matrix rank 2. Its shape is the
+built-in <code>s_hape t</code>, the length of each axis, and its element type
+(Int or Float) is part of its static type, which <code>xetal type</code> shows;
+the shape is not part of the type, so one function serves every rank.
+Shapes are checked when the program runs: a function given a shape it
+cannot use stops with an error naming the shapes (<code>shape-mismatch</code>,
+<code>length-mismatch</code>, <code>rank</code>, <code>domain</code>), never a silent repair.</p>
+<p>A shape is a vector of lengths. One length alone is a one-axis shape,
+as <code>r_eshape</code> takes it (<code><a class="xref" href="lib-Tensor-source.html#z_eros">tn:z_eros</a> 3</code>), and the empty shape, written
+<code>0 t_ake 1</code> (an Int vector with no items), is a scalar's.</p>
+<h2>Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#r_ankOf">tn:r_ankOf</a> t</code></td>
+<td><code>a -&gt; Int</code></td>
+<td>the number of axes; 0 for a scalar</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#s_ize">tn:s_ize</a> t</code></td>
+<td><code>a -&gt; Int</code></td>
+<td>the number of elements: the product of the shape, 1 for a scalar, 0 with an empty axis</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#s_calar?">tn:s_calar?</a> t</code></td>
+<td><code>Truthy b =&gt; a -&gt; b</code></td>
+<td>whether t has rank 0</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#a_xes">tn:a_xes</a> t</code></td>
+<td><code>a -&gt; Int</code></td>
+<td>the axis numbers, 1 to the rank</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#d_escribe">tn:d_escribe</a> t</code></td>
+<td><code>a -&gt; Char</code></td>
+<td>a line saying t's shape, rank and number of elements</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Tensor-source.html#s_ameShape?">tn:s_ameShape?</a> b</code></td>
+<td><code>Truthy c =&gt; a -&gt; b -&gt; c</code></td>
+<td>whether a and b have the same shape</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Tensor-source.html#r_equireSame">tn:r_equireSame</a> b</code></td>
+<td><code>a -&gt; b -&gt; b</code></td>
+<td>b, when it has a's shape; <code>shape-mismatch</code> naming both otherwise</td>
+</tr>
+<tr>
+<td><code>shape <a class="xref" href="lib-Tensor-source.html#f_ill">tn:f_ill</a> v</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>that shape, every element the scalar v</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#z_eros">tn:z_eros</a> shape</code></td>
+<td><code>Num a =&gt; Int -&gt; a</code></td>
+<td>zeros of that shape (Int unless the context wants Float)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#z_erosF">tn:z_erosF</a> shape</code></td>
+<td><code>Int -&gt; Float</code></td>
+<td>Float zeros</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#o_nes">tn:o_nes</a> shape</code></td>
+<td><code>Num a =&gt; Int -&gt; a</code></td>
+<td>ones of that shape</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#o_nesF">tn:o_nesF</a> shape</code></td>
+<td><code>Int -&gt; Float</code></td>
+<td>Float ones</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#a_range">tn:a_range</a> n</code></td>
+<td><code>Int -&gt; Int</code></td>
+<td>the Ints 0 to n - 1</td>
+</tr>
+<tr>
+<td><code>shape <a class="xref" href="lib-Tensor-source.html#f_romData">tn:f_romData</a> d</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>the vector d laid into the shape, row after row; <code>length-mismatch</code> unless d fills it exactly</td>
+</tr>
+</tbody>
+</table>
+<h3>Shapes</h3>
+<p>Axes count from 1, as X_eTaL's axis subscripts do; an axis given as a
+value works for any rank (the function moves it with <code>t_ranspose</code>).
+None of these moves an element in the row-after-row order except
+<code>p_ermute</code> and <code>m_oveAxis</code>, which reorder the axes themselves.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shape <a class="xref" href="lib-Tensor-source.html#r_eshapeTo">tn:r_eshapeTo</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>t's elements in that shape; one length may be -1, inferred; never repeats or drops an element (<code>length-mismatch</code>)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#f_latten">tn:f_latten</a> t</code></td>
+<td><code>a -&gt; a</code></td>
+<td>every element as one vector (a scalar becomes a one-element vector)</td>
+</tr>
+<tr>
+<td><code><a class="xref" href="lib-Tensor-source.html#s_queeze">tn:s_queeze</a> t</code></td>
+<td><code>a -&gt; a</code></td>
+<td>t without its length-1 axes</td>
+</tr>
+<tr>
+<td><code>axis <a class="xref" href="lib-Tensor-source.html#i_nsertAxis">tn:i_nsertAxis</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>a new length-1 axis at that position, 1 to the rank + 1</td>
+</tr>
+<tr>
+<td><code>axis <a class="xref" href="lib-Tensor-source.html#r_emoveAxis">tn:r_emoveAxis</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>t without that axis, which must have length 1</td>
+</tr>
+<tr>
+<td><code>perm <a class="xref" href="lib-Tensor-source.html#p_ermute">tn:p_ermute</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>the axes reordered: axis i of the result is axis i of perm in t</td>
+</tr>
+<tr>
+<td><code>from to <a class="xref" href="lib-Tensor-source.html#m_oveAxis">tn:m_oveAxis</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>axis from moved to position to, the others in order</td>
+</tr>
+</tbody>
+</table>
+<p><code>perm <a class="xref" href="lib-Tensor-source.html#p_ermute">tn:p_ermute</a> t</code> is PyTorch's <code>permute</code> and NumPy's <code>transpose</code>
+with axes. X_eTaL's built-in <code>t_ranspose</code> (APL's dyadic transpose)
+takes the inverse order -- the left argument says where each axis goes,
+not where each comes from -- so <code>perm <a class="xref" href="lib-Tensor-source.html#p_ermute">tn:p_ermute</a> t</code> is
+<code>(g_rade perm) t_ranspose t</code>. Use whichever reads better.</p>
+<h3>Broadcasting</h3>
+<p>X_eTaL extends a single value over an array (<code>10 * m</code>) and refuses two
+arrays of different shapes. To combine them, broadcast one explicitly:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Type</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sa <a class="xref" href="lib-Tensor-source.html#b_roadcastShape">tn:b_roadcastShape</a> sb</code></td>
+<td><code>Num a =&gt; a -&gt; a -&gt; a</code></td>
+<td>the shape both broadcast to: aligned from the right, at each axis equal lengths or a 1</td>
+</tr>
+<tr>
+<td><code>shape <a class="xref" href="lib-Tensor-source.html#b_roadcastTo">tn:b_roadcastTo</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>t repeated to that shape: its length-1 axes (and missing leading axes) repeat; never removes an axis or stretches another length</td>
+</tr>
+<tr>
+<td><code>a <a class="xref" href="lib-Tensor-source.html#e_xpandAs">tn:e_xpandAs</a> b</code></td>
+<td><code>a -&gt; b -&gt; b</code></td>
+<td>b broadcast to a's shape</td>
+</tr>
+<tr>
+<td><code>axis n <a class="xref" href="lib-Tensor-source.html#r_epeatAxis">tn:r_epeatAxis</a> t</code></td>
+<td><code>Int -&gt; a -&gt; a</code></td>
+<td>each item along that axis repeated n times</td>
+</tr>
+</tbody>
+</table>
+<p>The rules are NumPy's: <code>m + (s_hape m) <a class="xref" href="lib-Tensor-source.html#b_roadcastTo">tn:b_roadcastTo</a> bias</code> adds a
+bias row to every row of m, where NumPy would write <code>m + bias</code> and
+broadcast without being asked.</p>
+<p><code><a class="xref" href="lib-Tensor-source.html#r_ankOf">tn:r_ankOf</a></code> is spelled as X_eTaL's planned built-in for the same thing
+(its decision B30, not yet built at the pinned commit) and will give
+way to it; X_eTaL's own <code>r_ank</code> is the rank form, <code>k &#x27;f r_ank x</code>, which
+applies a function to each rank-k cell.</p>
+<p>The built-in <code>r_equireShape</code> checks a tensor against a shape written
+out (<code>2 3 r_equireShape t</code>), and <code>xetal lint</code> reads it as a fact
+about t's shape from there on.</p>
+<h2>Examples</h2>
+<p>From <code>../tests/core.xtl</code>, each checked against the value written out
+(<code>ok: ...</code> is the Check library's report):</p>
+<pre><code>      <a class="xref" href="lib-Tensor-source.html#r_ankOf"><span class="c-libfunc">ᵗⁿr̲ankOf</span></a> <span class="c-number">7.0</span>
+0
+      <a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+144
+      <a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+0
+      <a class="xref" href="lib-Tensor-source.html#a_range"><span class="c-libfunc">ᵗⁿa̲range</span></a> <span class="c-number">5</span>
+0 1 2 3 4
+      <span class="c-number">3</span> <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#f_romData"><span class="c-libfunc">ᵗⁿf̲romData</span></a> <span class="c-builtin">r̲ange</span> <span class="c-number">12</span>
+1  2  3  4
+5  6  7  8
+9 10 11 12
+      <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">r̲ange</span> <span class="c-number">12</span>
+shape 3 4, rank 2, 12 elements
+      <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">7.0</span>
+shape (scalar), rank 0, 1 element
+</code></pre>
+<p>Shapes and broadcasting, from <code>../tests/examples.xtl</code> (each also
+checked in <code>../tests/shape.xtl</code>):</p>
+<pre><code>      <span class="c-number">3</span> <span class="c-number">-1</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> <a class="xref" href="lib-Tensor-source.html#a_range"><span class="c-libfunc">ᵗⁿa̲range</span></a> <span class="c-number">6</span>
+0 1
+2 3
+4 5
+      <span class="c-builtin">s̲hape</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+2 1 3
+      <span class="c-builtin">s̲hape</span> <a class="xref" href="lib-Tensor-source.html#s_queeze"><span class="c-libfunc">ᵗⁿs̲queeze</span></a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+2 3
+      <span class="c-builtin">s̲hape</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+3 4 5
+      <span class="c-builtin">s̲hape</span> <span class="c-number">3</span> <span class="c-number">1</span> <a class="xref" href="lib-Tensor-source.html#m_oveAxis"><span class="c-libfunc">ᵗⁿm̲oveAxis</span></a> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+3 4 5
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">100</span> <span class="c-number">200</span> <span class="c-number">300</span>
+100 200 300
+100 200 300
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span>
+1 1 1
+2 2 2
+      (<span class="c-number">8</span> <span class="c-number">1</span> <span class="c-number">6</span> <span class="c-number">1</span>) <a class="xref" href="lib-Tensor-source.html#b_roadcastShape"><span class="c-libfunc">ᵗⁿb̲roadcastShape</span></a> <span class="c-number">7</span> <span class="c-number">1</span> <span class="c-number">5</span>
+8 7 6 5
+      <span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#r_epeatAxis"><span class="c-libfunc">ᵗⁿr̲epeatAxis</span></a> <span class="c-number">2</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span>
+1 2
+1 2
+3 4
+3 4
+</code></pre>
+<p>The errors, from the <code>../tests/panic-*.xtl</code> programs:</p>
+<pre><code>      <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#f_romData"><span class="c-libfunc">ᵗⁿf̲romData</span></a> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+error[length-mismatch]: 6 values for shape 2 2 (4 places)
+      <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#f_ill"><span class="c-libfunc">ᵗⁿf̲ill</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[rank]: f_ill takes one value, got shape 2
+      (<span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>) <a class="xref" href="lib-Tensor-source.html#r_equireSame"><span class="c-libfunc">ᵗⁿr̲equireSame</span></a> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[shape-mismatch]: shapes 2 3 and 3 2 differ
+      <a class="xref" href="lib-Tensor-source.html#z_eros"><span class="c-libfunc">ᵗⁿz̲eros</span></a> <span class="c-number">2</span> <span class="c-number">-1</span>
+error[domain]: a length is 0 or more, got shape 2 -1
+      <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+error[length-mismatch]: shape 2 2 has 4 places for 6 elements
+      <span class="c-number">4</span> <span class="c-number">-1</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> <span class="c-builtin">r̲ange</span> <span class="c-number">6</span>
+error[length-mismatch]: no length for the -1 in shape 4 -1 makes 6 elements
+      <span class="c-number">2</span> <span class="c-number">-1</span> <span class="c-number">-1</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> <span class="c-builtin">r̲ange</span> <span class="c-number">12</span>
+error[domain]: a shape has one -1 at most, got 2 -1 -1
+      <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#r_emoveAxis"><span class="c-libfunc">ᵗⁿr̲emoveAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[axis]: axis 3 of a rank-2 tensor, whose axes are 1 to 2
+      <span class="c-number">1</span> <a class="xref" href="lib-Tensor-source.html#r_emoveAxis"><span class="c-libfunc">ᵗⁿr̲emoveAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[shape-mismatch]: axis 1 has length 2; only a length-1 axis can be removed
+      <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[axis]: a new axis goes at position 1 to 3 of a rank-2 tensor, got 4
+      <span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[axis]: an axis is one number, got 1 2
+      <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[domain]: a permutation lists each of the axes 1 to 2 once, got 1 1
+      <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">1</span> <span class="c-number">2</span>
+error[shape-mismatch]: shape 2 cannot broadcast to 2 3: each length must be 1 or the target&#x27;s
+      <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span>
+error[rank]: broadcasting never removes an axis: shape 2 3 to 3
+      (<span class="c-number">2</span> <span class="c-number">3</span>) <a class="xref" href="lib-Tensor-source.html#b_roadcastShape"><span class="c-libfunc">ᵗⁿb̲roadcastShape</span></a> <span class="c-number">4</span>
+error[shape-mismatch]: shapes 2 3 and 4 do not broadcast: lengths 3 and 4 at axis 2
+</code></pre>
+<h2>Demos</h2>
+<ul>
+<li><a href="lib-Tensor-scalar-to-tensor.html"><code>demos/scalar-to-tensor.xtl</code></a>: a
+  scalar, a one-element vector and a one-element matrix (one element
+  each, ranks 0, 1 and 2), empty tensors, and why the product of no
+  lengths is 1.</li>
+<li><a href="lib-Tensor-reshape-and-broadcast.html"><code>demos/reshape-and-broadcast.xtl</code></a>:
+  one vector in three shapes, an image from HWC to CHW, a scalar
+  extending by itself and a bias row broadcast by name.</li>
+</ul>
+<h2>Provenance</h2>
+<p>Written for X_eTaL-tensors from the documented behavior of NumPy
+(<code>ndim</code>, <code>size</code>, <code>zeros</code>, <code>ones</code>, <code>full</code>, <code>arange</code>, <code>reshape</code>, <code>squeeze</code>,
+<code>expand_dims</code>, <code>transpose</code>, <code>moveaxis</code>, <code>broadcast_shapes</code>,
+<code>broadcast_to</code>, <code>repeat</code>) and PyTorch (<code>dim</code>, <code>numel</code>, <code>reshape</code>,
+<code>unsqueeze</code>, <code>squeeze</code>, <code>permute</code>, <code>movedim</code>, <code>expand</code>, <code>expand_as</code>), and
+the research behind this repository (<code>docs/research.txt</code>, sections 1, 3
+and 5), with X_eTaL's axes
+counted from 1 and <code>f_romData</code> refusing data that does not fit where
+<code>r_eshape</code> would repeat or drop items.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. LoRA - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>11. LoRA</h1>
+<p>A frozen 4096 by 4096 weight matrix updated by B A, B 4096 by r and A r by 4096; only B and A are trained.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 11. LoRA: a frozen 4096 by 4096 weight matrix updated by B A, B 4096</span>
+<span class="c-comment">⍝ by r and A r by 4096; only B and A are trained. Run with</span>
+<span class="c-comment">⍝ &quot;just demos 11&quot;.</span>
+<span class="c-string">&quot;qz:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Quantize&quot;</span>
+<span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Format&quot;</span>
+<span class="c-heading">⍝━━ Full matrix against rank 16: 16,777,216 against 131,072 parameters, 0.78%</span>
+<span class="c-string">&quot;full matrix: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-libfunc">ᶠt̲housands</span> <span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">4096</span> <span class="c-number">4096</span>
+<span class="c-string">&quot;LoRA, rank 16: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-libfunc">ᶠt̲housands</span> <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+<span class="c-string">&quot;trainable: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-number">2</span> <span class="c-libfunc">ᶠp̲ercent</span> <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraRatio"><span class="c-libfunc">qz:l̲oraRatio</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+<span class="c-heading">⍝━━ Bytes at FP16: 32 MiB against 0.25 MiB</span>
+<span class="c-string">&quot;full matrix at FP16, MiB: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> (<span class="c-number">16</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>) <span class="c-symbol">÷</span> <span class="c-number">1048576</span>
+<span class="c-string">&quot;LoRA at FP16, MiB: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> (<span class="c-number">16</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>) <span class="c-symbol">÷</span> <span class="c-number">1048576</span>
+<span class="c-heading">⍝━━ LoRA rank is a matrix rank, not a tensor rank: B is a rank-2 tensor at any LoRA rank</span>
+<span class="c-string">&quot;tensor rank of B at LoRA rank 16: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> <span class="c-number">4096</span> <span class="c-number">16</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+<span class="c-string">&quot;tensor rank of B at LoRA rank 128: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> <span class="c-number">4096</span> <span class="c-number">128</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>full matrix: 16,777,216
+LoRA, rank 16: 131,072
+trainable: 0.78%
+full matrix at FP16, MiB: 32.0
+LoRA at FP16, MiB: 0.25
+tensor rank of B at LoRA rank 16: 2
+tensor rank of B at LoRA rank 128: 2</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 11. LoRA: a frozen 4096 by 4096 weight matrix updated by B A, B 4096
+# by r and A r by 4096; only B and A are trained. Run with
+# &quot;just demos 11&quot;.
+&quot;qz:&quot; u_se&lt; &quot;Quantize&quot;
+&quot;ly:&quot; u_se&lt; &quot;Layout&quot;
+&quot;f:&quot; u_se&lt; &quot;Format&quot;
+### Full matrix against rank 16: 16,777,216 against 131,072 parameters, 0.78%
+&quot;full matrix: &quot; c_at d_isclose f_irst f:t_housands &#x27;* r_/ 4096 4096
+&quot;LoRA, rank 16: &quot; c_at d_isclose f_irst f:t_housands 16 qz:l_oraParameters 4096 4096
+&quot;trainable: &quot; c_at d_isclose f_irst 2 f:p_ercent 16 qz:l_oraRatio 4096 4096
+### Bytes at FP16: 32 MiB against 0.25 MiB
+&quot;full matrix at FP16, MiB: &quot; c_at f_ormat (16 ly:b_ytes 4096 4096) / 1048576
+&quot;LoRA at FP16, MiB: &quot; c_at f_ormat (16 ly:b_ytes 16 qz:l_oraParameters 4096 4096) / 1048576
+### LoRA rank is a matrix rank, not a tensor rank: B is a rank-2 tensor at any LoRA rank
+&quot;tensor rank of B at LoRA rank 16: &quot; c_at f_ormat t_ally s_hape 4096 16 r_eshape 0.0
+&quot;tensor rank of B at LoRA rank 128: &quot; c_at f_ormat t_ally s_hape 4096 128 r_eshape 0.0</code></pre></details>
+<p><a href="play/?run#demo-11-lora">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/11-lora.xtl">demos/11-lora.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

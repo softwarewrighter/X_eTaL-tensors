@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensors for X_eTaL - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p align="center">
+  <img src="images/xetal-logo-violet.png" alt="X_eTaL: X underlined, a raised e, T, a raised a, L" width="121">
+</p>
+
+<h1>X_eTaL tensors</h1>
+<p>Tensors for <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a>, the
+eXperimental Extensible Typed Array Language -- built from the three
+kinds of value the language already has, scalars, arrays and tuples,
+with no new type: tensor libraries written in X_eTaL, educational
+demos that connect the mathematics to array programs, static types and
+memory layout, and, later, shape analysis, a tensor inspector, an
+interactive site, and Rust-backed and GPU execution.</p>
+<p><strong>Site:</strong> <a href="https://softwarewrighter.github.io/X_eTaL-tensors/">softwarewrighter.github.io/X_eTaL-tensors</a>
+-- every demo drawn as X_eTaL shows it, beside the output its test
+recorded, each library's reference page, and its source with every
+name linked to its definition; and
+<a href="https://softwarewrighter.github.io/X_eTaL-tensors/play/">live</a>, every
+demo editable, type-checked and run in your browser on X_eTaL's own
+engine (WebAssembly), or stepped through as a notebook with every
+tensor's shape, rank and bytes, with a link that shares your edits.</p>
+<h2>Two meanings of "tensor"</h2>
+<p>The word means different things to a mathematician and to a machine
+learning engineer.</p>
+<ul>
+<li><strong>In mathematics and physics</strong>, a tensor is a multilinear map, or an
+  element of a tensor product of vector spaces, defined by how it
+  behaves under a change of basis. Its components form an array only
+  once a basis is chosen; it has a type (p, q) counting its
+  contravariant and covariant indices; and the metric raises and
+  lowers indices. A stress tensor or the metric of general relativity
+  is the same object in every coordinate system, while its array of
+  numbers changes.</li>
+<li><strong>In machine learning</strong> (PyTorch, NumPy, TensorFlow, JAX), a tensor is
+  a rectangular multidimensional array of numbers: a shape, an element
+  type and the data, often with strides and a device. There is no basis,
+  no transformation law and no upper or lower index. A batch of images
+  of shape <code>32 3 224 224</code> is a tensor because it has four axes, not
+  because it transforms in a particular way.</li>
+</ul>
+<p><strong>This repository is about the second meaning.</strong> The libraries work
+with shapes, axes, broadcasting, reshaping, contraction, einsum,
+activations, layers, convolution, memory layout and quantization: the
+vocabulary of deep learning frameworks. Where the mathematics shows
+through, as in contraction and Einstein notation, the libraries keep to
+its index bookkeeping (which axes pair up and are summed) and leave out
+covariance, contravariance and metrics.</p>
+<h2>What a tensor is here</h2>
+<p>A tensor is an X_eTaL array. X_eTaL arrays are rectangular and of any
+rank, so a number is already a rank-0 tensor, a vector rank 1, a
+matrix rank 2, a batch of color images rank 4:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Shape</th>
+<th>Rank</th>
+<th>Elements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>7.0</code></td>
+<td>(empty)</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>1 2 3 4</code></td>
+<td><code>4</code></td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>3 4 r_eshape r_ange 12</code></td>
+<td><code>3 4</code></td>
+<td>2</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>4 3 3 4 r_eshape 0.0</code></td>
+<td><code>4 3 3 4</code></td>
+<td>4</td>
+<td>144</td>
+</tr>
+</tbody>
+</table>
+<p>The number of elements is the product of the shape, and the product of
+no lengths is 1: that is why a scalar has one element. Shapes are
+values, checked when a program runs, so tensors of any size stay
+statically typed: the type says Int or Float, the shape is data.</p>
+<p>A single number extends over an array (<code>2 * M</code> doubles every
+element); arrays of two different shapes are an error, never silently
+broadcast. Broadcasting is something a program asks for by name.</p>
+<h2>A short tour</h2>
+<p>With <code>m := 2 3 r_eshape 1 2 3 4 5 6</code>, <code>a := 2 3 r_eshape 1 2 3 4 5 6</code>,
+<code>b := 3 2 r_eshape 1 0 0 1 1 1</code>, and the research's 5 by 5 image <code>img</code>
+and Laplacian kernel <code>lap</code> (each line is from a demo, and its result is
+a recorded test output):</p>
+<pre><code>      <a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">32</span> <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+shape 4 3 32 32, rank 4, 12288 elements
+      m <span class="c-symbol">+</span> (<span class="c-builtin">s̲hape</span> m) <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">100</span> <span class="c-number">200</span> <span class="c-number">300</span>
+101 202 303
+104 205 306
+      <span class="c-string">&quot;ij,jk-&gt;ik&quot;</span> <a class="xref" href="lib-Contract-source.html#e_insum-macro"><span class="c-macro">ᶜᵗe̲insum&lt;</span></a> <span class="c-string">c&quot;</span>(a, b)<span class="c-string">&quot;</span>
+ 4  5
+10 11
+      img <a class="xref" href="lib-Conv-source.html#c_onv2d"><span class="c-libfunc">ᶜᵛc̲onv2d</span></a> lap
+-18 27 -18
+ 27  0  27
+-18 27 -18
+      <span class="c-number">16</span> <a class="xref" href="lib-Quantize-source.html#l_oraParameters"><span class="c-libfunc">qz:l̲oraParameters</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+131072
+</code></pre>
+<h2>Demos</h2>
+<p>The research's educational demos, each a short program using the
+libraries (<code>just demos</code> runs them all, <code>just demos 07</code> one), each with
+its output recorded and checked by the gate:</p>
+<ol>
+<li><a href="demo-01-scalar-to-tensor.html">Scalar to tensor</a>: a number, a vector, a matrix, a batch of images</li>
+<li><a href="demo-02-shape-and-rank.html">Shape and rank</a>: lengths, axes, empty tensors, element types</li>
+<li><a href="demo-03-reshape-and-strides.html">Reshape and strides</a>: memory, strides, a transpose that moves no data</li>
+<li><a href="demo-04-scalar-extension.html">Scalar extension</a>: one number over a tensor; broadcasting by name</li>
+<li><a href="demo-05-rgb-images.html">RGB images</a>: HWC to CHW, gray as a contraction, batches, bytes</li>
+<li><a href="demo-06-tensor-arithmetic.html">Tensor arithmetic</a>: elementwise operations and reductions over axes</li>
+<li><a href="demo-07-tensor-contraction.html">Contraction</a>: dot, outer, matmul, einsum, tensordot</li>
+<li><a href="demo-08-convolution.html">Convolution</a>: the Laplacian kernel, padding, stride, channels, pooling</li>
+<li><a href="demo-09-neural-networks.html">Neural networks</a>: 32 784 to 32 128 to 32 10 to a scalar loss</li>
+<li><a href="demo-10-transformer-tensors.html">Transformer tensors</a>: attention's Q, K, V, scores and softmax</li>
+<li><a href="demo-11-lora.html">LoRA</a>: 131,072 trainable parameters for a 4096 by 4096 matrix, 0.78%</li>
+<li><a href="demo-12-quantization.html">Quantization</a>: int8, its scale and its error</li>
+</ol>
+<p>Each library has demos of its own, listed on its reference page.</p>
+<h2>Start here</h2>
+<pre><code class="language-sh">git clone https://github.com/softwarewrighter/X_eTaL-tensors
+cd X_eTaL-tensors
+just xetal          # X_eTaL at the known-good commit (XETAL_COMMIT): work/xetal, bin/xetal
+just libraries      # X_eTaL-libraries at LIBRARIES_COMMIT: work/libraries
+just eval &quot;s_hape 2 3 r_eshape r_ange 6&quot;   # an expression, every library on XETAL_PATH
+just libs           # the libraries here: name, alias, what
+just demos          # the numbered demos
+just pages          # the site and its live demos, into pages/ (just publish puts it on GitHub Pages)
+just gate           # every check: baselines, pinned types, the site, spelling, CHANGES, markdown
+</code></pre>
+<p>(<a href="https://github.com/casey/just"><code>just</code></a> runs the recipes; <code>just</code> alone
+lists them. The tests are reg-rs
+baselines; the scripts run Python only through
+<a href="https://docs.astral.sh/uv/">uv</a>.) To use the libraries from your own
+programs, put their directories on <code>XETAL_PATH</code>:
+<code>export XETAL_PATH=&quot;$(just path)&quot;</code>.</p>
+<h2>Libraries</h2>
+<p>Six libraries, each with its tests, pinned types, reference page and
+demos:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Alias</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lib-Tensor.html">Tensor</a></td>
+<td><code>tn:</code></td>
+<td>rank, size, creation, checks, shape transformations, explicit broadcasting</td>
+</tr>
+<tr>
+<td><a href="lib-Layout.html">Layout</a></td>
+<td><code>ly:</code></td>
+<td>flat and strided representations, views without copying, memory sizes</td>
+</tr>
+<tr>
+<td><a href="lib-Contract.html">Contract</a></td>
+<td><code>ct:</code></td>
+<td>dot, outer, matrix products, sums over axes, contraction, einsum (the spec checked when the program is compiled)</td>
+</tr>
+<tr>
+<td><a href="lib-Neural.html">Neural</a></td>
+<td><code>nn:</code></td>
+<td>activations, softmax, dense layers, an MLP forward pass, losses</td>
+</tr>
+<tr>
+<td><a href="lib-Conv.html">Conv</a></td>
+<td><code>cv:</code></td>
+<td>2-D convolution (stride, padding, channels, batches), im2col, pooling</td>
+</tr>
+<tr>
+<td><a href="lib-Quantize.html">Quantize</a></td>
+<td><code>qz:</code></td>
+<td>int8 quantization (symmetric, affine, per channel), its error, LoRA parameter counts</td>
+</tr>
+</tbody>
+</table>
+<h2>Layout</h2>
+<pre><code>libs/&lt;Name&gt;/src/        a library, &lt;Name&gt;.xtl
+libs/&lt;Name&gt;/tests/      reg-rs baselines: test programs, pinned export types, demos
+libs/&lt;Name&gt;/docs/       its reference page
+libs/&lt;Name&gt;/demos/      programs that use it
+demos/                  the numbered demos; demos/baselines/ their recorded outputs
+templates/Library/      what just new-lib starts a library from
+crates/                 the live site&#x27;s Rust crates: the engine (X_eTaL&#x27;s own, with these libraries), the Yew app
+scripts/                the gate, the tests, the site, the pinned clones
+docs/                   the plan, the asks, the research
+</code></pre>
+<h2>Documentation</h2>
+<ul>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/plan.md">docs/plan.md</a> -- decisions and roadmap</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/xetal-asks.md">docs/xetal-asks.md</a> -- what the libraries need
+  from X_eTaL</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/xetal-libraries-asks.md">docs/xetal-libraries-asks.md</a> -- what
+  they need from X_eTaL-libraries</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/docs/research.pdf">docs/research.pdf</a> -- the design discussion this
+  repository starts from (archival)</li>
+</ul>
+<h2>Related repositories</h2>
+<ul>
+<li><a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> -- the language
+  (<a href="https://softwarewrighter.github.io/X_eTaL/">live</a>)</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-libraries">X_eTaL-libraries</a> --
+  libraries written in X_eTaL, whose layout and process this
+  repository follows</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-extensions">X_eTaL-extensions</a> --
+  native Rust extensions for X_eTaL</li>
+<li><a href="https://github.com/softwarewrighter/X_eTaL-graphics">X_eTaL-graphics</a> --
+  portable GPU graphics for X_eTaL</li>
+</ul>
+<h2>Links</h2>
+<ul>
+<li>Blog: <a href="https://software-wrighter-lab.github.io/">Software Wrighter Lab</a></li>
+<li>Discord: <a href="https://discord.com/invite/Ctzk5uHggZ">Join the community</a></li>
+<li>YouTube: <a href="https://www.youtube.com/@SoftwareWrighter">Software Wrighter</a></li>
+</ul>
+<h2>Copyright</h2>
+<p>Copyright (c) 2026 Michael A Wright</p>
+<h2>License</h2>
+<p>MIT. See <a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/LICENSE"><code>LICENSE</code></a> and <a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/COPYRIGHT"><code>COPYRIGHT</code></a>.</p>
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

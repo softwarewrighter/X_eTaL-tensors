@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03. Reshape and strides - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>03. Reshape and strides</h1>
+<p>A tensor in memory is one row of elements and a stride for each axis; reshaping and transposing change the strides, not the data.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 03. Reshape and strides: a tensor in memory is one row of elements</span>
+<span class="c-comment">⍝ and a stride for each axis; reshaping and transposing change the</span>
+<span class="c-comment">⍝ strides, not the data. Run with &quot;just demos 03&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+m ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">6</span>
+<span class="c-heading">⍝━━ The same six elements in three shapes</span>
+<span class="c-number">3</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> m
+<span class="c-number">6</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> m
+<span class="c-heading">⍝━━ Row-major strides: one row down is 3 elements, one column right is 1</span>
+<a class="xref" href="lib-Layout-source.html#s_trides"><span class="c-libfunc">ˡʸs̲trides</span></a> <span class="c-builtin">s̲hape</span> m
+<a class="xref" href="lib-Layout-source.html#a_ddresses"><span class="c-libfunc">ˡʸa̲ddresses</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+<span class="c-heading">⍝━━ The transpose is a view with the strides swapped: the same memory, read in another order</span>
+t ← <a class="xref" href="lib-Layout-source.html#t_ransposeView"><span class="c-libfunc">ˡʸt̲ransposeView</span></a> <a class="xref" href="lib-Layout-source.html#v_iew"><span class="c-libfunc">ˡʸv̲iew</span></a> m
+t
+<a class="xref" href="lib-Layout-source.html#a_ddresses"><span class="c-libfunc">ˡʸa̲ddresses</span></a> t
+<a class="xref" href="lib-Layout-source.html#m_aterialize"><span class="c-libfunc">ˡʸm̲aterialize</span></a> t
+<span class="c-heading">⍝━━ A transposed view is not contiguous, so a reshape of it needs a copy first</span>
+<a class="xref" href="lib-Layout-source.html#c_ontiguous?"><span class="c-libfunc">ˡʸc̲ontiguous?</span></a> t</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>1 2
+3 4
+5 6
+1 2 3 4 5 6
+3 1
+0 1 2
+3 4 5
+(3 2, 1 3, 0, 1 2 3 4 5 6)
+0 3
+1 4
+2 5
+1 4
+2 5
+3 6
+0</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 03. Reshape and strides: a tensor in memory is one row of elements
+# and a stride for each axis; reshaping and transposing change the
+# strides, not the data. Run with &quot;just demos 03&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+&quot;ly:&quot; u_se&lt; &quot;Layout&quot;
+m := 2 3 r_eshape 1 2 3 4 5 6
+### The same six elements in three shapes
+3 2 tn:r_eshapeTo m
+6 tn:r_eshapeTo m
+### Row-major strides: one row down is 3 elements, one column right is 1
+ly:s_trides s_hape m
+ly:a_ddresses ly:v_iew m
+### The transpose is a view with the strides swapped: the same memory, read in another order
+t := ly:t_ransposeView ly:v_iew m
+t
+ly:a_ddresses t
+ly:m_aterialize t
+### A transposed view is not contiguous, so a reshape of it needs a copy first
+ly:c_ontiguous? t</code></pre></details>
+<p><a href="play/?run#demo-03-reshape-and-strides">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/03-reshape-and-strides.xtl">demos/03-reshape-and-strides.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

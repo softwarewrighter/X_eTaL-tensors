@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>edge detect - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Conv.html">The Conv library</a></p>
+<h1>edge detect</h1>
+<p>Edge detection with convolution, drawn in characters: a small image (a filled rectangle and a plus), the Laplacian kernel finding every edge, Sobel kernels finding vertical and horizontal ones, and max pooling shrinking the edge map by half. Padding 1 keeps each map the image&#x27;s size.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ Edge detection with convolution, drawn in characters: a small image</span>
+<span class="c-comment">⍝ (a filled rectangle and a plus), the Laplacian kernel finding every</span>
+<span class="c-comment">⍝ edge, Sobel kernels finding vertical and horizontal ones, and max</span>
+<span class="c-comment">⍝ pooling shrinking the edge map by half. Padding 1 keeps each map the</span>
+<span class="c-comment">⍝ image's size. Run with &quot;just demo Conv edge-detect&quot;.</span>
+<span class="c-string">&quot;cv:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Conv&quot;</span>
+<span class="c-doc">⍝│ The picture of a matrix: each element's magnitude drawn as one of</span>
+<span class="c-doc">⍝│ &quot; .:*#&quot; (0 blank, the largest #), a row of text per row.</span>
+<span class="c-libfunc">ʰd̲raw</span> ← { m →
+  a ← <span class="c-builtin">a̲bs</span> m
+  top ← <span class="c-number">1</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">r̲avel</span> a
+  (<span class="c-number">1</span> <span class="c-symbol">+</span> (<span class="c-number">4</span> <span class="c-symbol">×</span> a) <span class="c-builtin">d̲iv</span> top) <span class="c-builtin">s̲elect</span> <span class="c-string">&quot; .:*#&quot;</span>
+}
+<span class="c-doc">⍝│ A picture in a frame of | at each side.</span>
+<span class="c-libfunc">ʰf̲rame</span> ← { m → <span class="c-number">1</span> <span class="c-quote">'</span>{ r → <span class="c-string">&quot;|&quot;</span> <span class="c-builtin">c̲at</span> r <span class="c-builtin">c̲at</span> <span class="c-string">&quot;|&quot;</span> } <span class="c-builtin">r̲ank</span> <span class="c-libfunc">ʰd̲raw</span> m }
+rows ← <span class="c-builtin">r̲ange</span> <span class="c-number">10</span>
+cols ← <span class="c-builtin">r̲ange</span> <span class="c-number">14</span>
+rect ← <span class="c-number">9</span> <span class="c-symbol">×</span> rows <span class="c-quote">'</span>{ r c → (r <span class="c-symbol">≥</span> <span class="c-number">3</span>) <span class="c-symbol">∧</span> (r <span class="c-symbol">≤</span> <span class="c-number">7</span>) <span class="c-symbol">∧</span> (c <span class="c-symbol">≥</span> <span class="c-number">2</span>) <span class="c-symbol">∧</span> c <span class="c-symbol">≤</span> <span class="c-number">6</span> } <span class="c-builtin">t̲able</span> cols
+plus ← <span class="c-number">9</span> <span class="c-symbol">×</span> rows <span class="c-quote">'</span>{ r c → ((r <span class="c-symbol">=</span> <span class="c-number">5</span>) <span class="c-symbol">∧</span> (c <span class="c-symbol">≥</span> <span class="c-number">9</span>) <span class="c-symbol">∧</span> c <span class="c-symbol">≤</span> <span class="c-number">13</span>) <span class="c-symbol">∨</span> (c <span class="c-symbol">=</span> <span class="c-number">11</span>) <span class="c-symbol">∧</span> (r <span class="c-symbol">≥</span> <span class="c-number">3</span>) <span class="c-symbol">∧</span> r <span class="c-symbol">≤</span> <span class="c-number">7</span> } <span class="c-builtin">t̲able</span> cols
+img ← rect <span class="c-builtin">m̲ax</span> plus
+lap ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">4</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">-1</span> <span class="c-number">0</span>
+sobelX ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">-2</span> <span class="c-number">0</span> <span class="c-number">2</span> <span class="c-number">-1</span> <span class="c-number">0</span> <span class="c-number">1</span>
+sobelY ← <span class="c-builtin">o̲\</span> sobelX
+edges ← <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (img, lap)
+<span class="c-string">&quot;image (10 14)&quot;</span>
+<span class="c-libfunc">ʰf̲rame</span> img
+<span class="c-string">&quot;laplacian: every edge&quot;</span>
+<span class="c-libfunc">ʰf̲rame</span> edges
+<span class="c-string">&quot;sobel x: vertical edges&quot;</span>
+<span class="c-libfunc">ʰf̲rame</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (img, sobelX)
+<span class="c-string">&quot;sobel y: horizontal edges&quot;</span>
+<span class="c-libfunc">ʰf̲rame</span> <span class="c-number">1</span> <span class="c-number">1</span> <a class="xref" href="lib-Conv-source.html#c_onv"><span class="c-libfunc">ᶜᵛc̲onv</span></a> (img, sobelY)
+<span class="c-string">&quot;edges, max-pooled 2 2 (5 7)&quot;</span>
+<span class="c-libfunc">ʰf̲rame</span> <span class="c-number">2</span> <span class="c-number">2</span> <a class="xref" href="lib-Conv-source.html#m_axPool"><span class="c-libfunc">ᶜᵛm̲axPool</span></a> <span class="c-builtin">a̲bs</span> edges
+<span class="c-string">&quot;the flipped sobel x is its negative (cross-correlation and convolution differ by a sign): &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> (<span class="c-builtin">n̲eg</span> sobelX) <span class="c-builtin">m̲atch</span> <a class="xref" href="lib-Conv-source.html#f_lip"><span class="c-libfunc">ᶜᵛf̲lip</span></a> sobelX</code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>image (10 14)
+|              |
+|              |
+| #####    #   |
+| #####    #   |
+| #####  ##### |
+| #####    #   |
+| #####    #   |
+|              |
+|              |
+|              |
+laplacian: every edge
+|              |
+| .....    .   |
+|.:...:.  .#.  |
+|..   .. .:::. |
+|..   ...#: :#.|
+|..   .. .:::. |
+|.:...:.  .#.  |
+| .....    .   |
+|              |
+|              |
+sobel x: vertical edges
+|              |
+|..   ..  . .  |
+|**   **  * *  |
+|##   ##..* *..|
+|##   ##::: :::|
+|##   ##..* *..|
+|**   **  * *  |
+|..   ..  . .  |
+|              |
+|              |
+sobel y: horizontal edges
+|              |
+|.*###*.  .:.  |
+|.*###*.  .:.  |
+|       .**:**.|
+|              |
+|       .**:**.|
+|.*###*.  .:.  |
+|.*###*.  .:.  |
+|              |
+|              |
+edges, max-pooled 2 2 (5 7)
+|...  . |
+|:.:.:#.|
+|. ..#:#|
+|:.:..# |
+|       |
+the flipped sobel x is its negative (cross-correlation and convolution differ by a sign): 1</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# Edge detection with convolution, drawn in characters: a small image
+# (a filled rectangle and a plus), the Laplacian kernel finding every
+# edge, Sobel kernels finding vertical and horizontal ones, and max
+# pooling shrinking the edge map by half. Padding 1 keeps each map the
+# image&#x27;s size. Run with &quot;just demo Conv edge-detect&quot;.
+&quot;cv:&quot; u_se&lt; &quot;Conv&quot;
+## The picture of a matrix: each element&#x27;s magnitude drawn as one of
+## &quot; .:*#&quot; (0 blank, the largest #), a row of text per row.
+h:d_raw := { m -&gt;
+  a := a_bs m
+  top := 1 m_ax &#x27;m_ax r_/ r_avel a
+  (1 + (4 * a) d_iv top) s_elect &quot; .:*#&quot;
+}
+## A picture in a frame of | at each side.
+h:f_rame := { m -&gt; 1 &#x27;{ r -&gt; &quot;|&quot; c_at r c_at &quot;|&quot; } r_ank h:d_raw m }
+rows := r_ange 10
+cols := r_ange 14
+rect := 9 * rows &#x27;{ r c -&gt; (r &gt;= 3) &amp; (r &lt;= 7) &amp; (c &gt;= 2) &amp; c &lt;= 6 } t_able cols
+plus := 9 * rows &#x27;{ r c -&gt; ((r = 5) &amp; (c &gt;= 9) &amp; c &lt;= 13) | (c = 11) &amp; (r &gt;= 3) &amp; r &lt;= 7 } t_able cols
+img := rect m_ax plus
+lap := 3 3 r_eshape 0 -1 0 -1 4 -1 0 -1 0
+sobelX := 3 3 r_eshape -1 0 1 -2 0 2 -1 0 1
+sobelY := o_\ sobelX
+edges := 1 1 cv:c_onv (img, lap)
+&quot;image (10 14)&quot;
+h:f_rame img
+&quot;laplacian: every edge&quot;
+h:f_rame edges
+&quot;sobel x: vertical edges&quot;
+h:f_rame 1 1 cv:c_onv (img, sobelX)
+&quot;sobel y: horizontal edges&quot;
+h:f_rame 1 1 cv:c_onv (img, sobelY)
+&quot;edges, max-pooled 2 2 (5 7)&quot;
+h:f_rame 2 2 cv:m_axPool a_bs edges
+&quot;the flipped sobel x is its negative (cross-correlation and convolution differ by a sign): &quot; c_at f_ormat (n_eg sobelX) m_atch cv:f_lip sobelX</code></pre></details>
+<p><a href="play/?run#lib-Conv-edge-detect">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Conv/demos/edge-detect.xtl">libs/Conv/demos/edge-detect.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>
