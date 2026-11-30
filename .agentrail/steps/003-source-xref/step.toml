@@ -1,0 +1,8 @@
+number = 3
+slug = "source-xref"
+status = "in-progress"
+description = "The static site cross-references its source: a source page per library (lib-N..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T17:15:42"
+commits = []

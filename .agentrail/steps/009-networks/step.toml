@@ -1,7 +1,7 @@
 number = 9
-slug = "live-retro"
+slug = "networks"
 status = "pending"
-description = "Close Saga 3: the site's index leads with the live demos, the README and the ..."
+description = "The research's Demos 5, 6 and 7, and the memory calculator: the neural networ..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T13:35:58"

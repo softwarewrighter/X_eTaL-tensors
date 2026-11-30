@@ -154,7 +154,16 @@ checked against the compiler; T1-T3 record what was checked.
   `publish-pages.sh`), which GitHub Pages serves at
   softwarewrighter.github.io/X_eTaL-tensors. No GitHub Actions: the
   site needs the pinned xetal, built locally, as X_eTaL's does. Saga 3
-  replaces the demo pages with interactive ones.
+  replaces the demo pages with interactive ones. The site is its own
+  cross-reference (the user, 2026-11-29: "How do I find the source for
+  d_escribe ... on the live site (not in the repo)"): each library has
+  a source page, `lib-NAME-source.html`, every definition an anchor
+  (`#d_escribe`, a macro `#e_insum-macro`, a helper `#h-s_hown`), and
+  every library name in a program, a session line, inline code or a
+  library's own source links to its definition, qualified names by the
+  file's `u_se<` aliases. The gate fails on a definition with no
+  anchor, an export its reference page does not link, or a `#` link
+  that names no anchor.
 - **T15 The browser runs X_eTaL's own engine** (Saga 3). The live site
   does not reimplement anything: `crates/tensors-play` depends by path
   on X_eTaL's live-demo engine (`xetal-play`, with `xetal-macro`,
@@ -277,13 +286,14 @@ of the research first.
 | ---- | ---- | ---- |
 | 1 | engine | `crates/tensors-play`: X_eTaL's engine (`xetal-play`) by path from the pinned clone, this repository's libraries and Format and Lists embedded; every demo through it equals its baseline |
 | 2 | app-shell | `crates/tensors-web`, the Yew app at `pages/play/`: pick a demo, see it decorated, run it in the browser |
-| 3 | editor | edit a demo, check its types, see errors at their line and column, share edits by link |
-| 4 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping |
-| 5 | playground | the research's Demo 1: axes, lengths, indexing, slicing, strides, flat memory |
-| 6 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW |
-| 7 | explorers | Demos 3 and 4: the operations table and the convolution explorer |
-| 8 | networks | Demos 5 to 7 and the memory calculator: network shapes, the transformer microscope, LoRA |
-| 9 | live-retro | the site led by the live demos, published; a retro; Saga 2 re-proposed |
+| 3 | source-xref | the static site as its own cross-reference: a source page per library, an anchor per definition, every library name linked to it (inserted, the user's request, 2026-11-29) |
+| 4 | editor | edit a demo, check its types, see errors at their line and column, share edits by link |
+| 5 | notebook | statement by statement: each output, each binding's shape, rank, type and bytes; stepping |
+| 6 | playground | the research's Demo 1: axes, lengths, indexing, slicing, strides, flat memory |
+| 7 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW |
+| 8 | explorers | Demos 3 and 4: the operations table and the convolution explorer |
+| 9 | networks | Demos 5 to 7 and the memory calculator: network shapes, the transformer microscope, LoRA |
+| 10 | live-retro | the site led by the live demos, published; a retro; Saga 2 re-proposed |
 
 ## Saga 4 -- Rust-backed storage
 

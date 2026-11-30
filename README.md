@@ -14,7 +14,8 @@ interactive site, and Rust-backed and GPU execution.
 
 **Site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
 -- every demo drawn as X_eTaL shows it, beside the output its test
-recorded, and each library's reference page; and
+recorded, each library's reference page, and its source with every
+name linked to its definition; and
 [live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
 demo run in your browser on X_eTaL's own engine (WebAssembly).
 

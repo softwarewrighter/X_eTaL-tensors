@@ -372,7 +372,7 @@ repository follows), `../X_eTaL-extensions` and `../X_eTaL-graphics`.
 
 Read before working:
 
-- `docs/plan.md` -- decisions T1-T14, the library catalog and the saga
+- `docs/plan.md` -- decisions T1-T15, the library catalog and the saga
   roadmap (governs)
 - `docs/xetal-asks.md` -- what the tensor libraries need from X_eTaL
 - `docs/xetal-libraries-asks.md` -- what they need from X_eTaL-libraries
@@ -465,7 +465,7 @@ just gate                 # the gate
 just test-lib Tensor      # one library's baselines
 just demos 07             # a numbered demo (demos/); just test-demos, just bless-demos
 just web-test             # the site's crates: every demo through the browser's engine
-just pages                # the site into pages/ (gitignored), links checked, the live app in pages/play/
+just pages                # the site into pages/ (gitignored), links and anchors checked, the live app in pages/play/
 just web-smoke            # every live demo run in headless Chrome
 just publish              # pages/ to gh-pages (GitHub Pages), from a clean, pushed main
 just eval "tn:r_ankOf 2 3 r_eshape 0"   # an expression, every library on XETAL_PATH

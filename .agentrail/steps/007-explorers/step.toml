@@ -1,9 +1,0 @@
-number = 7
-slug = "explorers"
-status = "pending"
-description = "The research's Demos 3 and 4: the operations table live (Hadamard, dot, outer..."
-role = "production"
-context_files = []
-created_at = "2026-11-29T13:35:58"
-task_type = "web"
-commits = []
