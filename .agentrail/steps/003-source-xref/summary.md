@@ -1,0 +1,1 @@
+Static site cross-references its source: lib-NAME-source.html per library with an anchor per definition; every library name in programs, session lines, inline code and library sources links to its definition; pages.py --check verifies anchors, export links and fragments.

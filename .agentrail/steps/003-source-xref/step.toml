@@ -1,8 +1,9 @@
 number = 3
 slug = "source-xref"
-status = "in-progress"
+status = "completed"
 description = "The static site cross-references its source: a source page per library (lib-N..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T17:15:42"
-commits = []
+completed_at = "2026-11-29T17:19:51"
+commits = ["dd0a00d1a9c8b844f1b985fd4704af7ee635329c"]
