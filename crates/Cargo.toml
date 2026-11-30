@@ -5,7 +5,7 @@
 
 [workspace]
 resolver = "3"
-members = ["tensors-play"]
+members = ["tensors-play", "tensors-web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,3 +19,10 @@ xetal-play = { path = "../work/xetal/components/web/crates/xetal-play" }
 xetal-macro = { path = "../work/xetal/components/macro/crates/xetal-macro" }
 xetal-store = { path = "../work/xetal/components/base/crates/xetal-store" }
 xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }
+xetal-view = { path = "../work/xetal/components/view/crates/xetal-view" }
+tensors-play = { path = "tensors-play" }
+yew = { version = "0.21", features = ["csr"] }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Window", "Location", "Document", "Element", "HtmlElement", "Event"] }
+gloo-timers = "0.3"
+console_error_panic_hook = "0.1"

@@ -1,0 +1,30 @@
+:root { --ink: #1f2937; --muted: #6b7280; --rule: #e5e7eb; --code: #f8fafc; --accent: #6d28d9; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+nav { border-right: 1px solid var(--rule); padding: 0.75rem 1rem; font-size: 0.9rem; overflow-y: auto; }
+nav .home { color: var(--accent); font-weight: 700; text-decoration: none; }
+nav h2 { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); margin: 1rem 0 0.3rem; }
+nav ol, nav ul { padding-left: 1.2rem; margin: 0; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a.current { color: var(--accent); font-weight: 700; }
+main { padding: 1rem 1.5rem 3rem; max-width: 80rem; }
+h3 { font-size: 1rem; color: var(--muted); display: flex; gap: 1rem; align-items: center; }
+button { font: inherit; padding: 0.2rem 1rem; border: 1px solid var(--accent); background: var(--accent); color: white; border-radius: 4px; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: wait; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 60rem) { .app, .pair { grid-template-columns: minmax(0, 1fr); } nav { border-right: none; border-bottom: 1px solid var(--rule); } }
+pre { background: var(--code); border: 1px solid var(--rule); border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font: 0.9rem/1.45 "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+.hint { color: var(--muted); }
+.same { color: #047857; }
+.differs { color: #b91c1c; font-weight: 700; }
+.static { font-size: 0.9rem; }
+a { color: var(--accent); }
+.c-comment, .c-doc { color: #6b7280; font-style: italic; }
+.c-heading { color: #374151; font-weight: 700; }
+.c-string, .c-quote { color: #047857; }
+.c-number, .c-exponent { color: #b45309; }
+.c-builtin { color: #1d4ed8; }
+.c-libfunc, .c-userfunc { color: #7c3aed; }
+.c-macro { color: #be185d; font-weight: 600; }
+.c-symbol { color: #0f766e; }

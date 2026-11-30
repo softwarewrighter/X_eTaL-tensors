@@ -1,0 +1,16 @@
+[package]
+name = "tensors-web"
+description = "X_eTaL-tensors' live site: the demos run in the browser (Yew, WebAssembly) on X_eTaL's own engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+tensors-play.workspace = true
+yew.workspace = true
+wasm-bindgen.workspace = true
+web-sys.workspace = true
+gloo-timers.workspace = true
+console_error_panic_hook.workspace = true

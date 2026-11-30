@@ -84,7 +84,11 @@ bless-demos:
 web-test:
     scripts/web-test.sh
 
-# Build the static site into pages/ (untracked) from the sources and their recorded outputs, and check its links
+# Run every live demo in headless Chrome (needs pages/play: just pages); just publish runs it
+web-smoke:
+    scripts/web-smoke.sh
+
+# Build the site into pages/ (untracked): the static pages from the sources and recorded outputs, links checked, and the live site in pages/play/
 pages:
     scripts/pages.py
 

@@ -4,7 +4,8 @@
 # force-pushed to the gh-pages branch, which GitHub Pages serves. Only
 # main is published, so the site always shows a main commit: refuses a
 # dirty tree and a HEAD that is not on origin/main. The site is rebuilt
-# and checked first.
+# and checked first, and every live demo is run in headless Chrome
+# (scripts/web-smoke.sh).
 #   scripts/publish-pages.sh            # build, check, publish
 #   scripts/publish-pages.sh --dry-run  # build and make the commit, do not push
 set -euo pipefail
@@ -21,6 +22,8 @@ if ! git merge-base --is-ancestor HEAD origin/main; then
   exit 1
 fi
 scripts/pages.py
+# Every demo run in the browser before the site goes out (headless Chrome).
+scripts/web-smoke.sh
 main="$(git rev-parse --short HEAD)"
 index="$(mktemp)"
 trap 'rm -f "$index"' EXIT

@@ -12,3 +12,4 @@ xetal-play.workspace = true
 xetal-macro.workspace = true
 xetal-store.workspace = true
 xetal-grid.workspace = true
+xetal-view.workspace = true

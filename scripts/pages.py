@@ -21,7 +21,10 @@ Plain HTML and CSS, no JavaScript.
 --check builds into a temporary directory and fails unless every demo has a
 page and every link resolves (a page here, an image copied here, or a file
 in the repository, tracked or about to be, for links to GitHub).
-  scripts/pages.py [--out DIR] [--check]
+Then the live site (crates/tensors-web) is built into pages/play/ by
+scripts/web-build.sh, unless --no-web; each static demo page links to
+its live version ("Run it live": play/?run#ROUTE, ROUTE the page's name).
+  scripts/pages.py [--out DIR] [--check] [--no-web]
 """
 import html
 import os
@@ -194,7 +197,7 @@ def decorate_code(body):
 def page(title, body):
     nav = "".join(
         f'<a href="{h}">{t}</a>'
-        for h, t in [("demos.html", "Demos"), ("libraries.html", "Libraries"), (REPO, "Source")]
+        for h, t in [("play/", "Live"), ("demos.html", "Demos"), ("libraries.html", "Libraries"), (REPO, "Source")]
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -233,7 +236,8 @@ def demo_page(src, output, back, out):
 <section><h2>Output (recorded by the tests)</h2><pre><code>{html.escape(output.rstrip())}</code></pre></section>
 </div>
 <details><summary>The program as typed (ASCII)</summary><pre><code>{html.escape(raw.rstrip())}</code></pre></details>
-<p><a href="{BLOB}{src.relative_to(ROOT).as_posix()}">{html.escape(src.relative_to(ROOT).as_posix())}</a> on GitHub</p>
+<p><a href="play/?run#{page_name(src.relative_to(ROOT))[:-5]}">Run it live</a>, in your browser.
+<a href="{BLOB}{src.relative_to(ROOT).as_posix()}">{html.escape(src.relative_to(ROOT).as_posix())}</a> on GitHub</p>
 """
     return page(title, body)
 
@@ -271,7 +275,8 @@ def build(out):
             title, desc = demo_header(src)
             lib_items.append(f'<li><a href="{name}">{n}: {html.escape(src.stem)}</a>: {html.escape(desc)}</li>')
     (out / "demos.html").write_text(page("Demos", f"""<h1>Demos</h1>
-<p>Each demo is an X_eTaL program shown beside the output its test recorded.</p>
+<p>Each demo is an X_eTaL program shown beside the output its test recorded.
+<a href="play/">Run them live</a>, in your browser, on X_eTaL's own engine.</p>
 <h2>From scalars to transformers</h2><ol class="plain">{''.join(items)}</ol>
 <h2>The libraries' demos</h2><ul>{''.join(lib_items)}</ul>"""))
     return numbered
@@ -289,8 +294,8 @@ def check(out):
             bad.append(f"{d}: no page")
     pages = sorted(out.glob("*.html"))
     for p in pages:
-        for href in re.findall(r'\b(?:href|src)="([^"]*)"', p.read_text()):
-            href = html.unescape(href).partition("#")[0]
+        for full in re.findall(r'\b(?:href|src)="([^"]*)"', p.read_text()):
+            href, _, frag = html.unescape(full).partition("#")
             if href.startswith(BLOB):
                 if href[len(BLOB):] not in tracked:
                     bad.append(f"{p.name}: {href}: not a tracked file")
@@ -299,6 +304,10 @@ def check(out):
                     bad.append(f"{p.name}: {href}: not a tracked directory")
             elif re.match(r"[a-z]+:", href) or not href:
                 continue
+            elif href in ("play/", "play/?run"):
+                # The live site (scripts/web-build.sh); its route is a demo's page here.
+                if frag and not (out / f"{frag}.html").exists():
+                    bad.append(f"{p.name}: {full}: no such demo")
             elif not (out / href).exists():
                 bad.append(f"{p.name}: {href}: no such page")
     for b in bad:
@@ -317,6 +326,8 @@ def main():
     out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "pages"
     build(out)
     ok = check(out)
+    if ok and "--no-web" not in args:
+        subprocess.run([str(ROOT / "scripts" / "web-build.sh"), str(out / "play")], check=True)
     print(f"pages: built {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     sys.exit(0 if ok else 1)
 

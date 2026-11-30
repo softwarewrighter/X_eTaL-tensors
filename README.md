@@ -14,7 +14,9 @@ interactive site, and Rust-backed and GPU execution.
 
 **Site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
 -- every demo drawn as X_eTaL shows it, beside the output its test
-recorded, and each library's reference page.
+recorded, and each library's reference page; and
+[live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
+demo run in your browser on X_eTaL's own engine (WebAssembly).
 
 ## Two meanings of "tensor"
 
@@ -121,7 +123,7 @@ just libraries      # X_eTaL-libraries at LIBRARIES_COMMIT: work/libraries
 just eval "s_hape 2 3 r_eshape r_ange 6"   # an expression, every library on XETAL_PATH
 just libs           # the libraries here: name, alias, what
 just demos          # the numbered demos
-just pages          # the site, into pages/ (just publish puts it on GitHub Pages)
+just pages          # the site and its live demos, into pages/ (just publish puts it on GitHub Pages)
 just gate           # every check: baselines, pinned types, the site, spelling, CHANGES, markdown
 ```
 
@@ -155,7 +157,7 @@ libs/<Name>/docs/       its reference page
 libs/<Name>/demos/      programs that use it
 demos/                  the numbered demos; demos/baselines/ their recorded outputs
 templates/Library/      what just new-lib starts a library from
-crates/                 the live site's Rust crates (the engine: X_eTaL's own, with these libraries)
+crates/                 the live site's Rust crates: the engine (X_eTaL's own, with these libraries), the Yew app
 scripts/                the gate, the tests, the site, the pinned clones
 docs/                   the plan, the asks, the research
 ```

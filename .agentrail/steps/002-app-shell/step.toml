@@ -1,6 +1,6 @@
 number = 2
 slug = "app-shell"
-status = "pending"
+status = "in-progress"
 description = "crates/tensors-web: the Yew app (trunk, wasm32), built by just pages into pag..."
 role = "production"
 context_files = []
