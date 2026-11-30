@@ -1,0 +1,1 @@
+Live editor: textarea beside the drawn program (names linked to source pages), Check with error line/column marked and selectable, Run, Reset, edits in the URL hash (#ROUTE&src=), ?check; native tests and web-smoke cases.
