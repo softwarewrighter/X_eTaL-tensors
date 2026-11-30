@@ -1,0 +1,1 @@
+crates/tensors-web: Yew app at pages/play/ (trunk), demos listed, decorated, Run in browser on X_eTaL's engine, compared with recorded output; routes = static page names, ?run; static pages link Run it live; web-smoke: 22/22 demos same in headless Chrome; gate builds wasm32.
