@@ -107,3 +107,11 @@ gate:
 # Show the agentrail saga state and the current step
 status:
     agentrail status
+
+# The never-deferred checks: no build warning and clippy -D warnings, every Cargo workspace or those under the directories named (docs/toolchain.md)
+warnings *dirs:
+    scripts/check-warnings.sh {{dirs}}
+
+# After rustup update: move rust-toolchain.toml to the new stable (or VERSION) and run the warning check
+toolchain-bump *version:
+    scripts/toolchain-bump.sh {{version}}
