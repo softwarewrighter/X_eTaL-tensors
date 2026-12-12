@@ -1,0 +1,11 @@
+{
+  "task_type": "lib",
+  "state": {
+    "number": 6,
+    "step": "xetal-pin-builtins"
+  },
+  "action": "agentrail insert; pin bump + just xetal; sed replacement of workaround calls; XETAL_BLESS re-run with diff review (only location lines); docs edits via uv python; just gate; just warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-11T17:11:30"
+}
