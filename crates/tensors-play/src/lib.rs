@@ -6,6 +6,8 @@
 //! them: seed 1, nested arrays drawn in ASCII. Everything here also runs
 //! natively, so it is tested without a browser.
 
+pub mod playground;
+
 use std::sync::{Arc, OnceLock};
 
 include!(concat!(env!("OUT_DIR"), "/collection.rs"));

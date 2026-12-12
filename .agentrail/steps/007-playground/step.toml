@@ -1,6 +1,6 @@
 number = 7
 slug = "playground"
-status = "pending"
+status = "in-progress"
 description = "The research's Demo 1, the tensor playground: add or remove axes and change l..."
 role = "production"
 context_files = []

@@ -51,3 +51,28 @@ a.xref:hover { text-decoration: underline; }
 .notebook table { border-collapse: collapse; font-size: 0.85rem; width: 100%; }
 .notebook th, .notebook td { border: 1px solid var(--rule); padding: 0.2rem 0.4rem; text-align: left; }
 .notebook th { background: var(--code); }
+.playground .summary { font-weight: 600; }
+.playground .controls h3 { margin-bottom: 0.3rem; }
+.playground .controls p { margin: 0.3rem 0; }
+.playground ul.axes { list-style: none; padding: 0; margin: 0; }
+.playground ul.axes li { margin: 0.2rem 0; }
+.playground .len { display: inline-block; min-width: 1.5rem; text-align: center; }
+.playground input[type=number] { width: 3.5rem; font: inherit; margin-right: 0.3rem; }
+.playground select { font: inherit; }
+.key { font-size: 0.8rem; font-weight: 400; padding: 0 0.4rem; border-radius: 3px; color: var(--ink); }
+.key.at, .cell.at { background: #fde68a; }
+.key.in, .cell.in { background: #c7d2fe; }
+.cell.at.in { background: linear-gradient(135deg, #fde68a 50%, #c7d2fe 50%); }
+.cell.at { outline: 2px solid #b45309; outline-offset: -2px; }
+.blocks { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.blocks figure { margin: 0; }
+.blocks figcaption { font-size: 0.8rem; color: var(--muted); }
+table.grid { border-collapse: collapse; font: 0.9rem "JetBrains Mono", Menlo, Consolas, monospace; }
+table.grid td { border: 1px solid var(--rule); padding: 0.2rem 0.45rem; text-align: right; min-width: 2.6rem; }
+.cell sub { color: var(--muted); font-size: 0.65rem; margin-left: 0.15rem; }
+.memory { display: flex; flex-wrap: wrap; gap: 2px; font: 0.85rem "JetBrains Mono", Menlo, Consolas, monospace; }
+.memory .cell { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--rule); min-width: 2.4rem; padding: 0.1rem 0.2rem; }
+.memory .cell sub { margin: 0; }
+table.strides { border-collapse: collapse; font-size: 0.9rem; }
+table.strides th, table.strides td { border: 1px solid var(--rule); padding: 0.2rem 0.6rem; text-align: right; }
+.playground pre.out { max-height: 20rem; overflow: auto; }

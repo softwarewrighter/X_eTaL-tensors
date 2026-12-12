@@ -2,9 +2,9 @@
 # Run every demo in the built live site (pages/play/) in headless Chrome:
 # each page opened with ?run must say its output is the same as its
 # test recorded; an edited program in the link (#ROUTE&src=...) must run
-# as edited. Serves pages/ locally under /X_eTaL-tensors/, the base
-# it is built for. Needs Google Chrome; not in the gate (just publish
-# runs it).
+# as edited; the playground must paint the state its link carries.
+# Serves pages/ locally under /X_eTaL-tensors/, the base it is built
+# for. Needs Google Chrome; not in the gate (just publish runs it).
 #   scripts/web-smoke.sh
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -45,5 +45,12 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
   --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?notebook#demo-10-transformer-tensors" 2>/dev/null || true)"
 grep -q '<td><code>kt</code></td><td><code>Float</code></td><td>2 2 3 4</td><td>4</td><td>48</td><td>384</td>' <<<"$got" \
   || { echo "FAIL: demo 10 as a notebook"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook)"
+# The playground: a state carried in the link, run; the element at index
+# 2 1 3 (15, at address 14) marked, and the transpose's strides.
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#playground&shape=2.3.4&at=2.1.3&slice=2.2.2&view=t" 2>/dev/null || true)"
+grep -q 'shape 2 3 4, rank 3, 24 elements' <<<"$got" && grep -q 'title="address 14" class="cell at">15<sub>14</sub>' <<<"$got" \
+  && grep -q 'The transpose: shape 4 3 2, strides 1 4 12' <<<"$got" \
+  || { echo "FAIL: the playground"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground)"
 exit $fail

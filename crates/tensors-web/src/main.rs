@@ -9,11 +9,15 @@
 //! program as soon as it opens, `?check` checks it, `?notebook` opens it
 //! as a notebook: each statement with its output, each binding's shape,
 //! rank, elements and bytes beside them, and Step to go one at a time.
+//! `#playground` is the tensor playground (playground.rs).
+
+mod playground;
 
 use gloo_timers::callback::Timeout;
 use tensors_play::{
     Notebook, Output, check, decorated_lines, decorated_lines_with, demo, demos, error_at, from_route, hash, header,
     notebook, offset, parse_hash, route, title, uses,
+    hash as hash_of,
 };
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
@@ -28,11 +32,15 @@ fn main() {
 /// The demo the URL names (or the first) and its text: the edited text
 /// the URL carries, or the demo's own.
 fn routed() -> (&'static str, String) {
-    let h = web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default();
-    let (r, edit) = parse_hash(&h);
+    let (r, edit) = parse_hash(&current_hash());
     let name = from_route(&r).unwrap_or_else(|| demos()[0]);
     let text = edit.unwrap_or_else(|| demo(name).map(|(s, _)| s.to_string()).unwrap_or_default());
     (name, text)
+}
+
+/// The URL's hash, `#...`.
+fn current_hash() -> String {
+    web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default()
 }
 
 /// Put the hash in the URL without a history entry or a hashchange.
@@ -54,26 +62,58 @@ enum Ran {
     Notebook(Notebook, usize),
 }
 
+/// The page: the list of demos beside the demo or the playground the
+/// URL's hash names. A new hash (a link, back or forward) opens it
+/// afresh; edits and controls change the hash without a hashchange.
 #[function_component(App)]
 fn app() -> Html {
-    let state = use_state(routed);
-    let ran = use_state(|| Ran::Not);
-    let area = use_node_ref();
+    let hash = use_state(current_hash);
     {
-        // Back and forward, and links: follow the URL's #route.
-        let state = state.clone();
-        let ran = ran.clone();
+        let hash = hash.clone();
         use_effect_with((), move |_| {
-            let on_hash = Closure::<dyn Fn()>::new(move || {
-                state.set(routed());
-                ran.set(Ran::Not);
-            });
+            let on_hash = Closure::<dyn Fn()>::new(move || hash.set(current_hash()));
             if let Some(w) = web_sys::window() {
                 let _ = w.add_event_listener_with_callback("hashchange", on_hash.as_ref().unchecked_ref());
             }
             on_hash.forget();
         });
     }
+    let at_playground = playground::is_route(&hash);
+    let name = (!at_playground).then(|| from_route(&parse_hash(&hash).0).unwrap_or_else(|| demos()[0]));
+    let list = |numbered: bool| -> Html {
+        demos()
+            .into_iter()
+            .filter(|n| numbered != n.contains('/'))
+            .map(|n| {
+                let class = if Some(n) == name { "current" } else { "" };
+                html! { <li><a class={class} href={hash_of(&route(n), None)}>{ title(n) }</a></li> }
+            })
+            .collect()
+    };
+    let key = (*hash).clone();
+    html! {
+        <div class="app">
+            <nav>
+                <a class="home" href="../index.html">{ "X_eTaL tensors" }</a>
+                <h2>{ "Interactive" }</h2>
+                <ul><li><a class={if at_playground { "current" } else { "" }} href={format!("#{}", playground::ROUTE)}>{ "Tensor playground" }</a></li></ul>
+                <h2>{ "From scalars to transformers" }</h2>
+                <ol>{ list(true) }</ol>
+                <h2>{ "The libraries' demos" }</h2>
+                <ul>{ list(false) }</ul>
+            </nav>
+            if at_playground { <playground::Playground key={key} /> } else { <DemoPage key={key} /> }
+        </div>
+    }
+}
+
+/// A demo: its program to edit beside its drawing, Check, Run, the
+/// notebook and Step.
+#[function_component(DemoPage)]
+fn demo_page() -> Html {
+    let state = use_state(routed);
+    let ran = use_state(|| Ran::Not);
+    let area = use_node_ref();
     let (name, text) = (*state).clone();
     let (src, recorded) = demo(name).unwrap_or(("", ""));
     let edited = text != src;
@@ -188,16 +228,6 @@ fn app() -> Html {
             }
         })
     };
-    let list = |numbered: bool| -> Html {
-        demos()
-            .into_iter()
-            .filter(|n| numbered != n.contains('/'))
-            .map(|n| {
-                let class = if n == name { "current" } else { "" };
-                html! { <li><a class={class} href={hash(&route(n), None)}>{ title(n) }</a></li> }
-            })
-            .collect()
-    };
     let output = match &*ran {
         Ran::Not => html! { <p class="hint">{ "Check shows each item's type; Run, what the program prints, here in your browser." }</p> },
         Ran::Running => html! { <p class="hint">{ "Running..." }</p> },
@@ -245,14 +275,6 @@ fn app() -> Html {
         .collect();
     let running = *ran == Ran::Running;
     html! {
-        <div class="app">
-            <nav>
-                <a class="home" href="../index.html">{ "X_eTaL tensors" }</a>
-                <h2>{ "From scalars to transformers" }</h2>
-                <ol>{ list(true) }</ol>
-                <h2>{ "The libraries' demos" }</h2>
-                <ul>{ list(false) }</ul>
-            </nav>
             <main>
                 <h1>{ if t.is_empty() { title(name) } else { t } }</h1>
                 <p>{ desc }</p>
@@ -280,7 +302,6 @@ fn app() -> Html {
                 <p class="static"><a href={format!("../{}.html", route(name))}>{ "The static page" }</a>
                     { " -- library names in the drawn program link to their definitions." }</p>
             </main>
-        </div>
     }
 }
 

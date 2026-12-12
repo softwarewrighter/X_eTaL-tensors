@@ -19,7 +19,12 @@ name linked to its definition; and
 [live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
 demo editable, type-checked and run in your browser on X_eTaL's own
 engine (WebAssembly), or stepped through as a notebook with every
-tensor's shape, rank and bytes, with a link that shares your edits.
+tensor's shape, rank and bytes, with a link that shares your edits;
+and the
+[tensor playground](https://softwarewrighter.github.io/X_eTaL-tensors/play/#playground):
+add or remove axes, pick an element, a slice and a view (a transpose
+or a reshape), and see the tensor, its flat memory and its strides,
+each change written as an X_eTaL program and run.
 
 ## Two meanings of "tensor"
 
