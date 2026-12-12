@@ -1,8 +1,8 @@
 error[domain]: a permutation lists each of the axes 1 to 2 once, got 1 1
-   --> ../src/Tensor.xtl:194:3
+   --> ../src/Tensor.xtl:192:3
     |
-194 |   "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat l:r_ankOf t) c_at " once, got " c_at f_ormat q
-    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 |   "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat r_ankOf t) c_at " once, got " c_at f_ormat q
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-permute-invalid.xtl:4:1
     |
   4 | 1 1 tn:p_ermute 2 3 r_eshape 0      # each axis once

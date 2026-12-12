@@ -1,4 +1,3 @@
-l:r_oundEven : Float -> Int
 l:c_lamp : Num a => a -> a -> a
 l:s_cale : Num a => a -> Float
 l:q_uantize : Num a => Float -> a -> Int

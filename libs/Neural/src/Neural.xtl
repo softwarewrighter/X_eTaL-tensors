@@ -57,7 +57,7 @@ h:a_rgmax1 := { v -> f_irst w_here v = 'm_ax r_/ v }
 
 ## Stops with a rank error unless t has an axis for name to work along.
 h:a_xisNeeded := { n t ->
-  0 = tn:r_ankOf t ? "rank" []S_IGNAL n c_at " works along the last axis; a scalar has none"
+  0 = r_ankOf t ? "rank" []S_IGNAL n c_at " works along the last axis; a scalar has none"
   t
 }
 

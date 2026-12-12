@@ -16,14 +16,9 @@
 
 ### Rounding and clamping
 
-## r_oundEven x: each Float rounded to the nearest Int, a half to the
-## even one (2.5 to 2, 3.5 to 4, -2.5 to -2): round half to even, which
-## does not drift upward on average as rounding halves up does.
-l:r_oundEven := { x ->
-  f := f_loor x
-  d := x - f_loat f
-  f + (d > 0.5) m_ax (d = 0.5) m_in f m_od 2
-}
+## Rounding is the built-in r_ound: each Float to the nearest Int, a
+## half to the even one (2.5 to 2, 3.5 to 4, -2.5 to -2), which does not
+## drift upward on average as rounding halves up does.
 
 ## lo hi c_lamp q: each element moved into lo..hi.
 l:c_lamp := { lh q ->
@@ -47,7 +42,7 @@ l:s_cale := { t ->
 ## fit): Ints of t's shape.
 l:q_uantize := { s t ->
   s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
-  -127 127 l:c_lamp l:r_oundEven (f_loat t) / s
+  -127 127 l:c_lamp r_ound (f_loat t) / s
 }
 
 ## scale d_equantize q: scale * q, the Floats q stands for.
@@ -82,14 +77,14 @@ l:a_ffineParams := { t ->
   r := h:r_ange0 t
   w := (f_irst 1 d_rop r) - f_irst r
   s := h:s_caleFor w
-  (s, 0 255 l:c_lamp l:r_oundEven (n_eg f_irst r) / s)
+  (s, 0 255 l:c_lamp r_ound (n_eg f_irst r) / s)
 }
 
 ## (scale, zero) q_uantizeAffine t: round(t / scale) + zero, clamped
 ## to 0..255 (unsigned 8 bits): Ints of t's shape.
 l:q_uantizeAffine := { (s, z) t ->
   s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
-  0 255 l:c_lamp z + l:r_oundEven (f_loat t) / s
+  0 255 l:c_lamp z + r_ound (f_loat t) / s
 }
 
 ## (scale, zero) d_equantizeAffine q: scale * (q - zero).
@@ -108,13 +103,13 @@ l:a_ffine := { t ->
 ## Each item along the first axis (each output channel of a weight
 ## tensor) with its own scale: v, one value per channel, laid along
 ## t's first axis and repeated over its other axes.
-h:a_long1 := { v t -> (s_hape t) tn:b_roadcastTo ((t_ally v) c_at ((n_eg 1) + tn:r_ankOf t) r_eshape 1) r_eshape v }
+h:a_long1 := { v t -> (s_hape t) tn:b_roadcastTo ((t_ally v) c_at ((n_eg 1) + r_ankOf t) r_eshape 1) r_eshape v }
 
 ## s_cales t: one symmetric scale per item along the first axis (per
 ## output channel, as PyTorch's per-channel weight quantization with
 ## axis 0): each channel's largest magnitude over 127.
 l:s_cales := { t ->
-  1 > tn:r_ankOf t ? "rank" []S_IGNAL "s_cales takes one scale per item along the first axis; a scalar has none"
+  1 > r_ankOf t ? "rank" []S_IGNAL "s_cales takes one scale per item along the first axis; a scalar has none"
   -1 'l:s_cale r_ank t
 }
 
@@ -122,10 +117,10 @@ l:s_cales := { t ->
 ## axis) quantized with its own scale; length-mismatch unless there is
 ## one scale per channel.
 l:q_uantizeChannels := { s t ->
-  1 > tn:r_ankOf t ? "rank" []S_IGNAL "per-channel quantization works along the first axis; a scalar has none"
+  1 > r_ankOf t ? "rank" []S_IGNAL "per-channel quantization works along the first axis; a scalar has none"
   (t_ally r_avel s) != f_irst s_hape t ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel s) c_at " scales for " c_at (f_ormat f_irst s_hape t) c_at " channels (shape " c_at (f_ormat s_hape t) c_at ")"
   '| r_/ r_avel s <= 0.0 ? "domain" []S_IGNAL "a scale is more than 0, got " c_at f_ormat s
-  -127 127 l:c_lamp l:r_oundEven (f_loat t) / (r_avel s) h:a_long1 t
+  -127 127 l:c_lamp r_ound (f_loat t) / (r_avel s) h:a_long1 t
 }
 
 ## scales d_equantizeChannels q: each channel times its scale.

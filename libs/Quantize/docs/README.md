@@ -17,7 +17,8 @@ integers are X_eTaL Ints whose values fit in 8 bits: the element type
 changes from Float to Int, and only by an explicit call, never
 silently. Memory is counted by Layout's `ly:b_ytes` at 8 bits per
 element, a quarter of FP32. Rounding is to the nearest integer, and
-exactly half rounds to the even integer (as PyTorch and NumPy round).
+exactly half rounds to the even integer (as PyTorch and NumPy round):
+X_eTaL's built-in `r_ound`, which the functions here use.
 
 ## Functions
 
@@ -67,7 +68,6 @@ per-channel quantization along axis 0) gives each row all 255.
 | Function | Type | What |
 | -------- | ---- | ---- |
 | `t qz:e_rrors r` | `(Num a, Num b) => a -> b -> (Float, Float)` | (largest, mean) absolute difference between t and its reconstruction r |
-| `qz:r_oundEven x` | `Float -> Int` | the nearest Int, half to even |
 | `lo hi qz:c_lamp q` | `Num a => a -> a -> a` | each element moved into lo..hi |
 
 ### LoRA
@@ -86,7 +86,7 @@ From `../tests/examples.xtl` (each also checked against values computed
 by hand in `../tests/quantize.xtl` and `../tests/lora.xtl`):
 
 ```
-      qz:r_oundEven 2.5 3.5 -2.5 0.6
+      r_ound 2.5 3.5 -2.5 0.6
 2 4 -2 1
       qz:s_ymmetric 0.3 -1.0 0.123 0.77 0.0
 (38 -127 16 98 0, 0.007874015748031496)

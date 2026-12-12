@@ -39,7 +39,7 @@ l:h_adamard := { a b -> a * a tn:r_equireSame b }
 ## a d_ot b: the dot product of two vectors of one length, a rank-0
 ## tensor: the sum of their elementwise product.
 l:d_ot := { a b ->
-  (1 != tn:r_ankOf a) | 1 != tn:r_ankOf b ? "rank" []S_IGNAL "d_ot takes two vectors, got " c_at a h:b_oth b
+  (1 != r_ankOf a) | 1 != r_ankOf b ? "rank" []S_IGNAL "d_ot takes two vectors, got " c_at a h:b_oth b
   (t_ally a) != t_ally b ? "length-mismatch" []S_IGNAL "contracted lengths " c_at (f_ormat t_ally a) c_at " and " c_at (f_ormat t_ally b) c_at " differ: " c_at a h:b_oth b
   '+ r_/ a * b
 }
@@ -52,7 +52,7 @@ l:o_uter := { a b -> a '* t_able b }
 ## n by m: each row of a with each column of b. The inner lengths must
 ## match (the research's "contracted lengths 3 and 5 differ").
 l:m_atmul := { a b ->
-  (2 != tn:r_ankOf a) | 2 != tn:r_ankOf b ? "rank" []S_IGNAL "m_atmul takes two matrices, got " c_at a h:b_oth b
+  (2 != r_ankOf a) | 2 != r_ankOf b ? "rank" []S_IGNAL "m_atmul takes two matrices, got " c_at a h:b_oth b
   k := f_irst -1 t_ake s_hape a
   j := f_irst s_hape b
   k = j ? a '+ '* i_nner b
@@ -83,7 +83,7 @@ l:b_atchMatmul := { a b ->
 ## f_ reduced over the axes of t in ax, any order: those axes moved to
 ## the front, joined into one and reduced, the others kept in order.
 h:r_educe := { f_ (ax, t) ->
-  r := tn:r_ankOf t
+  r := r_ankOf t
   q := r h:a_xesOk ax
   o := r h:o_thers q
   k := '* r_/ q s_elect s_hape t
@@ -103,7 +103,7 @@ l:m_inAxes := { ax t -> 'm_in h:r_educe (ax, t) }
 
 ## axes m_eanAxes t: the mean over those axes, a Float.
 l:m_eanAxes := { ax t ->
-  q := (tn:r_ankOf t) h:a_xesOk ax
+  q := (r_ankOf t) h:a_xesOk ax
   (f_loat ax l:s_umAxes t) / f_loat '* r_/ q s_elect s_hape t
 }
 
@@ -191,8 +191,8 @@ l:e_insum2 := { s (a, b) ->
   0 < t_ally l:s_pecProblem s ? "bad-einsum" []S_IGNAL l:s_pecProblem s
   ((x, y), o, n) := h:p_arts s
   2 != n ? "bad-einsum" []S_IGNAL "e_insum2 takes a spec with two terms, like ij,jk->ik: got " c_at s
-  (t_ally x) != tn:r_ankOf a ? "rank" []S_IGNAL "term " c_at x c_at " has " c_at (f_ormat t_ally x) c_at " letters for a tensor of shape " c_at h:s_hown s_hape a
-  (t_ally y) != tn:r_ankOf b ? "rank" []S_IGNAL "term " c_at y c_at " has " c_at (f_ormat t_ally y) c_at " letters for a tensor of shape " c_at h:s_hown s_hape b
+  (t_ally x) != r_ankOf a ? "rank" []S_IGNAL "term " c_at x c_at " has " c_at (f_ormat t_ally x) c_at " letters for a tensor of shape " c_at h:s_hown s_hape a
+  (t_ally y) != r_ankOf b ? "rank" []S_IGNAL "term " c_at y c_at " has " c_at (f_ormat t_ally y) c_at " letters for a tensor of shape " c_at h:s_hown s_hape b
   L := u_nique x c_at y
   P := L i_ndexOf x c_at y
   V := (s_hape a) c_at s_hape b

@@ -1,7 +1,7 @@
 error[length-mismatch]: a weight matrix's shape is two lengths, d_out d_in, got 4096
-   --> ../src/Quantize.xtl:156:26
+   --> ../src/Quantize.xtl:151:26
     |
-156 |   2 != t_ally r_avel s ? "length-mismatch" []S_IGNAL "a weight matrix's shape is two lengths, d_out d_in, got " c_at f_ormat s
+151 |   2 != t_ally r_avel s ? "length-mismatch" []S_IGNAL "a weight matrix's shape is two lengths, d_out d_in, got " c_at f_ormat s
     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-lora-shape.xtl:4:1
     |

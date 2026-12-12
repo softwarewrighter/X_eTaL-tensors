@@ -20,10 +20,12 @@ TAG` gives its notes).
 
 | Version | Commit | Date | Built against X_eTaL | What |
 | ------- | ------ | ---- | -------------------- | ---- |
-| (untagged) | main | since 2026-11-28 | bcdd353 (8c49bd8, then 0249529, until 2026-11-29) | everything below |
+| (untagged) | main | since 2026-11-28 | 63421ce (8c49bd8, then 0249529 and bcdd353, until 2026-12-11) | everything below |
 
 ## 2026-12-11
 
+- 17:11 `vendor` X_eTaL pin moved from bcdd353 to 63421ce (X_eTaL main 2026-12-11, step 274: the built-ins `r_ankOf` and `r_ound`, asks T2 and T4 landed). Tensor's export `tn:r_ankOf` would now shadow the built-in, so it goes with the move: Tensor, Contract, Conv, Neural, Quantize, their tests and demo 02 call `r_ankOf`; Quantize's `qz:r_oundEven` gives way to `r_ound` (a half to the even integer, the same rule). Every baseline re-run: values and error messages unchanged; 29 panic `.err` baselines re-blessed after review, only their source line numbers and excerpts moved; `types.out` loses the two exports. Library pages, plan T9 and the Saga 3 table, the asks (T2, T4 landed) and the versions table updated; crates/Cargo.lock follows the pinned engine's crates.
+- 17:11 `plan` agentrail: step 6 (xetal-pin-builtins) inserted before the playground, which with the steps after it moves up one (playground is now 7, live-retro 11).
 - 16:58 `fix` `just warnings` (scripts/check-warnings.sh) failed before checking anything when scripts/check-warnings.skip is absent: macOS's bash 3.2 treats an empty array expanded under `set -u` as unbound; the skip list is now expanded guarded (`${skip[@]+...}`), as scripts/test-libs.sh does. `just warnings` passes.
 
 ## 2026-12-02

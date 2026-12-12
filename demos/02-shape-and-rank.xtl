@@ -5,7 +5,7 @@
 "tn:" u_se< "Tensor"
 t := 2 3 4 r_eshape r_ange 24
 s_hape t
-tn:r_ankOf t
+r_ankOf t
 tn:a_xes t
 ### Axes count from 1: axis 1 has length 2, axis 3 has length 4
 1 s_elect s_hape t

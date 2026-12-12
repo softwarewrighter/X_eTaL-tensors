@@ -2,7 +2,7 @@
 # Quantize: the examples on the reference page (docs/README.md), each
 # printed as the page shows it. Run with "just run Quantize examples".
 "qz:" u_se< "Quantize"
-qz:r_oundEven 2.5 3.5 -2.5 0.6
+r_ound 2.5 3.5 -2.5 0.6
 qz:s_ymmetric 0.3 -1.0 0.123 0.77 0.0
 0.007874015748031496 qz:d_equantize 38 -127 16 98 0
 qz:a_ffine 0.0 0.5 1.0 2.55 0.1

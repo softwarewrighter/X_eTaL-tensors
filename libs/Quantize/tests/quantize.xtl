@@ -7,7 +7,7 @@
 "ch:" u_se< "Check"
 t := 0.3 -1.0 0.123 0.77 0.0
 ### Rounding: a half to the even integer
-ch:r_eport ("round half to even" ch:t_est 2 4 -2 0 0 1 -2 2 ch:i_s qz:r_oundEven 2.5 3.5 -2.5 -0.5 0.4 0.6 -1.6 1.5) ch:a_nd ("round keeps the shape" ch:t_est 2 2 ch:i_s s_hape qz:r_oundEven 2 2 r_eshape 0.5) ch:a_nd ("clamp" ch:t_est -127 5 127 ch:i_s -127 127 qz:c_lamp -300 5 300)
+ch:r_eport ("round half to even" ch:t_est 2 4 -2 0 0 1 -2 2 ch:i_s r_ound 2.5 3.5 -2.5 -0.5 0.4 0.6 -1.6 1.5) ch:a_nd ("round keeps the shape" ch:t_est 2 2 ch:i_s s_hape r_ound 2 2 r_eshape 0.5) ch:a_nd ("clamp" ch:t_est -127 5 127 ch:i_s -127 127 qz:c_lamp -300 5 300)
 ### Symmetric: scale = largest magnitude / 127
 (q, s) := qz:s_ymmetric t
 ch:r_eport ("scale" ch:t_est 0.007874015748031496 ch:n_ear s) ch:a_nd ("q" ch:t_est 38 -127 16 98 0 ch:i_s q) ch:a_nd ("q by the scale" ch:t_est q ch:i_s s qz:q_uantize t) ch:a_nd ("back" ch:t_est 0.2992125984251969 -1.0 0.12598425196850394 0.7716535433070866 0.0 ch:n_ear s qz:d_equantize q) ch:a_nd ("clamped to 127" ch:t_est 127 -127 ch:i_s 0.01 qz:q_uantize 5.0 -5.0) ch:a_nd ("zeros: scale 1" ch:t_est 1.0 ch:n_ear qz:s_cale 3 r_eshape 0.0) ch:a_nd ("Ints quantize too" ch:t_est 127 -64 ch:i_s 1.0 qz:q_uantize 127 -64)

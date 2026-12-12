@@ -1,7 +1,7 @@
 error[domain]: a LoRA rank is 1 or more, got 0
-   --> ../src/Quantize.xtl:157:11
+   --> ../src/Quantize.xtl:152:11
     |
-157 |   r < 1 ? "domain" []S_IGNAL "a LoRA rank is 1 or more, got " c_at f_ormat r
+152 |   r < 1 ? "domain" []S_IGNAL "a LoRA rank is 1 or more, got " c_at f_ormat r
     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-lora-rank.xtl:4:1
     |

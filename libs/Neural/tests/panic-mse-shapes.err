@@ -1,7 +1,7 @@
 error[shape-mismatch]: shapes 2 and 3 differ
-  --> ../../Tensor/src/Tensor.xtl:61:3
+  --> ../../Tensor/src/Tensor.xtl:59:3
    |
-61 |   "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown s_hape a) c_at " and " c_at (h:s_hown s_hape b) c_at " differ"
+59 |   "shape-mismatch" []S_IGNAL "shapes " c_at (h:s_hown s_hape a) c_at " and " c_at (h:s_hown s_hape b) c_at " differ"
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-mse-shapes.xtl:4:1
    |
