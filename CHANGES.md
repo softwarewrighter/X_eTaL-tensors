@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | bcdd353 (8c49bd8, then 0249529, until 2026-11-29) | everything below |
 
+## 2026-12-11
+
+- 16:58 `fix` `just warnings` (scripts/check-warnings.sh) failed before checking anything when scripts/check-warnings.skip is absent: macOS's bash 3.2 treats an empty array expanded under `set -u` as unbound; the skip list is now expanded guarded (`${skip[@]+...}`), as scripts/test-libs.sh does. `just warnings` passes.
+
 ## 2026-12-02
 
 - 20:22 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes at 1.100.1.
