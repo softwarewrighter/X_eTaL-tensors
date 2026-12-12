@@ -1,9 +1,10 @@
 number = 7
 slug = "playground"
-status = "in-progress"
+status = "completed"
 description = "The research's Demo 1, the tensor playground: add or remove axes and change l..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T13:35:58"
+completed_at = "2026-12-11T20:27:06"
 task_type = "web"
-commits = []
+commits = ["6e77192b74bbf5d60f3d727276c2154afb5e2650"]

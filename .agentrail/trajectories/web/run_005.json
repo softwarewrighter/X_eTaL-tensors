@@ -1,0 +1,11 @@
+{
+  "task_type": "web",
+  "state": {
+    "number": 7,
+    "step": "playground"
+  },
+  "action": "tests first in tensors-play (playground module: State, program, probes, play, hash); Yew Playground component; App router refactor; headless Chrome screenshots + Claude-in-Chrome clicks; web-smoke extended",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-11T20:27:06"
+}
