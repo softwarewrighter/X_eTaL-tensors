@@ -1,0 +1,11 @@
+{
+  "task_type": "web",
+  "state": {
+    "number": 8,
+    "step": "rgb-images"
+  },
+  "action": "tests first in tensors-play (rgb module); Yew Rgb component with range sliders; App route + nav; headless screenshots + Claude-in-Chrome checks (fixed a crop input aria-label); web-smoke extended",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-12T18:53:49"
+}

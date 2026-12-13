@@ -1,9 +1,10 @@
 number = 8
 slug = "rgb-images"
-status = "in-progress"
+status = "completed"
 description = "The research's Demo 2: an 8 by 8 RGB image as a tensor [8,8,3]: its three cha..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T13:35:58"
+completed_at = "2026-12-12T18:53:49"
 task_type = "web"
-commits = []
+commits = ["01b0caefccb06c4a1843217b3e483fcab7cc7f49"]

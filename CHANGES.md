@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-12-12
 
+- 18:53 `chore` agentrail: Saga 3 step 8 (rgb-images) complete; the site published with RGB images.
 - 18:51 `feat` RGB images as tensors (Saga 3 step 8, rgb-images; the research's Demo 2): `#rgb` in the live site. An original 8 by 8 picture (sky, sun, a house, grass) built as a tensor of shape 8 8 3 by `pic s_elect colors`; sliders for the red, green and blue gains (a vector of 3 broadcast along the channel axis by `tn:b_roadcastTo`), brightness and contrast (around 127.5, kept within 0 to 255 by `m_ax`/`m_in`), a crop (a slice by `s_elect` and `s_elect_2`), gray (`ct:c_ontract` over the channel axis with 0.299 0.587 0.114) and the stored layout (HWC, or CHW by `tn:p_ermute`). Each state writes the program shown and runs it; the page paints what the run printed (probe lines appended, not shown): the image as colored cells, its three channel matrices, gray, the first 24 elements in memory as stored, and the shape line (Shape [8,8,3], Rank 3, Elements 192). The state rides in the address. tensors-play's probe reading is shared (`probed`) with the playground. Native tests first (tests/rgb.rs: the program of each state, the pixels, channels and gray the run gives, clamping, the hash, every crop corner at the extremes); web-smoke paints an RGB state from its link. README and crates/README.md say how; plan step 8 done.
 
 ## 2026-12-11
