@@ -6,7 +6,6 @@
 //! index and the slice's elements marked in all three. The state rides
 //! in the URL's hash (`#playground&shape=2.3.4&at=2.1.3&...`).
 
-use tensors_play::decorated_lines;
 use tensors_play::playground::{Block, Shown, Slice, State, View, blocks, offset_formula, parse, play, reshape_options};
 pub use tensors_play::playground::{ROUTE, is_route};
 use wasm_bindgen::JsCast;
@@ -27,8 +26,6 @@ pub fn playground() -> Html {
         })
     };
     let s = (*st).clone();
-    let lines = decorated_lines(&tensors_play::playground::program(&s));
-    let drawn: Html = lines.into_iter().map(|l| html! { <div class="line">{ Html::from_html_unchecked(AttrValue::from(l)) }{ "\n" }</div> }).collect();
     let ty = shown.types.first().map(|(_, t)| t.clone()).unwrap_or_default();
     html! {
         <main class="playground">
@@ -47,7 +44,7 @@ pub fn playground() -> Html {
                 </section>
                 <section>
                     <h3>{ "The program the controls wrote" }</h3>
-                    <pre class="src">{ drawn }</pre>
+                    { crate::program_view(&tensors_play::playground::program(&s)) }
                     <h3>{ "What it printed" }</h3>
                     <pre class="out">{ &shown.out }<span class="err">{ &shown.err }</span></pre>
                 </section>

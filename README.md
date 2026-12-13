@@ -28,7 +28,13 @@ each change written as an X_eTaL program and run; and
 [RGB images](https://softwarewrighter.github.io/X_eTaL-tensors/play/#rgb):
 an 8 by 8 picture as a tensor of shape 8 8 3, with sliders for each
 channel's gain, brightness and contrast, a crop, gray as a contraction
-and channels first (CHW) as a permute.
+and channels first (CHW) as a permute; the
+[operations table](https://softwarewrighter.github.io/X_eTaL-tensors/play/#operations),
+every product, contraction, sum and einsum with the shapes you choose
+and the error a mismatch gives; and the
+[convolution explorer](https://softwarewrighter.github.io/X_eTaL-tensors/play/#convolution),
+a kernel moving across an image window by window, with stride,
+padding, channels and batch.
 
 ## Two meanings of "tensor"
 

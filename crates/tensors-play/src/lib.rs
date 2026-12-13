@@ -6,6 +6,8 @@
 //! them: seed 1, nested arrays drawn in ASCII. Everything here also runs
 //! natively, so it is tested without a browser.
 
+pub mod conv;
+pub mod ops;
 pub mod playground;
 pub mod rgb;
 

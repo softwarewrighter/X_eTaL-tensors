@@ -1,6 +1,6 @@
 number = 9
 slug = "explorers"
-status = "pending"
+status = "in-progress"
 description = "The research's Demos 3 and 4: the operations table live (Hadamard, dot, outer..."
 role = "production"
 context_files = []

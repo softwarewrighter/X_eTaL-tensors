@@ -93,3 +93,16 @@ table.pixels td.px { width: 1.9rem; height: 1.9rem; padding: 0; text-align: cent
 .memory .cell.ch0 { border-bottom: 3px solid #dc2626; }
 .memory .cell.ch1 { border-bottom: 3px solid #16a34a; }
 .memory .cell.ch2 { border-bottom: 3px solid #2563eb; }
+table.ops { border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.92rem; }
+table.ops th, table.ops td { border: 1px solid var(--rule); padding: 0.25rem 0.7rem; text-align: left; }
+table.ops th { background: var(--code); }
+table.ops tr { cursor: pointer; }
+table.ops tr.current td { background: #ede9fe; font-weight: 600; }
+table.ops a { color: inherit; text-decoration: none; }
+.operations label.shape { margin-right: 1rem; }
+.operations input[type=text] { font: 0.95rem "JetBrains Mono", Menlo, monospace; width: 8rem; }
+.operations input.spec { width: 10rem; }
+.convolution label.pick { margin-right: 0.8rem; white-space: nowrap; }
+.cell.pad { background: #f3f4f6; color: var(--muted); }
+.cell.in.pad { background: #dbe1fa; }
+.convolution table.strides td:first-child, .convolution table.strides th:first-child { text-align: left; }

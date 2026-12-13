@@ -9,9 +9,13 @@
 //! program as soon as it opens, `?check` checks it, `?notebook` opens it
 //! as a notebook: each statement with its output, each binding's shape,
 //! rank, elements and bytes beside them, and Step to go one at a time.
-//! `#playground` is the tensor playground (playground.rs), `#rgb` RGB
-//! images as tensors (rgb.rs).
+//! The interactive pages: `#playground`, the tensor playground
+//! (playground.rs); `#rgb`, RGB images as tensors (rgb.rs);
+//! `#operations`, the operations table (operations.rs); `#convolution`,
+//! the convolution explorer (convolution.rs).
 
+mod convolution;
+mod operations;
 mod playground;
 mod rgb;
 
@@ -44,6 +48,32 @@ fn routed() -> (&'static str, String) {
 fn current_hash() -> String {
     web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default()
 }
+
+/// A program drawn as X_eTaL draws it, a line per line, its library
+/// names linked to their source pages: the interactive pages' "the
+/// program the controls wrote".
+fn program_view(src: &str) -> Html {
+    let lines: Html = decorated_lines(src)
+        .into_iter()
+        .map(|l| html! { <div class="line">{ Html::from_html_unchecked(AttrValue::from(l)) }{ "\n" }</div> })
+        .collect();
+    html! { <pre class="src">{ lines }</pre> }
+}
+
+/// An interactive page: its route, its title, and whether a hash names it.
+struct Page {
+    route: &'static str,
+    title: &'static str,
+    is: fn(&str) -> bool,
+}
+
+/// The interactive pages, in the nav's order.
+const PAGES: [Page; 4] = [
+    Page { route: playground::ROUTE, title: "Tensor playground", is: playground::is_route },
+    Page { route: rgb::ROUTE, title: "RGB images", is: rgb::is_route },
+    Page { route: operations::ROUTE, title: "Tensor operations", is: operations::is_route },
+    Page { route: convolution::ROUTE, title: "Convolution explorer", is: convolution::is_route },
+];
 
 /// Put the hash in the URL without a history entry or a hashchange.
 fn set_hash(h: &str) {
@@ -80,9 +110,8 @@ fn app() -> Html {
             on_hash.forget();
         });
     }
-    let at_playground = playground::is_route(&hash);
-    let at_rgb = rgb::is_route(&hash);
-    let name = (!at_playground && !at_rgb).then(|| from_route(&parse_hash(&hash).0).unwrap_or_else(|| demos()[0]));
+    let page = PAGES.iter().position(|p| (p.is)(&hash));
+    let name = page.is_none().then(|| from_route(&parse_hash(&hash).0).unwrap_or_else(|| demos()[0]));
     let list = |numbered: bool| -> Html {
         demos()
             .into_iter()
@@ -99,16 +128,21 @@ fn app() -> Html {
             <nav>
                 <a class="home" href="../index.html">{ "X_eTaL tensors" }</a>
                 <h2>{ "Interactive" }</h2>
-                <ul>
-                    <li><a class={if at_playground { "current" } else { "" }} href={format!("#{}", playground::ROUTE)}>{ "Tensor playground" }</a></li>
-                    <li><a class={if at_rgb { "current" } else { "" }} href={format!("#{}", rgb::ROUTE)}>{ "RGB images" }</a></li>
-                </ul>
+                <ul>{ for PAGES.iter().enumerate().map(|(i, p)| html! {
+                    <li><a class={if page == Some(i) { "current" } else { "" }} href={format!("#{}", p.route)}>{ p.title }</a></li>
+                }) }</ul>
                 <h2>{ "From scalars to transformers" }</h2>
                 <ol>{ list(true) }</ol>
                 <h2>{ "The libraries' demos" }</h2>
                 <ul>{ list(false) }</ul>
             </nav>
-            if at_playground { <playground::Playground key={key} /> } else if at_rgb { <rgb::Rgb key={key} /> } else { <DemoPage key={key} /> }
+            { match page {
+                Some(0) => html! { <playground::Playground key={key} /> },
+                Some(1) => html! { <rgb::Rgb key={key} /> },
+                Some(2) => html! { <operations::Operations key={key} /> },
+                Some(_) => html! { <convolution::Convolution key={key} /> },
+                None => html! { <DemoPage key={key} /> },
+            } }
         </div>
     }
 }

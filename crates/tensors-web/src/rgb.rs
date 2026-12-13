@@ -6,7 +6,6 @@
 //! matrices, gray, and the first elements in memory as stored. The
 //! state rides in the URL's hash (`#rgb&gain=100.100.100&...`).
 
-use tensors_play::decorated_lines;
 use tensors_play::rgb::{Shown, State, parse, play, program};
 pub use tensors_play::rgb::{ROUTE, is_route};
 use wasm_bindgen::JsCast;
@@ -27,10 +26,6 @@ pub fn rgb() -> Html {
         })
     };
     let s = *st;
-    let drawn: Html = decorated_lines(&program(&s))
-        .into_iter()
-        .map(|l| html! { <div class="line">{ Html::from_html_unchecked(AttrValue::from(l)) }{ "\n" }</div> })
-        .collect();
     let z = &shown.shape;
     html! {
         <main class="playground rgb">
@@ -42,7 +37,7 @@ pub fn rgb() -> Html {
                 <section class="controls">{ controls(&s, &set) }</section>
                 <section>
                     <h3>{ "The program the controls wrote" }</h3>
-                    <pre class="src">{ drawn }</pre>
+                    { crate::program_view(&program(&s)) }
                     <h3>{ "What it printed" }</h3>
                     <pre class="out">{ &shown.out }<span class="err">{ &shown.err }</span></pre>
                 </section>

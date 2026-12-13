@@ -2,8 +2,8 @@
 # Run every demo in the built live site (pages/play/) in headless Chrome:
 # each page opened with ?run must say its output is the same as its
 # test recorded; an edited program in the link (#ROUTE&src=...) must run
-# as edited; the playground and RGB images must paint the state their
-# links carry.
+# as edited; the interactive pages (playground, RGB images, operations,
+# convolution) must paint the state their links carry.
 # Serves pages/ locally under /X_eTaL-tensors/, the base it is built
 # for. Needs Google Chrome; not in the gate (just publish runs it).
 #   scripts/web-smoke.sh
@@ -58,5 +58,15 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
   --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#rgb&gain=150.50.100&light=20.130&crop=2.2.6.6&gray&chw" 2>/dev/null || true)"
 grep -q 'Shape \[3,6,6\], Rank 3, Elements 108' <<<"$got" && grep -q 'Gray, the contraction' <<<"$got" \
   || { echo "FAIL: RGB images"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images)"
+# The operations table: a mismatch in the link gives the library's error;
+# the convolution explorer: a padded Sobel state, its window's sum.
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#operations&op=matmul&a=2.3&b=4.3" 2>/dev/null || true)"
+grep -q 'contracted lengths 3 and 4 differ: shapes 2 3 and 4 3' <<<"$got" && grep -q '<code>\[8,2,4\]</code>' <<<"$got" \
+  || { echo "FAIL: the operations table"; fail=1; }
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#convolution&size=6&kernel=1&stride=1&pad=1&c=1&o=1&b=1&at=7" 2>/dev/null || true)"
+grep -q '9\*2 + 0\*-1 + 9\*0 + 9\*1 = 27' <<<"$got" && grep -q 'rounded down = 6' <<<"$got" \
+  || { echo "FAIL: the convolution explorer"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images, the operations table, the convolution explorer)"
 exit $fail
