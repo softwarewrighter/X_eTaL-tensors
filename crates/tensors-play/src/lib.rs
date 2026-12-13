@@ -7,6 +7,7 @@
 //! natively, so it is tested without a browser.
 
 pub mod playground;
+pub mod rgb;
 
 use std::sync::{Arc, OnceLock};
 
@@ -55,6 +56,26 @@ pub fn run(src: &str) -> Output {
     install();
     let r = xetal_play::run(src, SEED);
     Output { out: r.out, err: r.err }
+}
+
+/// A run's output split at its probes: the lines a page's program printed
+/// itself, up to the first line beginning `mark`, and each probe line
+/// after it as (name, the rest), from `MARK NAME REST` lines.
+pub(crate) fn probed(out: &str, mark: &str) -> (String, Vec<(String, String)>) {
+    let mut own = String::new();
+    let mut found = Vec::new();
+    for l in out.split_inclusive('\n') {
+        match l.strip_prefix(mark) {
+            Some(rest) => {
+                let rest = rest.trim_end();
+                let (name, v) = rest.split_once(' ').unwrap_or((rest, ""));
+                found.push((name.to_string(), v.to_string()));
+            }
+            None if found.is_empty() => own.push_str(l),
+            None => {}
+        }
+    }
+    (own, found)
 }
 
 /// Each top-level item's type, or the first error (as `xetal type`).

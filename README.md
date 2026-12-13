@@ -24,7 +24,11 @@ and the
 [tensor playground](https://softwarewrighter.github.io/X_eTaL-tensors/play/#playground):
 add or remove axes, pick an element, a slice and a view (a transpose
 or a reshape), and see the tensor, its flat memory and its strides,
-each change written as an X_eTaL program and run.
+each change written as an X_eTaL program and run; and
+[RGB images](https://softwarewrighter.github.io/X_eTaL-tensors/play/#rgb):
+an 8 by 8 picture as a tensor of shape 8 8 3, with sliders for each
+channel's gain, brightness and contrast, a crop, gray as a contraction
+and channels first (CHW) as a permute.
 
 ## Two meanings of "tensor"
 

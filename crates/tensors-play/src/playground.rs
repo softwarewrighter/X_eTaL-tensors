@@ -415,20 +415,13 @@ pub fn play(st: &State) -> Shown {
     let src = program(&st);
     let types = crate::bindings_of(&crate::check(&src));
     let ran = crate::run(&format!("{src}{}", probes(&st)));
-    let mut shown = Shown { err: ran.err, types, ..Shown::default() };
+    let (out, found) = crate::probed(&ran.out, MARK);
+    let mut shown = Shown { out, err: ran.err, types, ..Shown::default() };
     let ints = |v: &str| v.split_whitespace().filter_map(|n| n.parse().ok()).collect::<Vec<u64>>();
     let texts = |v: &str| v.split_whitespace().map(str::to_string).collect::<Vec<String>>();
-    let mut probed = false;
-    for l in ran.out.split_inclusive('\n') {
-        let Some(rest) = l.strip_prefix(MARK) else {
-            if !probed {
-                shown.out.push_str(l);
-            }
-            continue;
-        };
-        probed = true;
-        let (name, v) = rest.trim_end().split_once(' ').unwrap_or((rest.trim_end(), ""));
-        match name {
+    for (name, v) in found {
+        let v = v.as_str();
+        match name.as_str() {
             "values" => shown.values = texts(v),
             "strides" => shown.strides = ints(v),
             "at" => shown.at = ints(v).first().copied(),

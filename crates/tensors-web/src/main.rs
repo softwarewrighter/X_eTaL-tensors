@@ -9,9 +9,11 @@
 //! program as soon as it opens, `?check` checks it, `?notebook` opens it
 //! as a notebook: each statement with its output, each binding's shape,
 //! rank, elements and bytes beside them, and Step to go one at a time.
-//! `#playground` is the tensor playground (playground.rs).
+//! `#playground` is the tensor playground (playground.rs), `#rgb` RGB
+//! images as tensors (rgb.rs).
 
 mod playground;
+mod rgb;
 
 use gloo_timers::callback::Timeout;
 use tensors_play::{
@@ -79,7 +81,8 @@ fn app() -> Html {
         });
     }
     let at_playground = playground::is_route(&hash);
-    let name = (!at_playground).then(|| from_route(&parse_hash(&hash).0).unwrap_or_else(|| demos()[0]));
+    let at_rgb = rgb::is_route(&hash);
+    let name = (!at_playground && !at_rgb).then(|| from_route(&parse_hash(&hash).0).unwrap_or_else(|| demos()[0]));
     let list = |numbered: bool| -> Html {
         demos()
             .into_iter()
@@ -96,13 +99,16 @@ fn app() -> Html {
             <nav>
                 <a class="home" href="../index.html">{ "X_eTaL tensors" }</a>
                 <h2>{ "Interactive" }</h2>
-                <ul><li><a class={if at_playground { "current" } else { "" }} href={format!("#{}", playground::ROUTE)}>{ "Tensor playground" }</a></li></ul>
+                <ul>
+                    <li><a class={if at_playground { "current" } else { "" }} href={format!("#{}", playground::ROUTE)}>{ "Tensor playground" }</a></li>
+                    <li><a class={if at_rgb { "current" } else { "" }} href={format!("#{}", rgb::ROUTE)}>{ "RGB images" }</a></li>
+                </ul>
                 <h2>{ "From scalars to transformers" }</h2>
                 <ol>{ list(true) }</ol>
                 <h2>{ "The libraries' demos" }</h2>
                 <ul>{ list(false) }</ul>
             </nav>
-            if at_playground { <playground::Playground key={key} /> } else { <DemoPage key={key} /> }
+            if at_playground { <playground::Playground key={key} /> } else if at_rgb { <rgb::Rgb key={key} /> } else { <DemoPage key={key} /> }
         </div>
     }
 }

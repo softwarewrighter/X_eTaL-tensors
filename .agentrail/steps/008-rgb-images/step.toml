@@ -1,6 +1,6 @@
 number = 8
 slug = "rgb-images"
-status = "pending"
+status = "in-progress"
 description = "The research's Demo 2: an 8 by 8 RGB image as a tensor [8,8,3]: its three cha..."
 role = "production"
 context_files = []

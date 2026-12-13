@@ -2,7 +2,8 @@
 # Run every demo in the built live site (pages/play/) in headless Chrome:
 # each page opened with ?run must say its output is the same as its
 # test recorded; an edited program in the link (#ROUTE&src=...) must run
-# as edited; the playground must paint the state its link carries.
+# as edited; the playground and RGB images must paint the state their
+# links carry.
 # Serves pages/ locally under /X_eTaL-tensors/, the base it is built
 # for. Needs Google Chrome; not in the gate (just publish runs it).
 #   scripts/web-smoke.sh
@@ -52,5 +53,10 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
 grep -q 'shape 2 3 4, rank 3, 24 elements' <<<"$got" && grep -q 'title="address 14" class="cell at">15<sub>14</sub>' <<<"$got" \
   && grep -q 'The transpose: shape 4 3 2, strides 1 4 12' <<<"$got" \
   || { echo "FAIL: the playground"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground)"
+# RGB images: a state carried in the link, run; stored CHW, cropped to 6 by 6.
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#rgb&gain=150.50.100&light=20.130&crop=2.2.6.6&gray&chw" 2>/dev/null || true)"
+grep -q 'Shape \[3,6,6\], Rank 3, Elements 108' <<<"$got" && grep -q 'Gray, the contraction' <<<"$got" \
+  || { echo "FAIL: RGB images"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images)"
 exit $fail

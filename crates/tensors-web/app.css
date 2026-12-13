@@ -76,3 +76,20 @@ table.grid td { border: 1px solid var(--rule); padding: 0.2rem 0.45rem; text-ali
 table.strides { border-collapse: collapse; font-size: 0.9rem; }
 table.strides th, table.strides td { border: 1px solid var(--rule); padding: 0.2rem 0.6rem; text-align: right; }
 .playground pre.out { max-height: 20rem; overflow: auto; }
+.rgb .slider { display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0; }
+.rgb .slider .name { min-width: 5.5rem; }
+.rgb .slider input[type=range] { flex: 1; max-width: 16rem; }
+.rgb .slider .val { min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+.rgb .slider.red .name { color: #b91c1c; }
+.rgb .slider.green .name { color: #047857; }
+.rgb .slider.blue .name { color: #1d4ed8; }
+.rgb .crop label { margin-right: 0.6rem; }
+.hint.small { font-size: 0.8rem; font-weight: 400; }
+.images { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.images figure { margin: 0; }
+.images figcaption { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.2rem; }
+table.pixels { border-collapse: collapse; }
+table.pixels td.px { width: 1.9rem; height: 1.9rem; padding: 0; text-align: center; font: 0.62rem "JetBrains Mono", Menlo, monospace; color: white; text-shadow: 0 0 2px #000, 0 0 2px #000; border: 1px solid rgba(255,255,255,0.15); }
+.memory .cell.ch0 { border-bottom: 3px solid #dc2626; }
+.memory .cell.ch1 { border-bottom: 3px solid #16a34a; }
+.memory .cell.ch2 { border-bottom: 3px solid #2563eb; }
