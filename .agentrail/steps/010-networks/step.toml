@@ -1,6 +1,6 @@
 number = 10
 slug = "networks"
-status = "pending"
+status = "in-progress"
 description = "The research's Demos 5, 6 and 7, and the memory calculator: the neural networ..."
 role = "production"
 context_files = []

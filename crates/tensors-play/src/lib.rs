@@ -6,7 +6,11 @@
 //! them: seed 1, nested arrays drawn in ASCII. Everything here also runs
 //! natively, so it is tested without a browser.
 
+pub mod attention;
 pub mod conv;
+pub mod lora;
+pub mod memory;
+pub mod network;
 pub mod ops;
 pub mod playground;
 pub mod rgb;
@@ -51,6 +55,93 @@ pub fn install() {
         xetal_macro::add_collection(library);
     });
     xetal_grid::set_ascii(true);
+}
+
+/// Whether a hash names the page at `route` (`#route`, or `#route&...`).
+pub(crate) fn names(hash: &str, route: &str) -> bool {
+    let h = hash.trim_start_matches('#');
+    h == route || h.strip_prefix(route).is_some_and(|r| r.starts_with('&'))
+}
+
+/// A page's hash `#route&key=1.2.3&...` as (key, its numbers) pairs:
+/// none for a bare `#route` or another page's hash. A number that does
+/// not read leaves its key out.
+pub(crate) fn fields(hash: &str, route: &str) -> Vec<(String, Vec<u64>)> {
+    let h = hash.trim_start_matches('#');
+    let Some(rest) = h.strip_prefix(route).and_then(|r| r.strip_prefix('&')) else { return Vec::new() };
+    rest.split('&')
+        .filter_map(|part| {
+            let (k, v) = part.split_once('=').unwrap_or((part, ""));
+            let n: Option<Vec<u64>> = v.split('.').filter(|x| !x.is_empty()).map(|x| x.parse().ok()).collect();
+            Some((k.to_string(), n?))
+        })
+        .collect()
+}
+
+/// The numbers in a probe's text, in order (a word that is not one is
+/// skipped).
+pub(crate) fn numbers<T: std::str::FromStr>(text: &str) -> Vec<T> {
+    text.split_whitespace().filter_map(|x| x.parse().ok()).collect()
+}
+
+/// A probe's value by its name, or "".
+pub(crate) fn found<'a>(probes: &'a [(String, String)], name: &str) -> &'a str {
+    probes.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str()).unwrap_or_default()
+}
+
+/// The text of a shape for a program's comments: `[2,3]`, `[]` for a scalar.
+pub fn bracketed(z: &[u64]) -> String {
+    format!("[{}]", z.iter().map(u64::to_string).collect::<Vec<_>>().join(","))
+}
+
+/// Random Floats of that shape, from -scale to scale (in thousandths), as
+/// a program writes them: `SHAPE r_eshape SCALE * ((f_loat r_oll! N r_eshape 2001) - 1001.0) / 1000.0`
+/// (the scale left out when it is 1).
+pub(crate) fn uniform(shape: &[u64], scale: &str) -> String {
+    let n: u64 = shape.iter().product();
+    let z = shape.iter().map(u64::to_string).collect::<Vec<_>>().join(" ");
+    let k = if scale.is_empty() { String::new() } else { format!("{scale} * ") };
+    format!("{z} r_eshape {k}((f_loat r_oll! {n} r_eshape 2001) - 1001.0) / 1000.0")
+}
+
+/// A count with its thousands marked: 16,777,216.
+pub fn grouped(n: u64) -> String {
+    let d = n.to_string();
+    let mut out = String::new();
+    for (i, c) in d.chars().enumerate() {
+        if i > 0 && (d.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// Bytes in the largest binary unit they reach, to 2 decimals: 512
+/// bytes, 256.00 KiB, 64.00 MiB, 26.08 GiB, 2.00 TiB.
+pub fn in_units(bytes: u64) -> String {
+    let units = ["KiB", "MiB", "GiB", "TiB"];
+    let (mut v, mut unit) = (bytes as f64, None);
+    for u in units {
+        if v < 1024.0 {
+            break;
+        }
+        v /= 1024.0;
+        unit = Some(u);
+    }
+    match unit {
+        None => format!("{bytes} bytes"),
+        Some(u) => format!("{v:.2} {u}"),
+    }
+}
+
+/// A fraction as a percentage to 2 decimals: 0.78%; "under 0.01%" for a
+/// small one that is not 0.
+pub fn percent(f: f64) -> String {
+    match f {
+        f if f > 0.0 && f < 0.0001 => "under 0.01%".to_string(),
+        f => format!("{:.2}%", f * 100.0),
+    }
 }
 
 /// Check and run a program, as `xt run` does: its output and its error.

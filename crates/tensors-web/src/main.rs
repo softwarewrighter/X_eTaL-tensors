@@ -12,9 +12,17 @@
 //! The interactive pages: `#playground`, the tensor playground
 //! (playground.rs); `#rgb`, RGB images as tensors (rgb.rs);
 //! `#operations`, the operations table (operations.rs); `#convolution`,
-//! the convolution explorer (convolution.rs).
+//! the convolution explorer (convolution.rs); `#network`, a network as
+//! tensor shapes (network.rs); `#attention`, the transformer microscope
+//! (attention.rs); `#lora`, LoRA's parameters (lora.rs); `#memory`, the
+//! memory calculator (memory.rs).
 
+mod attention;
+mod controls;
 mod convolution;
+mod lora;
+mod memory;
+mod network;
 mod operations;
 mod playground;
 mod rgb;
@@ -60,19 +68,25 @@ fn program_view(src: &str) -> Html {
     html! { <pre class="src">{ lines }</pre> }
 }
 
-/// An interactive page: its route, its title, and whether a hash names it.
+/// An interactive page: its route, its title, whether a hash names it,
+/// and the page itself, keyed by the hash (a new hash opens it afresh).
 struct Page {
     route: &'static str,
     title: &'static str,
     is: fn(&str) -> bool,
+    view: fn(String) -> Html,
 }
 
 /// The interactive pages, in the nav's order.
-const PAGES: [Page; 4] = [
-    Page { route: playground::ROUTE, title: "Tensor playground", is: playground::is_route },
-    Page { route: rgb::ROUTE, title: "RGB images", is: rgb::is_route },
-    Page { route: operations::ROUTE, title: "Tensor operations", is: operations::is_route },
-    Page { route: convolution::ROUTE, title: "Convolution explorer", is: convolution::is_route },
+const PAGES: [Page; 8] = [
+    Page { route: playground::ROUTE, title: "Tensor playground", is: playground::is_route, view: |k| html! { <playground::Playground key={k} /> } },
+    Page { route: rgb::ROUTE, title: "RGB images", is: rgb::is_route, view: |k| html! { <rgb::Rgb key={k} /> } },
+    Page { route: operations::ROUTE, title: "Tensor operations", is: operations::is_route, view: |k| html! { <operations::Operations key={k} /> } },
+    Page { route: convolution::ROUTE, title: "Convolution explorer", is: convolution::is_route, view: |k| html! { <convolution::Convolution key={k} /> } },
+    Page { route: network::ROUTE, title: "A network as tensor shapes", is: network::is_route, view: |k| html! { <network::Network key={k} /> } },
+    Page { route: attention::ROUTE, title: "Transformer microscope", is: attention::is_route, view: |k| html! { <attention::Attention key={k} /> } },
+    Page { route: lora::ROUTE, title: "LoRA's parameters", is: lora::is_route, view: |k| html! { <lora::Lora key={k} /> } },
+    Page { route: memory::ROUTE, title: "Memory calculator", is: memory::is_route, view: |k| html! { <memory::Memory key={k} /> } },
 ];
 
 /// Put the hash in the URL without a history entry or a hashchange.
@@ -137,10 +151,7 @@ fn app() -> Html {
                 <ul>{ list(false) }</ul>
             </nav>
             { match page {
-                Some(0) => html! { <playground::Playground key={key} /> },
-                Some(1) => html! { <rgb::Rgb key={key} /> },
-                Some(2) => html! { <operations::Operations key={key} /> },
-                Some(_) => html! { <convolution::Convolution key={key} /> },
+                Some(i) => (PAGES[i].view)(key),
                 None => html! { <DemoPage key={key} /> },
             } }
         </div>

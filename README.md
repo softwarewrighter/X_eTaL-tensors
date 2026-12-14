@@ -31,10 +31,17 @@ channel's gain, brightness and contrast, a crop, gray as a contraction
 and channels first (CHW) as a permute; the
 [operations table](https://softwarewrighter.github.io/X_eTaL-tensors/play/#operations),
 every product, contraction, sum and einsum with the shapes you choose
-and the error a mismatch gives; and the
+and the error a mismatch gives; the
 [convolution explorer](https://softwarewrighter.github.io/X_eTaL-tensors/play/#convolution),
 a kernel moving across an image window by window, with stride,
-padding, channels and batch.
+padding, channels and batch;
+[a network as tensor shapes](https://softwarewrighter.github.io/X_eTaL-tensors/play/#network),
+a batch through the layers you choose to the logits and the loss, with
+each layer's parameters; the
+[transformer microscope](https://softwarewrighter.github.io/X_eTaL-tensors/play/#attention),
+queries, keys, values, scores and attention weights for one head; and
+[LoRA's parameters](https://softwarewrighter.github.io/X_eTaL-tensors/play/#lora) and the
+[memory calculator](https://softwarewrighter.github.io/X_eTaL-tensors/play/#memory).
 
 ## Two meanings of "tensor"
 

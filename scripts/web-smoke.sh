@@ -3,7 +3,8 @@
 # each page opened with ?run must say its output is the same as its
 # test recorded; an edited program in the link (#ROUTE&src=...) must run
 # as edited; the interactive pages (playground, RGB images, operations,
-# convolution) must paint the state their links carry.
+# convolution, network, attention, LoRA, memory) must paint the state
+# their links carry.
 # Serves pages/ locally under /X_eTaL-tensors/, the base it is built
 # for. Needs Google Chrome; not in the gate (just publish runs it).
 #   scripts/web-smoke.sh
@@ -68,5 +69,15 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
   --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#convolution&size=6&kernel=1&stride=1&pad=1&c=1&o=1&b=1&at=7" 2>/dev/null || true)"
 grep -q '9\*2 + 0\*-1 + 9\*0 + 9\*1 = 27' <<<"$got" && grep -q 'rounded down = 6' <<<"$got" \
   || { echo "FAIL: the convolution explorer"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images, the operations table, the convolution explorer)"
+# The networks pages: each from its link, a number its run gives.
+smoke() { # route, pattern, name
+  got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+    --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/#$1" 2>/dev/null || true)"
+  grep -q "$2" <<<"$got" || { echo "FAIL: $3"; fail=1; }
+}
+smoke 'network&b=32&in=784&h=64.32&c=10' '52,650' 'the network page'
+smoke 'attention&b=2&h=2&t=6&d=3&at=1.2' '\[2,2,6,6\]' 'the transformer microscope'
+smoke 'lora&size=4096.1024&r=64&bits=4' 'B and A are 7.81% of W' 'the LoRA page'
+smoke 'memory&shape=2.32.1.32.4096.128&bits=16&gib=80' '2.50% of a 80 GiB device' 'the memory calculator'
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images, the operations table, the convolution explorer, the network, the transformer microscope, LoRA, the memory calculator)"
 exit $fail
