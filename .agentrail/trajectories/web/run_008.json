@@ -1,0 +1,11 @@
+{
+  "task_type": "web",
+  "state": {
+    "number": 10,
+    "step": "networks"
+  },
+  "action": "tests first in tensors-play (network, attention, lora, memory modules); X_eTaL snippets tried natively first; Yew components; headless screenshots caught a .memory CSS class collision; Claude-in-Chrome checks; web-smoke smoke() helper",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-14T13:02:56"
+}
