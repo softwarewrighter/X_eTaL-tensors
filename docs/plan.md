@@ -254,7 +254,7 @@ parenthesized); `r_/` reduces the first axis, which surprised more
 than once. Both are X_eTaL as designed, not asks; the libraries' doc
 comments show the parentheses.
 
-## Saga 2 -- shape analysis and the inspector  [NEXT, after Saga 3]
+## Saga 2 -- shape analysis and the inspector  [NEXT]
 
 External tooling first (T4): a Rust crate that reads a program through
 X_eTaL's own front end (at the pinned commit) and tracks known shapes
@@ -262,20 +262,29 @@ through the tensor libraries' calls, reporting "contracted lengths 3
 and 5 differ" before the program runs; a tensor inspector (shape,
 rank, element type, bytes, strides, producing operation) for the CLI.
 
-Proposed steps, for the user to confirm or reorder (the user chose
-Saga 3, the interactive site, first, on 2026-11-29):
+Re-proposed after Saga 3 (2026-12-14), for the user to confirm or
+reorder. The first proposal (2026-11-29) is kept in substance; what
+changed is that the analyzer now has a home in the browser: the live
+site's editor already checks types through X_eTaL's own front end
+(`xetal-play`), so the analyzer is a crate the site's engine links,
+and its errors appear in the editor before Run, at the call, as type
+errors do now. The inspector is half built: the notebook shows each
+binding's shape, rank and bytes from probe lines (T5's workaround);
+the analyzer gives them without running.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
-| 2 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit (an ask if no API exposes the parsed program) |
-| 3 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |
-| 4 | rules | the shape rules applied to library calls: matmul, broadcasting, contraction, convolution's output size, einsum specs |
-| 5 | diagnostics | errors before the program runs, at the call, in X_eTaL's error format; the panic programs here as its test cases |
-| 6 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
-| 7 | retro | the analyzer on every demo, the page for it, offers and asks |
+| 1 | xetal-pin | X_eTaL pinned where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines give way, if they do; skipped if neither has landed |
+| 2 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
+| 3 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit, as `xetal-play`'s check does (an ask if no API exposes the parsed program) |
+| 4 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |
+| 5 | rules | the shape rules applied to library calls: matmul, broadcasting, contraction, convolution's output size, einsum specs |
+| 6 | diagnostics | errors before the program runs, at the call, in X_eTaL's error format; the panic programs here as its test cases |
+| 7 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
+| 8 | live-analysis | the analyzer in the live site: the editor's Check reports shape errors at the call before Run, and the notebook's shapes come from it, not from probes, where it knows them |
+| 9 | retro | the analyzer on every demo, the page for it, offers and asks |
 
-## Saga 3 -- the live site  [ACTIVE]
+## Saga 3 -- the live site  [DONE 2026-12-14]
 
 The static site (T14) shows each demo and its recorded output; this
 saga makes it interactive (the user chose it before Saga 2,
@@ -296,7 +305,63 @@ of the research first.
 | 8 | rgb-images | Demo 2: an RGB image as [8,8,3]: channels, brightness, grayscale, cropping, HWC and CHW (done: `#rgb`; an original 8 by 8 picture built by `pic s_elect colors`; the same pattern as the playground, a program per state run with probes appended; channel gains through `tn:b_roadcastTo`, brightness and contrast clamped by `m_ax`/`m_in`, a crop by `s_elect` and `s_elect_2`, gray by `ct:c_ontract`, CHW by `tn:p_ermute`; rounding by the built-in `r_ound`) |
 | 9 | explorers | Demos 3 and 4: the operations table and the convolution explorer (done: `#operations`, every row a Contract program run live, shapes typed and checked (lengths 1 to 9, 4 axes, 200 elements), an einsum spec typed or picked (only letters, `,`, `-` and `>` kept), a mismatch or a bad spec giving the library's or the macro's error; `#convolution`, Conv's `c_onv` from [H,W] to [B,C,H,W] with weights [O,C,KH,KW] (output channel 2 the kernel's transpose), the output size by `o_utSize`, each window's elements by `i_m2col`, stepped or played; App's interactive pages now one table) |
 | 10 | networks | Demos 5 to 7 and the memory calculator: network shapes, the transformer microscope, LoRA (done: `#network`, a Neural forward pass with random weights (He's uniform scale) from [B,N] through up to 3 hidden layers to the logits and the loss, each layer's parameters, the batch made smaller past 4 million multiply-adds; `#attention`, Q, K, V [B,H,T,D] through `tn:p_ermute`, `ct:b_atchMatmul` and `nn:s_oftmax`, one head's matrices shown; `#lora`, Quantize's LoRA counts and Layout's bytes at every power-of-2 rank; `#memory`, `ly:b_ytes` at 32, 16, 8 and 4 bits for shapes up to 10^15 elements and a device's share; App's pages each carry their view) |
-| 11 | live-retro | the site led by the live demos, published; a retro; Saga 2 re-proposed |
+| 11 | live-retro | the site led by the live demos, published; a retro; Saga 2 re-proposed (done: the README, the site's index, opens with "Try it live", a table of the eight interactive pages; each static demo page links the interactive pages that explore it, and the demos page lists them; the page check knows every interactive route (`LIVE` in scripts/pages.py, matched against each module's `ROUTE`)) |
+
+### Retro
+
+*Delivered.* The live site at `play/`: every one of the 22 demos
+editable, type-checked (an error marked at its line and column), run,
+compared with its recorded output, or stepped through as a notebook
+with each binding's shape, rank and bytes; edits shared by link. And
+the research's interactive demos, all eight: the tensor playground,
+RGB images, the operations table, the convolution explorer, the
+network as tensor shapes, the transformer microscope, LoRA and the
+memory calculator. The static site cross-references its source (a
+page per library, an anchor per definition). 63 native tests in
+tensors-play, a conformance test running every demo through the
+browser's engine against its baseline, and web-smoke opening every
+page in headless Chrome.
+
+*What the engine made easy (T15).*
+- Using X_eTaL's own engine by path meant the browser runs exactly
+  what the gate runs: no second interpreter, no drift, and a demo's
+  output in the browser equals its baseline by test.
+- One pattern served all eight interactive pages: controls are a
+  state, the state writes a program (shown), the program runs with
+  probe lines appended (not shown), and the page paints what the
+  probes printed. The libraries stayed the only definition of every
+  operation; the Rust side only writes text and reads numbers.
+- The type checker's errors, with line and column, made the editor
+  and the operations table's mismatch errors free: the page shows the
+  library's own `error[shape-mismatch]` naming both shapes.
+- The state in the URL's hash, updated without a hashchange, made
+  every page shareable and kept the router simple: one table of pages,
+  each with its route, title and view.
+
+*The asks.* T2 (`r_ankOf`) and T4 (`r_ound`) landed at 63421ce and
+their workarounds are gone (step 6). T3 (a tuple guard typed `Never`)
+and T5 (a notebook's bindings) are planned upstream as steps 275 and
+276; T1 was declined, so `m_ax`/`m_in` stays. No new ask came from
+the interactive pages: everything they needed was already in X_eTaL
+and the libraries, which is the best evidence for the plan's decision T1 (no tensor type).
+X_eTaL-libraries: L1 open; the offer L2 updated (Tensor's rank is the
+built-in now).
+
+*What moved.* The X_eTaL pin went bcdd353 -> 63421ce, an inserted
+step with 29 panic baselines re-blessed (line numbers only).
+`just warnings` gained a fix for bash 3.2's empty arrays. The
+explorers' pages grew a shared program view and the networks' pages
+shared controls, as the fourth and fifth pages made the repetition
+plain.
+
+*What to watch.* Engine runs are quick (the research's network, 3.25
+million multiply-adds, under half a second natively), but every
+control change reruns the whole program; the network page caps a pass
+at 4 million multiply-adds, and a slower page would want a debounce.
+A CSS class named for a page (`.memory`) collided with an earlier
+page's class: page classes are now distinct. Hand-written expectations
+were wrong twice (a sum in a test, a count in CHANGES); the run was
+right both times.
 
 ## Saga 4 -- Rust-backed storage
 

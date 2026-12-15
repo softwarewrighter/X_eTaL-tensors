@@ -9,39 +9,34 @@ eXperimental Extensible Typed Array Language -- built from the three
 kinds of value the language already has, scalars, arrays and tuples,
 with no new type: tensor libraries written in X_eTaL, educational
 demos that connect the mathematics to array programs, static types and
-memory layout, and, later, shape analysis, a tensor inspector, an
-interactive site, and Rust-backed and GPU execution.
+memory layout, and an interactive site; later, shape analysis, a
+tensor inspector, and Rust-backed and GPU execution.
 
-**Site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
+## Try it live
+
+In your browser, on X_eTaL's own engine (WebAssembly): each page's
+controls write an X_eTaL program, shown beside what it printed, and
+run it; the state rides in the address, so a link shares it.
+
+| Page | What you can do |
+| ---- | --------------- |
+| [Tensor playground](https://softwarewrighter.github.io/X_eTaL-tensors/play/#playground) | add or remove axes, pick an element, a slice and a view (a transpose or a reshape); see the tensor, its flat memory and its strides |
+| [RGB images](https://softwarewrighter.github.io/X_eTaL-tensors/play/#rgb) | an 8 by 8 picture as a tensor [8,8,3]: each channel's gain, brightness and contrast, a crop, gray as a contraction, channels first (CHW) as a permute |
+| [Tensor operations](https://softwarewrighter.github.io/X_eTaL-tensors/play/#operations) | every product, contraction, sum and einsum with the shapes you choose, and the error a mismatch gives |
+| [Convolution explorer](https://softwarewrighter.github.io/X_eTaL-tensors/play/#convolution) | a kernel moving across an image window by window: kernel, stride, padding, channels and batch, the output size and the feature maps |
+| [A network as tensor shapes](https://softwarewrighter.github.io/X_eTaL-tensors/play/#network) | a batch through the layers you choose to the logits and the loss, with each layer's parameters |
+| [Transformer microscope](https://softwarewrighter.github.io/X_eTaL-tensors/play/#attention) | batch, heads, tokens and head dimension: queries, keys, values, scores and attention weights for one head, each row a softmax |
+| [LoRA's parameters](https://softwarewrighter.github.io/X_eTaL-tensors/play/#lora) | a matrix, a rank and a precision: the trained parameters, their share and their bytes at every rank |
+| [Memory calculator](https://softwarewrighter.github.io/X_eTaL-tensors/play/#memory) | a shape, a precision and a device: the bytes at 32, 16, 8 and 4 bits and the share of the device |
+
+And [every demo, live](https://softwarewrighter.github.io/X_eTaL-tensors/play/): edit it, check its types (an error
+marked at its line and column), run it, or step through it as a
+notebook with every tensor's shape, rank and bytes.
+
+**The site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
 -- every demo drawn as X_eTaL shows it, beside the output its test
 recorded, each library's reference page, and its source with every
-name linked to its definition; and
-[live](https://softwarewrighter.github.io/X_eTaL-tensors/play/), every
-demo editable, type-checked and run in your browser on X_eTaL's own
-engine (WebAssembly), or stepped through as a notebook with every
-tensor's shape, rank and bytes, with a link that shares your edits;
-and the
-[tensor playground](https://softwarewrighter.github.io/X_eTaL-tensors/play/#playground):
-add or remove axes, pick an element, a slice and a view (a transpose
-or a reshape), and see the tensor, its flat memory and its strides,
-each change written as an X_eTaL program and run; and
-[RGB images](https://softwarewrighter.github.io/X_eTaL-tensors/play/#rgb):
-an 8 by 8 picture as a tensor of shape 8 8 3, with sliders for each
-channel's gain, brightness and contrast, a crop, gray as a contraction
-and channels first (CHW) as a permute; the
-[operations table](https://softwarewrighter.github.io/X_eTaL-tensors/play/#operations),
-every product, contraction, sum and einsum with the shapes you choose
-and the error a mismatch gives; the
-[convolution explorer](https://softwarewrighter.github.io/X_eTaL-tensors/play/#convolution),
-a kernel moving across an image window by window, with stride,
-padding, channels and batch;
-[a network as tensor shapes](https://softwarewrighter.github.io/X_eTaL-tensors/play/#network),
-a batch through the layers you choose to the logits and the loss, with
-each layer's parameters; the
-[transformer microscope](https://softwarewrighter.github.io/X_eTaL-tensors/play/#attention),
-queries, keys, values, scores and attention weights for one head; and
-[LoRA's parameters](https://softwarewrighter.github.io/X_eTaL-tensors/play/#lora) and the
-[memory calculator](https://softwarewrighter.github.io/X_eTaL-tensors/play/#memory).
+name linked to its definition.
 
 ## Two meanings of "tensor"
 

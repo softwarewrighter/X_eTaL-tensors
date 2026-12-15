@@ -46,6 +46,28 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/softwarewrighter/X_eTaL-tensors"
 BLOB = REPO + "/blob/main/"
 TREE = REPO + "/tree/main/"
+SITE = "https://softwarewrighter.github.io/X_eTaL-tensors/"
+# The live site's interactive pages (crates/tensors-play, each module's
+# ROUTE): route, title, what it shows, and the demos it explores, whose
+# static pages link to it.
+LIVE = [
+    ("playground", "Tensor playground", "axes and lengths, an element, a slice and a view, with the flat memory and the strides",
+     ["demos/02-shape-and-rank.xtl", "demos/03-reshape-and-strides.xtl", "libs/Layout/demos/memory-explorer.xtl"]),
+    ("rgb", "RGB images", "an 8 by 8 picture as a tensor [8,8,3]: channel gains, brightness, a crop, gray, HWC or CHW",
+     ["demos/05-rgb-images.xtl"]),
+    ("operations", "Tensor operations", "products, contractions, sums and einsum with the shapes you choose, and the error a mismatch gives",
+     ["demos/06-tensor-arithmetic.xtl", "demos/07-tensor-contraction.xtl", "libs/Contract/demos/operations.xtl", "libs/Contract/demos/einsum.xtl"]),
+    ("convolution", "Convolution explorer", "a kernel moving across an image window by window: stride, padding, channels, batch",
+     ["demos/08-convolution.xtl", "libs/Conv/demos/edge-detect.xtl"]),
+    ("network", "A network as tensor shapes", "a batch through the layers you choose to the logits and the loss, with each layer's parameters",
+     ["demos/09-neural-networks.xtl", "libs/Neural/demos/network-shapes.xtl"]),
+    ("attention", "Transformer microscope", "queries, keys, values, scores and attention weights, one head at a time",
+     ["demos/10-transformer-tensors.xtl"]),
+    ("lora", "LoRA's parameters", "a low-rank update's parameters, share and bytes at every rank",
+     ["demos/11-lora.xtl", "libs/Quantize/demos/lora.xtl"]),
+    ("memory", "Memory calculator", "a tensor's bytes at each precision and its share of a device",
+     ["libs/Layout/demos/memory-calculator.xtl"]),
+]
 XETAL = ROOT / "bin" / "xetal"   # rendering needs no libraries: the pinned binary itself
 
 CSS = """
@@ -159,6 +181,9 @@ def rewrite_links(body, source, out):
 
     def fix(m):
         attr, href = m.group(1), html.unescape(m.group(2))
+        if href.startswith(SITE):
+            # The site itself (the README links it absolutely): relative here.
+            return f'{attr}="{html.escape(href[len(SITE):] or "index.html")}"'
         if re.match(r"[a-z]+:", href) or href.startswith("#"):
             return m.group(0)
         path, _, frag = href.partition("#")
@@ -377,6 +402,18 @@ def md(source, out):
     return body
 
 
+def explore(src):
+    """The interactive pages that explore a demo, as a sentence, or ""."""
+    rel = src.relative_to(ROOT).as_posix()
+    links = [f'<a href="play/#{r}">{html.escape(t)}</a>' for r, t, _, ds in LIVE if rel in ds]
+    return f"\nExplore it interactively: {', '.join(links)}." if links else ""
+
+
+def live_list():
+    """The interactive pages as a list, each with what it shows."""
+    return "".join(f'<li><a href="play/#{r}">{html.escape(t)}</a>: {html.escape(w)}</li>' for r, t, w, _ in LIVE)
+
+
 def demo_page(src, output, back, out):
     title, desc = demo_header(src)
     raw = src.read_text()
@@ -388,7 +425,7 @@ def demo_page(src, output, back, out):
 <section><h2>Output (recorded by the tests)</h2><pre><code>{html.escape(output.rstrip())}</code></pre></section>
 </div>
 <details><summary>The program as typed (ASCII)</summary><pre><code>{html.escape(raw.rstrip())}</code></pre></details>
-<p><a href="play/?run#{page_name(src.relative_to(ROOT))[:-5]}">Run it live</a>, in your browser.
+<p><a href="play/?run#{page_name(src.relative_to(ROOT))[:-5]}">Run it live</a>, in your browser.{explore(src)}
 <a href="{BLOB}{src.relative_to(ROOT).as_posix()}">{html.escape(src.relative_to(ROOT).as_posix())}</a> on GitHub</p>
 """
     return page(title, body)
@@ -430,6 +467,7 @@ def build(out):
     (out / "demos.html").write_text(page("Demos", f"""<h1>Demos</h1>
 <p>Each demo is an X_eTaL program shown beside the output its test recorded.
 <a href="play/">Run them live</a>, in your browser, on X_eTaL's own engine.</p>
+<h2>Interactive</h2><p>Controls that write an X_eTaL program, shown, and run it in your browser.</p><ul>{live_list()}</ul>
 <h2>From scalars to transformers</h2><ol class="plain">{''.join(items)}</ol>
 <h2>The libraries' demos</h2><ul>{''.join(lib_items)}</ul>"""))
     return numbered
@@ -470,11 +508,18 @@ def check(out):
             elif re.match(r"[a-z]+:", href) or not href:
                 continue
             elif href in ("play/", "play/?run"):
-                # The live site (scripts/web-build.sh); its route is a demo's page here.
-                if frag and not (out / f"{frag}.html").exists():
+                # The live site (scripts/web-build.sh); its route is a demo's page here
+                # or an interactive page.
+                if frag and not (out / f"{frag}.html").exists() and frag.split("&")[0] not in {r for r, *_ in LIVE}:
                     bad.append(f"{p.name}: {full}: no such demo")
             elif not (out / href).exists():
                 bad.append(f"{p.name}: {href}: no such page")
+    routes = set(re.findall(r'pub const ROUTE: &str = "([^"]+)"', "".join(
+        f.read_text() for f in (ROOT / "crates" / "tensors-play" / "src").glob("*.rs"))))
+    for r in routes ^ {r for r, *_ in LIVE}:
+        bad.append(f"LIVE: {r}: {'an interactive page not listed' if r in routes else 'no such interactive page'}")
+    for r, _, _, ds in LIVE:
+        bad += [f"LIVE: {r}: {d}: no such demo" for d in ds if not (ROOT / d).exists()]
     for b in bad:
         print(f"check-pages: {b}", file=sys.stderr)
     print(f"check-pages: {'ok' if not bad else 'FAILED'} ({len(pages)} pages, {len(demos)} demos)")
