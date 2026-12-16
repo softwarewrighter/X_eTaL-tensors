@@ -1,0 +1,1 @@
+just inspect prog.xtl: each binding's shape, rank, element type, bytes and strides, and the operation that made it, known without running where the analyzer knows them and said to be unknown otherwise; --run fills in the rest from a run.

@@ -1,0 +1,1 @@
+The shape rules of step 2 applied to library calls: matmul, batched matmul, broadcasting, contraction, convolution's output size, einsum specs, Neural's layers, Layout's views and Quantize; results flow on to later calls. Checked on every demo against the run's shapes.

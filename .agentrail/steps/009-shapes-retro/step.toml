@@ -1,0 +1,9 @@
+number = 9
+slug = "shapes-retro"
+status = "pending"
+description = "Close Saga 2: the analyzer run on every demo and test with the results in the..."
+role = "production"
+context_files = []
+created_at = "2026-12-15T16:31:14"
+task_type = "docs"
+commits = []

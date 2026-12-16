@@ -1,0 +1,9 @@
+number = 8
+slug = "live-analysis"
+status = "pending"
+description = "The analyzer in the live site: the editor's Check reports shape errors at the..."
+role = "production"
+context_files = []
+created_at = "2026-12-15T16:31:14"
+task_type = "feat"
+commits = []

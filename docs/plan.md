@@ -254,7 +254,7 @@ parenthesized); `r_/` reduces the first axis, which surprised more
 than once. Both are X_eTaL as designed, not asks; the libraries' doc
 comments show the parentheses.
 
-## Saga 2 -- shape analysis and the inspector  [NEXT]
+## Saga 2 -- shape analysis and the inspector  [ACTIVE]
 
 External tooling first (T4): a Rust crate that reads a program through
 X_eTaL's own front end (at the pinned commit) and tracks known shapes
@@ -262,8 +262,8 @@ through the tensor libraries' calls, reporting "contracted lengths 3
 and 5 differ" before the program runs; a tensor inspector (shape,
 rank, element type, bytes, strides, producing operation) for the CLI.
 
-Re-proposed after Saga 3 (2026-12-14), for the user to confirm or
-reorder. The first proposal (2026-11-29) is kept in substance; what
+Re-proposed after Saga 3 (2026-12-14) and confirmed by the user
+(2026-12-15; the saga is named `shape-analysis`). The first proposal (2026-11-29) is kept in substance; what
 changed is that the analyzer now has a home in the browser: the live
 site's editor already checks types through X_eTaL's own front end
 (`xetal-play`), so the analyzer is a crate the site's engine links,
@@ -272,9 +272,18 @@ errors do now. The inspector is half built: the notebook shows each
 binding's shape, rank and bytes from probe lines (T5's workaround);
 the analyzer gives them without running.
 
+What X_eTaL already does (found on starting, 2026-12-15): `xetal lint`
+has a shape lint (its crate `xetal-shape`, from shape rules in its
+catalog) that proves mismatches for built-ins: with `a` of shape 2 3
+and `b` of shape 4 5 it reports `a + b` before the run. It does not
+follow a function call's result, so it says nothing of
+`a ct:m_atmul b`. This saga therefore covers the library calls: the
+catalog's rules are reused, not copied, and what `xetal lint` reports
+is not reported twice.
+
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | xetal-pin | X_eTaL pinned where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines give way, if they do; skipped if neither has landed |
+| 1 | xetal-pin | X_eTaL pinned at d02110b8, where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines give way |
 | 2 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
 | 3 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit, as `xetal-play`'s check does (an ask if no API exposes the parsed program) |
 | 4 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |

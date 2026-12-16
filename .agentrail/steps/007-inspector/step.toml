@@ -1,0 +1,9 @@
+number = 7
+slug = "inspector"
+status = "pending"
+description = "just inspect prog.xtl: each binding's shape, rank, element type, bytes and st..."
+role = "production"
+context_files = []
+created_at = "2026-12-15T16:31:14"
+task_type = "feat"
+commits = []

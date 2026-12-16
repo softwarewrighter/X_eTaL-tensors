@@ -1,0 +1,1 @@
+The analyzer in the live site: the editor's Check reports shape errors at the call before Run, as it reports type errors, and the notebook shows the analyzer's shapes before a run, the run's after it. web-smoke covers an edited demo with a shape error. Published.

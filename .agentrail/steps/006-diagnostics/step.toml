@@ -1,0 +1,9 @@
+number = 6
+slug = "diagnostics"
+status = "pending"
+description = "Shape errors reported before the program runs, at the call, in X_eTaL's error..."
+role = "production"
+context_files = []
+created_at = "2026-12-15T16:31:14"
+task_type = "feat"
+commits = []

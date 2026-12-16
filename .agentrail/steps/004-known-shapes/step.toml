@@ -1,0 +1,9 @@
+number = 4
+slug = "known-shapes"
+status = "pending"
+description = "Shapes known before the run: from literals, r_eshape, r_equireShape, the othe..."
+role = "production"
+context_files = []
+created_at = "2026-12-15T16:31:13"
+task_type = "feat"
+commits = []

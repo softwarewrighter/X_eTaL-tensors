@@ -1,0 +1,1 @@
+Close Saga 2: the analyzer run on every demo and test with the results in the docs, a page for it on the site, offers and asks (to X_eTaL: shape rules for a library's exports in its own lint), docs/plan.md's retro, and Saga 4 (Rust-backed storage) re-proposed with steps.

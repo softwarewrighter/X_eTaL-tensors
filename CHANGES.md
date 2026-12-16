@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | 63421ce (8c49bd8, then 0249529 and bcdd353, until 2026-12-11) | everything below |
 
+## 2026-12-15
+
+- 17:33 `plan` Saga 2 (shape-analysis) begun, its nine steps confirmed by the user: Saga 3 (live-site) archived; docs/plan.md notes what `xetal lint` already proves (built-ins' shapes) and scopes the saga to the library calls it does not follow.
+
 ## 2026-12-14
 
 - 17:24 `chore` agentrail: Saga 3 (live-site) complete, step 11 (live-retro) done; the site published leading with the live pages.
