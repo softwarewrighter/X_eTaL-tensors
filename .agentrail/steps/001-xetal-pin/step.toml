@@ -1,9 +1,10 @@
 number = 1
 slug = "xetal-pin"
-status = "in-progress"
+status = "completed"
 description = "Move XETAL_COMMIT to X_eTaL main d02110b8 (step 283), where asks T3 (step 275..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:13"
+completed_at = "2026-12-15T18:06:43"
 task_type = "lib"
-commits = []
+commits = ["a4414d1becb2574d0752cebe6a84f85b89fcdef4"]

@@ -1,0 +1,1 @@
+X_eTaL pinned at d02110b (step 283). T3 landed: Layout's h:r_aise gone, guards raise with []S_IGNAL, pinned types and messages unchanged, 7 panic baselines rebased for positions. T5 landed: the live notebook's shapes come from Run::bindings, nothing appended to the program, one run; Byte arrays show bytes. Gate, warnings and web-smoke pass.
