@@ -83,10 +83,11 @@ checked against the compiler; T1-T3 record what was checked.
   written from documented behavior (NumPy, PyTorch, APL, the research)
   and cited, never copied.
 - **T9 Pinned dependencies.** X_eTaL is used only at `XETAL_COMMIT`
-  (63421ce, X_eTaL main of 2026-12-11, moved from 8c49bd8 to 0249529
+  (d02110b, X_eTaL main of 2026-12-14, moved from 8c49bd8 to 0249529
   for the latest fixes, on to bcdd353 for w_ithout, e_nlist and the
   empty-text fill, and on to 63421ce for the built-ins r_ankOf and
-  r_ound, asks T2 and T4; X_eTaL-libraries' Check runs unchanged on
+  r_ound, asks T2 and T4,
+  and on to d02110b for asks T3 and T5; X_eTaL-libraries' Check runs unchanged on
   it) and
   X_eTaL-libraries
   only at `LIBRARIES_COMMIT` (c7e812e): `just xetal` and
@@ -283,7 +284,7 @@ is not reported twice.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | xetal-pin | X_eTaL pinned at d02110b8, where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines give way |
+| 1 | xetal-pin | X_eTaL pinned at d02110b8, where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines gave way (done: pinned types and messages unchanged, 7 panic baselines rebased for positions; the notebook runs the program once, as written) |
 | 2 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
 | 3 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit, as `xetal-play`'s check does (an ask if no API exposes the parsed program) |
 | 4 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |

@@ -105,3 +105,29 @@ fn every_demo_as_a_notebook_prints_its_recorded_output() {
         }
     }
 }
+
+#[test]
+fn bytes_take_one_byte_each() {
+    let nb = notebook("b := b_yte 2 3 r_eshape r_ange 6\n");
+    assert_eq!(nb.err, "");
+    assert_eq!(format!("{}", nb.bindings[0]), "b Byte shape 2 3, rank 2, 6 elements, 6 bytes (cell 1)");
+}
+
+#[test]
+fn nothing_is_added_to_the_program_so_no_alias_of_its_own_can_clash() {
+    let src = "\"nbly:\" u_se< \"Tensor\"\nx := 2 3 nbly:r_eshapeTo r_ange 6\n";
+    let nb = notebook(src);
+    assert_eq!(nb.err, "");
+    assert_eq!(nb.bindings[0].shown_shape().as_deref(), Some("2 3"));
+}
+
+#[test]
+fn the_bytes_are_layouts_b_ytes() {
+    let src = "\"ly:\" u_se< \"Layout\"\ni := 3 4 r_eshape r_ange 12\nf := 5 r_eshape 1.5\nc := \"tensor\"\n";
+    let nb = notebook(src);
+    let probes = "64 ly:b_ytes s_hape i\n64 ly:b_ytes s_hape f\n32 ly:b_ytes s_hape c\n";
+    let ran = tensors_play::run(&format!("{src}{probes}"));
+    let by_layout: Vec<u64> = ran.out.lines().map(|l| l.parse().unwrap()).collect();
+    let ours: Vec<u64> = nb.bindings.iter().filter_map(|b| b.bytes).collect();
+    assert_eq!(ours, by_layout);
+}

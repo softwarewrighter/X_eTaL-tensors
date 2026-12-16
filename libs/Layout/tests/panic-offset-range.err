@@ -1,7 +1,7 @@
 error[index]: index 3 1 is outside shape 2 3
-  --> ../src/Layout.xtl:77:3
+  --> ../src/Layout.xtl:68:3
    |
-77 |   "index" []S_IGNAL "index " c_at (f_ormat i) c_at " is outside shape " c_at h:s_hown s
+68 |   "index" []S_IGNAL "index " c_at (f_ormat i) c_at " is outside shape " c_at h:s_hown s
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-offset-range.xtl:4:1
    |

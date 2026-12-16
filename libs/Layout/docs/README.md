@@ -109,10 +109,6 @@ error[domain]: bits per element are 1 or more, got 0
 
 ## Workarounds
 
-- The functions that return a view raise their errors through a helper
-  rather than `[]S_IGNAL` in a guard: at the pinned X_eTaL a guard's
-  error makes every part of a tuple result type `Never`
-  ([ask T3](../../../docs/xetal-asks.md)).
 - The tests compare tuples with `m_atch` under Check's `ch:t_rue`,
   because `ch:i_s` takes arrays only
   ([ask L1](../../../docs/xetal-libraries-asks.md)).

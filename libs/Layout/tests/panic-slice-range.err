@@ -1,8 +1,8 @@
 error[index]: items 3 to 4 along axis 2 of length 3
-  --> ../src/Layout.xtl:29:8
+  --> ../src/Layout.xtl:96:51
    |
-29 |   _ := c []S_IGNAL m
-   |        ^^^^^^^^^^^^^
+96 |   (b < 1) | (n < 0) | (b + n - 1) > a s_elect s ? "index" []S_IGNAL "items " c_at (f_ormat b) c_at " to " c_at (f_ormat b + n - 1) c_at " along axis " c_at (f_ormat a) c_at " of length " c_at f_ormat a s_elect s
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-slice-range.xtl:4:1
    |
  4 | (2 3 2) ly:s_liceView ly:v_iew 2 3 r_eshape 0   # columns 3 and 4 of 3

@@ -21,15 +21,6 @@
 ## The text of a shape for a message: its lengths, or "(scalar)".
 h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
 
-## v r_aise (code, message): stop with that error; typed as returning
-## v. A view-returning function raises through this, not []S_IGNAL in a
-## guard, because at XETAL_COMMIT a guard's []S_IGNAL (type Never)
-## makes every part of a tuple result Never (docs/xetal-asks.md T3).
-h:r_aise := { v (c, m) ->
-  _ := c []S_IGNAL m
-  v
-}
-
 ### Flat
 
 ## f_lat a: (s_hape a, the elements as a vector, row after row).
@@ -89,7 +80,7 @@ l:t_ransposeView := { (s, st, o, d) -> (r_ev s, r_ev st, o, d) }
 l:p_ermuteView := { p (s, st, o, d) ->
   q := r_avel p
   (r_ange t_ally s) m_atch s_ort q ? (q s_elect s, q s_elect st, o, d)
-  (s, st, o, d) h:r_aise ("domain", "a permutation lists each of the axes 1 to " c_at (f_ormat t_ally s) c_at " once, got " c_at f_ormat q)
+  "domain" []S_IGNAL "a permutation lists each of the axes 1 to " c_at (f_ormat t_ally s) c_at " once, got " c_at f_ormat q
 }
 
 ## axis start count s_liceView view: count items from start
@@ -97,12 +88,12 @@ l:p_ermuteView := { p (s, st, o, d) ->
 ## length becomes count, the data is untouched (NumPy basic slicing,
 ## PyTorch narrow).
 l:s_liceView := { abn (s, st, o, d) ->
-  3 != t_ally r_avel abn ? (s, st, o, d) h:r_aise ("length-mismatch", "s_liceView takes an axis, a start and a count, got " c_at f_ormat abn)
+  3 != t_ally r_avel abn ? "length-mismatch" []S_IGNAL "s_liceView takes an axis, a start and a count, got " c_at f_ormat abn
   a := f_irst r_avel abn
   b := f_irst 1 d_rop r_avel abn
   n := f_irst 2 d_rop r_avel abn
-  (a < 1) | a > t_ally s ? (s, st, o, d) h:r_aise ("axis", "axis " c_at (f_ormat a) c_at " of a rank-" c_at (f_ormat t_ally s) c_at " view")
-  (b < 1) | (n < 0) | (b + n - 1) > a s_elect s ? (s, st, o, d) h:r_aise ("index", "items " c_at (f_ormat b) c_at " to " c_at (f_ormat b + n - 1) c_at " along axis " c_at (f_ormat a) c_at " of length " c_at f_ormat a s_elect s)
+  (a < 1) | a > t_ally s ? "axis" []S_IGNAL "axis " c_at (f_ormat a) c_at " of a rank-" c_at (f_ormat t_ally s) c_at " view"
+  (b < 1) | (n < 0) | (b + n - 1) > a s_elect s ? "index" []S_IGNAL "items " c_at (f_ormat b) c_at " to " c_at (f_ormat b + n - 1) c_at " along axis " c_at (f_ormat a) c_at " of length " c_at f_ormat a s_elect s
   k := (r_ange t_ally s) = a
   (s + k * n - s, st, o + (b - 1) * a s_elect st, d)
 }
@@ -113,11 +104,11 @@ l:s_liceView := { abn (s, st, o, d) ->
 ## aligned to the right, each length 1 or the target's.
 l:b_roadcastView := { z (s, st, o, d) ->
   r := t_ally z
-  (t_ally s) > r ? (s, st, o, d) h:r_aise ("rank", "broadcasting never removes an axis: shape " c_at (h:s_hown s) c_at " to " c_at h:s_hown z)
+  (t_ally s) > r ? "rank" []S_IGNAL "broadcasting never removes an axis: shape " c_at (h:s_hown s) c_at " to " c_at h:s_hown z
   p := ((r - t_ally s) r_eshape 1) c_at s
   q := ((r - t_ally s) r_eshape 0) c_at st
   '& r_/ (p = z) | p = 1 ? (z, q * p = z, o, d)
-  (s, st, o, d) h:r_aise ("shape-mismatch", "shape " c_at (h:s_hown s) c_at " cannot broadcast to " c_at (h:s_hown z) c_at ": each length must be 1 or the target's")
+  "shape-mismatch" []S_IGNAL "shape " c_at (h:s_hown s) c_at " cannot broadcast to " c_at (h:s_hown z) c_at ": each length must be 1 or the target's"
 }
 
 ### Contiguity
@@ -134,9 +125,9 @@ l:c_ontiguous? := { (s, st, o, d) -> '& r_/ (s = 1) | st = l:s_trides s }
 ## reshape does for you). length-mismatch when the counts differ.
 l:r_eshapeView := { z (s, st, o, d) ->
   w := r_avel z
-  ('* r_/ w) != '* r_/ s ? (s, st, o, d) h:r_aise ("length-mismatch", "shape " c_at (h:s_hown w) c_at " has " c_at (f_ormat '* r_/ w) c_at " places for " c_at (f_ormat '* r_/ s) c_at " elements")
+  ('* r_/ w) != '* r_/ s ? "length-mismatch" []S_IGNAL "shape " c_at (h:s_hown w) c_at " has " c_at (f_ormat '* r_/ w) c_at " places for " c_at (f_ormat '* r_/ s) c_at " elements"
   l:c_ontiguous? (s, st, o, d) ? (w, l:s_trides w, o, d)
-  (s, st, o, d) h:r_aise ("not-contiguous", "a view with strides " c_at (f_ormat st) c_at " for shape " c_at (h:s_hown s) c_at " is not contiguous: reshaping it needs a copy (m_aterialize it first)")
+  "not-contiguous" []S_IGNAL "a view with strides " c_at (f_ormat st) c_at " for shape " c_at (h:s_hown s) c_at " is not contiguous: reshaping it needs a copy (m_aterialize it first)"
 }
 
 ### Memory

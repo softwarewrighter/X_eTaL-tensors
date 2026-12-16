@@ -419,7 +419,7 @@ fn notebook_view(nb: &Notebook, shown: usize, uses: &[(String, String)]) -> Html
                     <tr><th>{ "Name" }</th><th>{ "Type" }</th><th>{ "Shape" }</th><th>{ "Rank" }</th><th>{ "Elements" }</th><th>{ "Bytes" }</th><th>{ "Cell" }</th></tr>
                     { rows }
                 </table>
-                <p class="hint">{ "Bytes: the elements at their type's width (Int and Float 64 bits, Char 32), by Layout's b_ytes." }</p>
+                <p class="hint">{ "Bytes: the elements at their type's width (Int and Float 64 bits, Char 32, Byte 8), as Layout's b_ytes counts them." }</p>
             </aside>
         </div>
     }

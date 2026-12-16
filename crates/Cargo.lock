@@ -1420,6 +1420,28 @@ name = "xetal-base"
 version = "0.1.0"
 
 [[package]]
+name = "xetal-binary"
+version = "0.1.0"
+
+[[package]]
+name = "xetal-bindings"
+version = "0.1.0"
+dependencies = [
+ "xetal-core",
+ "xetal-program",
+ "xetal-step",
+ "xetal-value",
+]
+
+[[package]]
+name = "xetal-bits"
+version = "0.1.0"
+dependencies = [
+ "xetal-base",
+ "xetal-value",
+]
+
+[[package]]
 name = "xetal-catalog"
 version = "0.1.0"
 dependencies = [
@@ -1782,6 +1804,7 @@ version = "0.1.0"
 dependencies = [
  "xetal-arith",
  "xetal-base",
+ "xetal-bindings",
  "xetal-core",
  "xetal-eval",
  "xetal-grid",
@@ -1805,6 +1828,7 @@ dependencies = [
  "xetal-arith",
  "xetal-array",
  "xetal-base",
+ "xetal-bits",
  "xetal-catalog",
  "xetal-encoding",
  "xetal-hof",
@@ -2004,6 +2028,7 @@ dependencies = [
 name = "xetal-store"
 version = "0.1.0"
 dependencies = [
+ "xetal-binary",
  "xetal-program-origin",
  "xetal-replay",
 ]

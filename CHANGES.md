@@ -20,10 +20,11 @@ TAG` gives its notes).
 
 | Version | Commit | Date | Built against X_eTaL | What |
 | ------- | ------ | ---- | -------------------- | ---- |
-| (untagged) | main | since 2026-11-28 | 63421ce (8c49bd8, then 0249529 and bcdd353, until 2026-12-11) | everything below |
+| (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
 ## 2026-12-15
 
+- 17:58 `vendor` X_eTaL pin moved from 63421ce to d02110b (X_eTaL main, step 283), where asks T3 and T5 landed (Saga 2 step 1, xetal-pin). Layout's guards raise with `[]S_IGNAL` themselves and the helper `h:r_aise` is gone: pinned types and messages unchanged, 7 panic baselines rebased for positions only, an error now pointing at the guard that raised it. The live notebook takes its shapes from the run's reported bindings, so nothing is appended to the program, it runs once, and a program's own alias can no longer clash; Byte arrays show their bytes. Every other baseline passed as recorded.
 - 17:33 `plan` Saga 2 (shape-analysis) begun, its nine steps confirmed by the user: Saga 3 (live-site) archived; docs/plan.md notes what `xetal lint` already proves (built-ins' shapes) and scopes the saga to the library calls it does not follow.
 
 ## 2026-12-14
