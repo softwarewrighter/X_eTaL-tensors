@@ -1,7 +1,7 @@
 error[domain]: a label is a class from 1 to 3, got 1 4
-   --> ../src/Neural.xtl:145:35
+   --> ../src/Neural.xtl:148:35
     |
-145 |   n_ot '& r_/ (k >= 1) & k <= c ? "domain" []S_IGNAL "a label is a class from 1 to " c_at (f_ormat c) c_at ", got " c_at f_ormat k
+148 |   n_ot '& r_/ (k >= 1) & k <= c ? "domain" []S_IGNAL "a label is a class from 1 to " c_at (f_ormat c) c_at ", got " c_at f_ormat k
     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-ce-label-range.xtl:4:2
     |

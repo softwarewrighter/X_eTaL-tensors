@@ -52,7 +52,8 @@ Each works element by element and keeps the shape. X_eTaL's built-in
 | `nn:a_rgmax t` | `Num a => a -> Int` | each row's position (from 1) of its largest element, the first of equals; one axis fewer |
 
 A scalar has no axis to work along (`rank`); `a_rgmax` of an empty axis
-is a `domain` error.
+is a `domain` error. The softmax of a tensor with no elements (an empty
+batch, shape 0 10) has the same shape.
 
 ### Layers
 
@@ -97,8 +98,8 @@ r_elu : [*s] -> [*s]
 s_igmoid : [*s] -> [*s]
 g_elu : [*s] -> [*s]
 
-s_oftmax : [*s, n] -> [*s, n] where n >= 1
-l_ogSoftmax : [*s, n] -> [*s, n] where n >= 1
+s_oftmax : [*s, n] -> [*s, n]
+l_ogSoftmax : [*s, n] -> [*s, n]
 a_rgmax : [*s, n] -> [*s] where n >= 1
 
 d_ense : ([n, i], [i, o], [o]) -> [n, o]

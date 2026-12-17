@@ -132,5 +132,4 @@ tests, in `just web-test` and `just gate`, require that:
 
 The generated calls leave out two exports whose operand is a vector of
 boxes (Neural's `m_lp` and `p_arameters`), which the tests and demos
-call. The functions that go wrong when an axis is empty are listed in the
-test, and an entry that is no longer needed fails it.
+call. Empty axes (lengths of 0) are among the shapes they try.

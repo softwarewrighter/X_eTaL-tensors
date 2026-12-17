@@ -1,0 +1,14 @@
+ok: an empty batch padded
+ok: padding 0
+ok: flip
+3 checks, all passed
+ok: an empty batch
+ok: stride 2, padding 1
+ok: no output channels
+ok: no input channels: 0
+ok: im2col of no channels
+5 checks, all passed
+ok: max of an empty batch
+ok: mean of an empty batch
+ok: no channels
+3 checks, all passed

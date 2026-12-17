@@ -43,12 +43,18 @@ l:o_utSize := { ksp n ->
 }
 
 ## p p_ad x: x with p zeros added on each side of its last two axes
-## (a border p wide around each image).
+## (a border p wide around each image). An empty batch gives an empty
+## batch of padded images; an image with no elements has no zero of its
+## type to make a border of, and is an error.
 l:p_ad := { p x ->
   1 != t_ally r_avel p ? "length-mismatch" []S_IGNAL "padding is one number, got " c_at f_ormat p
   q := f_irst r_avel p
   q < 0 ? "domain" []S_IGNAL "padding is 0 or more, got " c_at f_ormat q
   (2 > r_ankOf x) ? "rank" []S_IGNAL "p_ad pads the last two axes, got shape " c_at h:s_hown s_hape x
+  s := s_hape x
+  z := (-2 d_rop s) c_at (2 * q) + -2 t_ake s
+  (0 = '* r_/ s) & 0 = '* r_/ z ? z r_eshape x
+  0 = '* r_/ s ? "domain" []S_IGNAL "p_ad needs an image with elements, got shape " c_at h:s_hown s
   a := 1 '{ v -> (n_eg (2 * q) + t_ally v) t_ake (q + t_ally v) t_ake v } r_ank x
   2 '{ m -> (n_eg (2 * q) + t_ally m) t_ake (q + t_ally m) t_ake m } r_ank a
 }
@@ -58,6 +64,7 @@ l:p_ad := { p x ->
 ## mathematics: (f_lip k) is the kernel the textbook formula slides.
 l:f_lip := { k ->
   (2 > r_ankOf k) ? "rank" []S_IGNAL "f_lip reverses the last two axes, got shape " c_at h:s_hown s_hape k
+  0 = '* r_/ s_hape k ? k
   2 '{ m -> r_ev 1 'r_ev r_ank m } r_ank k
 }
 
@@ -65,7 +72,8 @@ l:f_lip := { k ->
 
 ## (s, p, kh kw) p_atches x: for x [B,C,H,W], every window: the
 ## element of x (padded by p) under kernel position (i, j) for output
-## position (y, x), at stride s; shape [B,C,KH,KW,Hout,Wout].
+## position (y, x), at stride s; shape [B,C,KH,KW,Hout,Wout]. With no
+## batch or no channels there is nothing to pick, only the shape.
 h:p_atches := { (s, p, k) x ->
   xp := p l:p_ad x
   z := s_hape xp
@@ -75,6 +83,7 @@ h:p_atches := { (s, p, k) x ->
   kw := f_irst 1 d_rop k
   ho := 1 + (hp - kh) d_iv s
   wo := 1 + (wp - kw) d_iv s
+  0 = '* r_/ z ? ((2 t_ake z) c_at kh c_at kw c_at ho c_at wo) r_eshape xp
   r := ((r_ange kh) - 1) '+ t_able s * (r_ange ho) - 1
   q := ((r_ange kw) - 1) '+ t_able s * (r_ange wo) - 1
   rq := 1 3 2 4 tn:p_ermute (wp * r) '+ t_able q

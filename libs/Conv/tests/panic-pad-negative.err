@@ -1,7 +1,7 @@
 error[domain]: padding is 0 or more, got -1
-  --> ../src/Conv.xtl:50:11
+  --> ../src/Conv.xtl:52:11
    |
-50 |   q < 0 ? "domain" []S_IGNAL "padding is 0 or more, got " c_at f_ormat q
+52 |   q < 0 ? "domain" []S_IGNAL "padding is 0 or more, got " c_at f_ormat q
    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-pad-negative.xtl:4:1
    |

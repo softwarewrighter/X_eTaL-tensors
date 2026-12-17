@@ -341,36 +341,10 @@ fn generated(rule: &Rule, ty: &[Type], roll: &mut Roll, n: usize) -> Vec<String>
     out
 }
 
-/// The exports that go wrong when an axis is empty (a length of 0),
-/// where the rule says what they should give: X_eTaL's r_ank of no cells
-/// cannot tell the shape its function would give (docs/xetal-asks.md T6),
-/// and Conv's windows are picked from no elements. An export that no
-/// longer goes wrong fails the sweep until its entry is gone.
-const EMPTY: [(&str, &str); 9] = [
-    ("Conv", "a_vgPool"),
-    ("Conv", "c_onv"),
-    ("Conv", "c_onv2d"),
-    ("Conv", "f_lip"),
-    ("Conv", "i_m2col"),
-    ("Conv", "m_axPool"),
-    ("Conv", "p_ad"),
-    ("Neural", "l_ogSoftmax"),
-    ("Neural", "s_oftmax"),
-];
-
-/// Whether an operand is a tensor with an empty axis.
-fn empty(fact: &Fact) -> bool {
-    match fact {
-        Fact::Unknown => false,
-        Fact::Array { shape, .. } => shape.iter().flatten().any(|e| *e == Ext::Num(0)),
-        Fact::Tuple(parts) => parts.iter().any(empty),
-    }
-}
-
 #[test]
 fn a_generated_call_fails_just_when_its_rule_refuses() {
     let all = all_rules();
-    let (mut mistakes, mut excused, mut worked, mut failed) = (BTreeMap::new(), BTreeSet::new(), 0, 0);
+    let (mut mistakes, mut worked, mut failed) = (BTreeMap::new(), 0, 0);
     for lib in HERE {
         let mut roll = Roll(0x5eed + lib.len() as u64);
         for (name, ty) in types(lib) {
@@ -392,10 +366,7 @@ fn a_generated_call_fails_just_when_its_rule_refuses() {
                             (!refused).then(|| format!("{call}: fails, and the rule does not refuse it"))
                         }
                     };
-                    let known = EMPTY.iter().find(|(l, e)| *l == call.library && *e == call.export);
-                    if let (Some(known), Some(_), true) = (known, &mistake, call.operands.iter().any(empty)) {
-                        excused.insert(*known);
-                    } else if let Some(m) = mistake {
+                    if let Some(m) = mistake {
                         mistakes.entry(format!("{}:{}", call.library, call.export)).or_insert_with(Vec::new).push(m);
                     }
                 }
@@ -404,8 +375,6 @@ fn a_generated_call_fails_just_when_its_rule_refuses() {
     }
     let shown: Vec<String> = mistakes.iter().map(|(e, m)| format!("{e}: {}, as\n  {}", m.len(), m[..m.len().min(6)].join("\n  "))).collect();
     assert!(mistakes.is_empty(), "{}", shown.join("\n"));
-    let stale: Vec<_> = EMPTY.iter().filter(|known| !excused.contains(*known)).collect();
-    assert!(stale.is_empty(), "no longer wrong of empty axes: {stale:?}");
     assert!(worked > 2000 && failed > 500, "{worked} calls worked and {failed} failed: too few to tell");
     println!("{worked} calls worked, {failed} failed, every one as its rule says");
 }

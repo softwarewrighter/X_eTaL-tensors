@@ -64,9 +64,11 @@ h:a_xisNeeded := { n t ->
 ## s_oftmax t: along the last axis, each row's e^x divided by the row's
 ## sum, so every row is positive and sums to 1. The row's maximum is
 ## subtracted first, which changes nothing in exact arithmetic and keeps
-## e^x from overflowing (1000 1001 1002 gives what 1 2 3 gives).
+## e^x from overflowing (1000 1001 1002 gives what 1 2 3 gives). A
+## tensor with no elements (an empty batch) gives one of its shape.
 l:s_oftmax := { t ->
   x := f_loat "s_oftmax" h:a_xisNeeded t
+  0 = '* r_/ s_hape x ? x
   1 'h:s_oftmax1 r_ank x
 }
 
@@ -74,6 +76,7 @@ l:s_oftmax := { t ->
 ## computed without taking the logarithm of a tiny number.
 l:l_ogSoftmax := { t ->
   x := f_loat "l_ogSoftmax" h:a_xisNeeded t
+  0 = '* r_/ s_hape x ? x
   1 'h:l_ogSoftmax1 r_ank x
 }
 

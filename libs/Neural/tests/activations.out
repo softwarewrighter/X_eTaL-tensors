@@ -23,3 +23,10 @@ ok: argmax of each row
 ok: the first of equals
 ok: argmax of softmax
 5 checks, all passed
+ok: softmax of an empty batch
+ok: softmax of an empty batch of sequences
+ok: softmax of no classes
+ok: log softmax of an empty batch
+ok: log softmax of no classes
+ok: argmax of an empty batch
+6 checks, all passed

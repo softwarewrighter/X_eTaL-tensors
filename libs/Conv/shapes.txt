@@ -1,22 +1,28 @@
 # Conv's shape rules, one export each; the notation: docs/shape-rules.md.
+# p <= p * h * w: an image with no elements is not padded.
 
 o_utSize : <k, s, p> [*z] = <*n> -> [*z] = <*(n + 2 * p - k) / s + 1>
-p_ad : <p> [*c, h, w] -> [*c, h + 2 * p, w + 2 * p] where p >= 0
+p_ad : <p> [*c, h, w] -> [*c, h + 2 * p, w + 2 * p] where p >= 0, p * prod(c) <= p * prod(c) * h * w
 f_lip : [*c, h, w] -> [*c, h, w]
 
 c_onv : <s, p> ([h, w], [kh, kw]) -> [(h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p <= p * h * w
       | <s, p> ([c, h, w], [o, c, kh, kw]) -> [o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p * c <= p * c * h * w
       | <s, p> ([b, c, h, w], [o, c, kh, kw]) -> [b, o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p * b * c <= p * b * c * h * w
 c_onv2d : [h, w] [kh, kw] -> [h - kh + 1, w - kw + 1] where kh <= h, kw <= w
         | [c, h, w] [o, c, kh, kw] -> [o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
         | [b, c, h, w] [o, c, kh, kw] -> [b, o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
 i_m2col : (<s, p>, <kh, kw>) [h, w] -> [kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
-            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                  p <= p * h * w
         | (<s, p>, <kh, kw>) [c, h, w] -> [c * kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
-            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                  p * c <= p * c * h * w
 
 m_axPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w
 a_vgPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w

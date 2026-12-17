@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
+## 2026-12-17
+
+- 08:25 `fix` Tensors with an empty axis (Saga 2 step 3, empty-axes): Neural's `s_oftmax` and `l_ogSoftmax` and Conv's `f_lip`, `p_ad`, `c_onv`, `c_onv2d`, `i_m2col`, `m_axPool` and `a_vgPool` give an empty batch for an empty batch, where they silently lost axes or stopped with an index error; padding an image with no elements is a `domain` error naming its shape. New tests in both libraries (`empty`, `panic-pad-empty`); baselines reblessed for line numbers only. The shape rules' sweep now passes with no exceptions, its list of them removed.
+
 ## 2026-12-16
 
 - 16:20 `chore` agentrail: Saga 2 step 2 (shape-spec) complete; the site published with each library's shape rules.

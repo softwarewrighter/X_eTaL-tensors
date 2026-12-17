@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Conv: tensors with an empty axis (a length of 0). An empty batch gives
+# an empty batch of the shape any other would; no input channels sum
+# to 0. Padding an image of no elements is an error (panic-pad-empty).
+# Run with "just run Conv empty".
+"cv:" u_se< "Conv"
+"ch:" u_se< "Check"
+b := 0 3 5 5 r_eshape 1.0
+w := 4 3 3 3 r_eshape 1.0
+### Padding and the flip
+ch:r_eport ("an empty batch padded" ch:t_est 0 3 7 7 ch:i_s s_hape 1 cv:p_ad b) ch:a_nd ("padding 0" ch:t_est 0 3 5 5 ch:i_s s_hape 0 cv:p_ad b) ch:a_nd ("flip" ch:t_est 0 3 3 3 ch:i_s s_hape cv:f_lip 0 3 3 3 r_eshape 1)
+### Convolution and im2col
+ch:r_eport ("an empty batch" ch:t_est 0 4 3 3 ch:i_s s_hape 1 0 cv:c_onv (b, w)) ch:a_nd ("stride 2, padding 1" ch:t_est 0 4 3 3 ch:i_s s_hape 2 1 cv:c_onv (b, w)) ch:a_nd ("no output channels" ch:t_est 2 0 3 3 ch:i_s s_hape 1 0 cv:c_onv (2 3 5 5 r_eshape 1.0, 0 3 3 3 r_eshape 1.0)) ch:a_nd ("no input channels: 0" ch:t_est (4 3 3 r_eshape 0.0) ch:i_s 1 0 cv:c_onv (0 5 5 r_eshape 1.0, 4 0 3 3 r_eshape 1.0)) ch:a_nd ("im2col of no channels" ch:t_est 0 9 ch:i_s s_hape (1 0, 3 3) cv:i_m2col 0 5 5 r_eshape 1)
+### Pooling
+ch:r_eport ("max of an empty batch" ch:t_est 0 3 2 2 ch:i_s s_hape 2 2 cv:m_axPool b) ch:a_nd ("mean of an empty batch" ch:t_est 0 3 2 2 ch:i_s s_hape 2 2 cv:a_vgPool b) ch:a_nd ("no channels" ch:t_est 2 0 2 2 ch:i_s s_hape 2 2 cv:m_axPool 2 0 4 4 r_eshape 1)

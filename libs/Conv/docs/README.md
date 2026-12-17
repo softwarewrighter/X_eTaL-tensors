@@ -63,6 +63,11 @@ reshaped to `[O,Hout,Wout]`; `../tests/im2col.xtl` checks that it
 equals `c_onv` for several strides and paddings. There is no bias,
 dilation or grouping, and pooling has no padding.
 
+An empty batch gives an empty batch: `[0,C,H,W]` with `[O,C,KH,KW]`
+gives `[0,O,Hout,Wout]`, and padding, pooling and `i_m2col` likewise.
+An image with no elements is not padded (a `domain` error): an empty
+array does not tell which type's zero its border would be.
+
 ## Shapes
 
 What each function takes and gives, as [`shapes.txt`](../shapes.txt)
@@ -72,22 +77,27 @@ image.
 
 ```text
 o_utSize : <k, s, p> [*z] = <*n> -> [*z] = <*(n + 2 * p - k) / s + 1>
-p_ad : <p> [*c, h, w] -> [*c, h + 2 * p, w + 2 * p] where p >= 0
+p_ad : <p> [*c, h, w] -> [*c, h + 2 * p, w + 2 * p] where p >= 0, p * prod(c) <= p * prod(c) * h * w
 f_lip : [*c, h, w] -> [*c, h, w]
 
 c_onv : <s, p> ([h, w], [kh, kw]) -> [(h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p <= p * h * w
       | <s, p> ([c, h, w], [o, c, kh, kw]) -> [o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p * c <= p * c * h * w
       | <s, p> ([b, c, h, w], [o, c, kh, kw]) -> [b, o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
-          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                p * b * c <= p * b * c * h * w
 c_onv2d : [h, w] [kh, kw] -> [h - kh + 1, w - kw + 1] where kh <= h, kw <= w
         | [c, h, w] [o, c, kh, kw] -> [o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
         | [b, c, h, w] [o, c, kh, kw] -> [b, o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
 i_m2col : (<s, p>, <kh, kw>) [h, w] -> [kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
-            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                  p <= p * h * w
         | (<s, p>, <kh, kw>) [c, h, w] -> [c * kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
-            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p,
+                  p * c <= p * c * h * w
 
 m_axPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w
 a_vgPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w
@@ -160,6 +170,8 @@ error[domain]: the stride is 1 or more and the padding 0 or more, got stride 0, 
 error[rank]: i_m2col takes [C,H,W] or [H,W], got shape 3
       -1 cv:p_ad 2 2 r_eshape 1
 error[domain]: padding is 0 or more, got -1
+      1 cv:p_ad 2 0 3 r_eshape 1
+error[domain]: p_ad needs an image with elements, got shape 2 0 3
       0 1 cv:m_axPool 4 4 r_eshape 1
 error[domain]: the window and stride are 1 or more, got 0 1
 ```
