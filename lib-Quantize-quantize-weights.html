@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quantize weights - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Quantize.html">The Quantize library</a></p>
+<h1>quantize weights</h1>
+<p>Quantizing a weight matrix to int8: one scale for the whole matrix, one scale per row (output channel), and affine (unsigned 8-bit with a zero point) for activations after ReLU; each with its round-trip error, and the memory saved. The weights are small seeded random numbers (run with --seed 1, as &quot;just demo&quot; does), with one row ten times smaller than the rest, as real layers often have.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ Quantizing a weight matrix to int8: one scale for the whole matrix,</span>
+<span class="c-comment">⍝ one scale per row (output channel), and affine (unsigned 8-bit with</span>
+<span class="c-comment">⍝ a zero point) for activations after ReLU; each with its round-trip</span>
+<span class="c-comment">⍝ error, and the memory saved. The weights are small seeded random</span>
+<span class="c-comment">⍝ numbers (run with --seed 1, as &quot;just demo&quot; does), with one row ten</span>
+<span class="c-comment">⍝ times smaller than the rest, as real layers often have.</span>
+<span class="c-comment">⍝ Run with &quot;just demo Quantize quantize-weights&quot;.</span>
+<span class="c-string">&quot;qz:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Quantize&quot;</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Format&quot;</span>
+<span class="c-doc">⍝│ shape u_niform! scale: random Floats of that shape between -scale and scale.</span>
+<span class="c-libfunc">ʰu̲niform!</span> ← { s k → s <span class="c-builtin">r̲eshape</span> k <span class="c-symbol">×</span> ((<span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲oll!</span> (<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> s) <span class="c-builtin">r̲eshape</span> <span class="c-number">2001</span>) <span class="c-symbol">−</span> <span class="c-number">1001.0</span>) <span class="c-symbol">÷</span> <span class="c-number">1000.0</span> }
+w ← (<span class="c-number">8</span> <span class="c-number">64</span> <span class="c-libfunc">ʰu̲niform!</span> <span class="c-number">1.0</span>) <span class="c-symbol">×</span> <span class="c-number">8</span> <span class="c-number">64</span> <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> <span class="c-number">8</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">0.1</span>
+(qt, st) ← <a class="xref" href="lib-Quantize-source.html#s_ymmetric"><span class="c-libfunc">qz:s̲ymmetric</span></a> w
+(qc, sc) ← <a class="xref" href="lib-Quantize-source.html#p_erChannel"><span class="c-libfunc">qz:p̲erChannel</span></a> w
+(et, mt) ← w <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> st <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> qt
+(ec, mc) ← w <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> sc <a class="xref" href="lib-Quantize-source.html#d_equantizeChannels"><span class="c-libfunc">qz:d̲equantizeChannels</span></a> qc
+<span class="c-heading">⍝━━ The last row is small: one scale for the matrix leaves it few levels</span>
+<span class="c-string">&quot;levels used by the small row, one scale:   &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">u̲nique</span> <span class="c-number">8</span> <span class="c-builtin">s̲elect</span> qt
+<span class="c-string">&quot;levels used by the small row, per channel: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> <span class="c-builtin">u̲nique</span> <span class="c-number">8</span> <span class="c-builtin">s̲elect</span> qc
+<span class="c-heading">⍝━━ Round-trip error</span>
+<span class="c-libfunc">ᶠt̲able</span> (<span class="c-string">&quot;scheme&quot;</span> <span class="c-string">&quot;largest error&quot;</span> <span class="c-string">&quot;mean error&quot;</span>) <span class="c-builtin">c̲at</span> (<span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-string">&quot;one scale&quot;</span> <span class="c-string">&quot;per channel&quot;</span>) <span class="c-builtin">c̲at₂</span> (<span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">6</span> <span class="c-libfunc">ᶠf̲ixed</span> et <span class="c-builtin">c̲at</span> ec) <span class="c-builtin">c̲at₂</span> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">6</span> <span class="c-libfunc">ᶠf̲ixed</span> mt <span class="c-builtin">c̲at</span> mc
+<span class="c-heading">⍝━━ Activations after ReLU: affine uses all 256 levels for 0..max</span>
+x ← <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-libfunc">ʰu̲niform!</span> <span class="c-number">3.0</span>
+(qa, sa, za) ← <a class="xref" href="lib-Quantize-source.html#a_ffine"><span class="c-libfunc">qz:a̲ffine</span></a> x
+(ea, ma) ← x <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> (sa, za) <a class="xref" href="lib-Quantize-source.html#d_equantizeAffine"><span class="c-libfunc">qz:d̲equantizeAffine</span></a> qa
+(es, ms) ← x <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> (<a class="xref" href="lib-Quantize-source.html#s_cale"><span class="c-libfunc">qz:s̲cale</span></a> x) <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> (<a class="xref" href="lib-Quantize-source.html#s_cale"><span class="c-libfunc">qz:s̲cale</span></a> x) <a class="xref" href="lib-Quantize-source.html#q_uantize"><span class="c-libfunc">qz:q̲uantize</span></a> x
+<span class="c-string">&quot;affine zero point: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> za
+<span class="c-libfunc">ᶠt̲able</span> (<span class="c-string">&quot;activations&quot;</span> <span class="c-string">&quot;largest error&quot;</span> <span class="c-string">&quot;mean error&quot;</span>) <span class="c-builtin">c̲at</span> (<span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-string">&quot;symmetric&quot;</span> <span class="c-string">&quot;affine&quot;</span>) <span class="c-builtin">c̲at₂</span> (<span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">6</span> <span class="c-libfunc">ᶠf̲ixed</span> es <span class="c-builtin">c̲at</span> ea) <span class="c-builtin">c̲at₂</span> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">6</span> <span class="c-libfunc">ᶠf̲ixed</span> ms <span class="c-builtin">c̲at</span> ma
+<span class="c-heading">⍝━━ Memory: a 4096 by 4096 matrix</span>
+<span class="c-libfunc">ᶠt̲able</span> (<span class="c-string">&quot;precision&quot;</span> <span class="c-string">&quot;bytes&quot;</span>) <span class="c-builtin">c̲at</span> (<span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-string">&quot;FP32&quot;</span> <span class="c-string">&quot;FP16&quot;</span> <span class="c-string">&quot;INT8&quot;</span>) <span class="c-builtin">c̲at₂</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-libfunc">ᶠt̲housands</span> <span class="c-quote">'</span>{ k → k <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span> } <span class="c-builtin">e̲ach</span> <span class="c-number">32</span> <span class="c-number">16</span> <span class="c-number">8</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>levels used by the small row, one scale:   26
+levels used by the small row, per channel: 57
+scheme       largest error  mean error
+-----------  -------------  ----------
+one scale         0.003921    0.001972
+per channel       0.003921    0.001687
+affine zero point: 0
+activations  largest error  mean error
+-----------  -------------  ----------
+symmetric         0.011457    0.002823
+affine            0.005824    0.001253
+precision       bytes
+---------  ----------
+FP32       67,108,864
+FP16       33,554,432
+INT8       16,777,216</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# Quantizing a weight matrix to int8: one scale for the whole matrix,
+# one scale per row (output channel), and affine (unsigned 8-bit with
+# a zero point) for activations after ReLU; each with its round-trip
+# error, and the memory saved. The weights are small seeded random
+# numbers (run with --seed 1, as &quot;just demo&quot; does), with one row ten
+# times smaller than the rest, as real layers often have.
+# Run with &quot;just demo Quantize quantize-weights&quot;.
+&quot;qz:&quot; u_se&lt; &quot;Quantize&quot;
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+&quot;ly:&quot; u_se&lt; &quot;Layout&quot;
+&quot;f:&quot; u_se&lt; &quot;Format&quot;
+## shape u_niform! scale: random Floats of that shape between -scale and scale.
+h:u_niform! := { s k -&gt; s r_eshape k * ((f_loat r_oll! (&#x27;* r_/ s) r_eshape 2001) - 1001.0) / 1000.0 }
+w := (8 64 h:u_niform! 1.0) * 8 64 tn:b_roadcastTo 8 1 r_eshape 1.0 1.0 1.0 1.0 1.0 1.0 1.0 0.1
+(qt, st) := qz:s_ymmetric w
+(qc, sc) := qz:p_erChannel w
+(et, mt) := w qz:e_rrors st qz:d_equantize qt
+(ec, mc) := w qz:e_rrors sc qz:d_equantizeChannels qc
+### The last row is small: one scale for the matrix leaves it few levels
+&quot;levels used by the small row, one scale:   &quot; c_at f_ormat t_ally u_nique 8 s_elect qt
+&quot;levels used by the small row, per channel: &quot; c_at f_ormat t_ally u_nique 8 s_elect qc
+### Round-trip error
+f:t_able (&quot;scheme&quot; &quot;largest error&quot; &quot;mean error&quot;) c_at (2 1 r_eshape &quot;one scale&quot; &quot;per channel&quot;) c_at_2 (2 1 r_eshape 6 f:f_ixed et c_at ec) c_at_2 2 1 r_eshape 6 f:f_ixed mt c_at mc
+### Activations after ReLU: affine uses all 256 levels for 0..max
+x := 0.0 m_ax 4 64 h:u_niform! 3.0
+(qa, sa, za) := qz:a_ffine x
+(ea, ma) := x qz:e_rrors (sa, za) qz:d_equantizeAffine qa
+(es, ms) := x qz:e_rrors (qz:s_cale x) qz:d_equantize (qz:s_cale x) qz:q_uantize x
+&quot;affine zero point: &quot; c_at f_ormat za
+f:t_able (&quot;activations&quot; &quot;largest error&quot; &quot;mean error&quot;) c_at (2 1 r_eshape &quot;symmetric&quot; &quot;affine&quot;) c_at_2 (2 1 r_eshape 6 f:f_ixed es c_at ea) c_at_2 2 1 r_eshape 6 f:f_ixed ms c_at ma
+### Memory: a 4096 by 4096 matrix
+f:t_able (&quot;precision&quot; &quot;bytes&quot;) c_at (3 1 r_eshape &quot;FP32&quot; &quot;FP16&quot; &quot;INT8&quot;) c_at_2 3 1 r_eshape f:t_housands &#x27;{ k -&gt; k ly:b_ytes 4096 4096 } e_ach 32 16 8</code></pre></details>
+<p><a href="play/?run#lib-Quantize-quantize-weights">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Quantize/demos/quantize-weights.xtl">libs/Quantize/demos/quantize-weights.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

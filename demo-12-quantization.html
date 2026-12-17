@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Quantization - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>12. Quantization</h1>
+<p>Floats stored as 8-bit integers and a scale, a quarter of the memory of FP32, at the cost of a small, bounded error. The type changes from Float to Int only by an explicit call.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 12. Quantization: Floats stored as 8-bit integers and a scale, a</span>
+<span class="c-comment">⍝ quarter of the memory of FP32, at the cost of a small, bounded error.</span>
+<span class="c-comment">⍝ The type changes from Float to Int only by an explicit call. Run with</span>
+<span class="c-comment">⍝ &quot;just demos 12&quot;.</span>
+<span class="c-string">&quot;qz:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Quantize&quot;</span>
+<span class="c-string">&quot;ly:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Layout&quot;</span>
+w ← <span class="c-number">0.3</span> <span class="c-number">-1.0</span> <span class="c-number">0.123</span> <span class="c-number">0.77</span> <span class="c-number">0.0</span>
+<span class="c-heading">⍝━━ Symmetric: the scale makes the largest magnitude 127</span>
+(q, s) ← <a class="xref" href="lib-Quantize-source.html#s_ymmetric"><span class="c-libfunc">qz:s̲ymmetric</span></a> w
+q
+s
+<span class="c-heading">⍝━━ Back to Floats, and the error: at most half a step</span>
+s <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> q
+w <a class="xref" href="lib-Quantize-source.html#e_rrors"><span class="c-libfunc">qz:e̲rrors</span></a> s <a class="xref" href="lib-Quantize-source.html#d_equantize"><span class="c-libfunc">qz:d̲equantize</span></a> q
+<span class="c-heading">⍝━━ Affine: all 256 levels for a range that is not centered on 0 (after ReLU)</span>
+<a class="xref" href="lib-Quantize-source.html#a_ffine"><span class="c-libfunc">qz:a̲ffine</span></a> <span class="c-number">0.0</span> <span class="c-number">0.5</span> <span class="c-number">1.0</span> <span class="c-number">2.55</span> <span class="c-number">0.1</span>
+<span class="c-heading">⍝━━ Memory: a 4096 by 4096 matrix at FP32 and at INT8</span>
+<span class="c-number">32</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span>
+<span class="c-number">8</span> <a class="xref" href="lib-Layout-source.html#b_ytes"><span class="c-libfunc">ˡʸb̲ytes</span></a> <span class="c-number">4096</span> <span class="c-number">4096</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>38 -127 16 98 0
+0.007874015748031496
+0.2992125984251969 -1.0 0.12598425196850394 0.7716535433070866 0.0
+(0.002984251968503937, 0.0010850393700787219)
+(0 50 100 255 10, 0.009999999999999998, 0)
+67108864
+16777216</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 12. Quantization: Floats stored as 8-bit integers and a scale, a
+# quarter of the memory of FP32, at the cost of a small, bounded error.
+# The type changes from Float to Int only by an explicit call. Run with
+# &quot;just demos 12&quot;.
+&quot;qz:&quot; u_se&lt; &quot;Quantize&quot;
+&quot;ly:&quot; u_se&lt; &quot;Layout&quot;
+w := 0.3 -1.0 0.123 0.77 0.0
+### Symmetric: the scale makes the largest magnitude 127
+(q, s) := qz:s_ymmetric w
+q
+s
+### Back to Floats, and the error: at most half a step
+s qz:d_equantize q
+w qz:e_rrors s qz:d_equantize q
+### Affine: all 256 levels for a range that is not centered on 0 (after ReLU)
+qz:a_ffine 0.0 0.5 1.0 2.55 0.1
+### Memory: a 4096 by 4096 matrix at FP32 and at INT8
+32 ly:b_ytes 4096 4096
+8 ly:b_ytes 4096 4096</code></pre></details>
+<p><a href="play/?run#demo-12-quantization">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/12-quantization.xtl">demos/12-quantization.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

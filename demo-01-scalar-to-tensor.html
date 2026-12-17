@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01. From a scalar to a tensor - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="demos.html">All demos</a></p>
+<h1>01. From a scalar to a tensor</h1>
+<p>A number, a vector, a matrix and a batch of images are all X_eTaL arrays, told apart only by their shape.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ 01. From a scalar to a tensor: a number, a vector, a matrix and a</span>
+<span class="c-comment">⍝ batch of images are all X_eTaL arrays, told apart only by their shape.</span>
+<span class="c-comment">⍝ Run with &quot;just demos 01&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-heading">⍝━━ A number is a rank-0 tensor: no axes, one element</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">7.0</span>
+<span class="c-heading">⍝━━ A vector has one axis, a matrix two</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">3.0</span> <span class="c-number">4.0</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+<span class="c-heading">⍝━━ A batch of 4 color images, 3 channels of 32 by 32: rank 4</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">32</span> <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+<span class="c-heading">⍝━━ The element count is the product of the shape, so a scalar (no lengths) has 1</span>
+<a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> <span class="c-number">7.0</span>
+<a class="xref" href="lib-Tensor-source.html#s_ize"><span class="c-libfunc">ᵗⁿs̲ize</span></a> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">32</span> <span class="c-number">32</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>shape (scalar), rank 0, 1 element
+shape 4, rank 1, 4 elements
+shape 3 4, rank 2, 12 elements
+shape 4 3 32 32, rank 4, 12288 elements
+1
+12288</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# 01. From a scalar to a tensor: a number, a vector, a matrix and a
+# batch of images are all X_eTaL arrays, told apart only by their shape.
+# Run with &quot;just demos 01&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+### A number is a rank-0 tensor: no axes, one element
+tn:d_escribe 7.0
+### A vector has one axis, a matrix two
+tn:d_escribe 1.0 2.0 3.0 4.0
+tn:d_escribe 3 4 r_eshape 0.0
+### A batch of 4 color images, 3 channels of 32 by 32: rank 4
+tn:d_escribe 4 3 32 32 r_eshape 0.0
+### The element count is the product of the shape, so a scalar (no lengths) has 1
+tn:s_ize 7.0
+tn:s_ize 4 3 32 32 r_eshape 0.0</code></pre></details>
+<p><a href="play/?run#demo-01-scalar-to-tensor">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/demos/01-scalar-to-tensor.xtl">demos/01-scalar-to-tensor.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>
