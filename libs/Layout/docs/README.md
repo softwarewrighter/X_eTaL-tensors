@@ -53,6 +53,40 @@ The types are shown without their constraints (`Num`, `Any`, `Truthy`;
 bits (32 for FP32, 16 for FP16 and BF16, 8 for INT8, 4 for INT4), a
 value rather than a type.
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md). A view's shape and strides are values, so the rules follow them: a
+transpose reverses both, and `r_eshapeView` needs strides that are
+contiguous.
+
+```text
+# A view is (shape, strides, offset, data): s and t are its shape's and
+# its strides' items, o and d the rest as they come.
+f_lat : [*s] -> ([rank(s)] = <*s>, [prod(s)])
+u_nflat : (<*s>, [*d]) -> [*s] where prod(s) = tally(d), prod(s) <= prod(d)
+
+s_trides : <*s> -> [rank(s)] = <*strides(s)>
+v_iew : [*s] -> ([rank(s)] = <*s>, [rank(s)] = <*strides(s)>, [] = <0>, [prod(s)])
+
+a_ddresses : (<*s>, <*t>, [], _) -> [*s] where rank(t) = rank(s)
+m_aterialize : (<*s>, <*t>, [] = <o>, [n]) -> [*s] where rank(t) = rank(s), reaches(s, t, o, n)
+o_ffsetOf : <*i> (<*s>, <*t>, [*o], _) -> [*o] where rank(i) = rank(s), rank(t) = rank(s), i >= 1, i <= s
+
+t_ransposeView : ([*x] = <*s>, [*y] = <*t>, o, d) -> ([*x] = <*reverse(s)>, [*y] = <*reverse(t)>, o, d)
+p_ermuteView : <*p> (<*s>, <*t>, o, d) -> ([rank(s)] = <*permute(p, s)>, [rank(s)] = <*pick(p, t)>, o, d)
+s_liceView : <a, b, n> (<*s>, <*t>, [*x] = <*o>, d) -> ([rank(s)] = <*set(a, n, s)>, [rank(t)] = <*t>, [*x] = <*o + (b - 1) * at(a, t)>, d)
+               where b >= 1, n >= 0, b + n - 1 <= at(a, s)
+b_roadcastView : [*x] = <*z> (<*s>, <*t>, o, d) -> ([*x] = <*expand(z, s)>, [rank(z)], o, d) where rank(t) = rank(s)
+
+c_ontiguous? : (<*s>, <*t>, _, _) -> [] where rank(t) = rank(s)
+r_eshapeView : <*z> (<*s>, <*t>, o, d) -> ([rank(z)] = <*z>, [rank(z)] = <*strides(z)>, o, d)
+                 where prod(z) = prod(s), rank(t) = rank(s), contiguous(s, t)
+
+b_ytes : [] = <b> <*s> -> [] = <(7 + b * prod(s)) / 8> where b >= 1
+```
+
 ## Examples
 
 From `../tests/examples.xtl` (each also checked in `../tests/views.xtl`):

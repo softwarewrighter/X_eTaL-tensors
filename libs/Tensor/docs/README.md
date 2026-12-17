@@ -90,6 +90,44 @@ The built-in `r_equireShape` checks a tensor against a shape written
 out (`2 3 r_equireShape t`), and `xetal lint` reads it as a fact
 about t's shape from there on.
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md). `<*s>` is an operand whose values are a shape (or axes), as `r_eshapeTo`
+and `b_roadcastTo` take it.
+
+```text
+s_ize : [*s] -> [] = <prod(s)>
+s_calar? : _ -> []
+a_xes : [*s] -> [rank(s)] = <*axes(s)>
+d_escribe : _ -> [_]
+
+s_ameShape? : _ _ -> []
+r_equireSame : [*s] [*s] -> [*s]
+
+f_ill : <*s> [] -> [*s]
+z_eros : <*s> -> [*s]
+z_erosF : <*s> -> [*s]
+o_nes : <*s> -> [*s]
+o_nesF : <*s> -> [*s]
+a_range : [] = <n> -> [n]
+f_romData : <*s> [n] -> [*s] where prod(s) = n
+
+r_eshapeTo : <*z> [*s] -> [*reshape(z, s)]
+f_latten : [*s] -> [prod(s)]
+s_queeze : [*s] -> [*squeeze(s)]
+i_nsertAxis : [] = <a> [*s] -> [*insert(a, s)]
+r_emoveAxis : [] = <a> [*s] -> [*drop(a, s)] where at(a, s) = 1
+p_ermute : <*p> [*s] -> [*permute(p, s)]
+m_oveAxis : <from, to> [*s] -> [*move(from, to, s)]
+
+b_roadcastShape : <*a> <*b> -> [rank(broadcast(a, b))] = <*broadcast(a, b)>
+b_roadcastTo : <*z> [*s] -> [*expand(z, s)]
+e_xpandAs : [*z] [*s] -> [*expand(z, s)]
+r_epeatAxis : <a, n> [*s] -> [*repeat(a, n, s)]
+```
+
 ## Examples
 
 From `../tests/core.xtl`, each checked against the value written out

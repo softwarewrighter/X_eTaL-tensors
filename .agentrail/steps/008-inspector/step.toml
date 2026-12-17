@@ -1,4 +1,4 @@
-number = 7
+number = 8
 slug = "inspector"
 status = "pending"
 description = "just inspect prog.xtl: each binding's shape, rank, element type, bytes and st..."

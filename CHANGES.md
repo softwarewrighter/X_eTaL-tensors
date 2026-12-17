@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
+## 2026-12-16
+
+- 15:27 `feat` Shape rules (Saga 2 step 2, shape-spec): each of the 86 exports' rule written as data in `libs/<Name>/shapes.txt` (`m_atmul : [n, k] [k, m] -> [n, m]`), the notation in docs/shape-rules.md, shown on every library's page. `crates/shape-rules` reads a rule and applies it to what is known of a call's operands, refusing only what surely fails; `crates/shape-observer` runs a program on X_eTaL's steppable machine and reports every library call. Checked in the gate: 1,120 distinct calls in the tests and demos, the panic programs, and 16,353 generated calls, each failing just when its rule refuses it. The sweep found nine exports of Neural and Conv wrong for a tensor with an empty axis: step 3 (empty-axes) inserted for them, and ask T6 (X_eTaL's `r_ank` over no cells). A new library starts with a `shapes.txt`, and `libs.py check` requires a rule for each export.
+
 ## 2026-12-15
 
 - 18:06 `chore` agentrail: Saga 2 step 1 (xetal-pin) complete; the site published with the notebook's reported shapes.

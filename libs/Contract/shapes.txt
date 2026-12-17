@@ -1,0 +1,18 @@
+# Contract's shape rules, one export each; the notation: docs/shape-rules.md.
+
+h_adamard : [*s] [*s] -> [*s]
+d_ot : [n] [n] -> []
+o_uter : [*a] [*b] -> [*a, *b]
+m_atmul : [n, k] [k, m] -> [n, m]
+b_atchMatmul : [*t, n, k] [*t, k, m] -> [*t, n, m]
+
+s_umAxes : <*x> [*s] -> [*drop(x, s)]
+m_axAxes : <*x> [*s] -> [*drop(x, s)] where prod(pick(x, s)) >= 1
+m_inAxes : <*x> [*s] -> [*drop(x, s)] where prod(pick(x, s)) >= 1
+m_eanAxes : <*x> [*s] -> [*drop(x, s)] where prod(pick(x, s)) >= 1
+
+c_ontract : (<*x>, <*y>) ([*a], [*b]) -> [*drop(x, a), *drop(y, b)] where pick(x, a) = pick(y, b)
+
+s_pecProblem : _ -> [_]
+e_insum2 : <*spec> ([*a], [*b]) -> [*einsum(spec, a, b)]
+e_insum1 : <*spec> [*a] -> [*einsum(spec, a)]

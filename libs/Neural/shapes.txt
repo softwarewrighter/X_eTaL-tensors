@@ -1,0 +1,20 @@
+# Neural's shape rules, one export each; the notation: docs/shape-rules.md.
+
+r_elu : [*s] -> [*s]
+s_igmoid : [*s] -> [*s]
+g_elu : [*s] -> [*s]
+
+s_oftmax : [*s, n] -> [*s, n] where n >= 1
+l_ogSoftmax : [*s, n] -> [*s, n] where n >= 1
+a_rgmax : [*s, n] -> [*s] where n >= 1
+
+d_ense : ([n, i], [i, o], [o]) -> [n, o]
+# The layers are boxes, whose contents a shape does not show: the number
+# of outputs is the last layer's.
+m_lp : [0] [*s] -> [*s]
+     | [] [n, i] -> [n, _]
+     | [l] [n, i] -> [n, _] where l >= 1
+p_arameters : _ -> []
+
+m_se : [*s] [*s] -> [] where prod(s) >= 1
+c_rossEntropy : [*s, c] [*s] = <*k> -> [] where k >= 1, k <= c, prod(s) >= 1

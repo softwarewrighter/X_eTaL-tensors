@@ -285,14 +285,15 @@ is not reported twice.
 | Step | Slug | What |
 | ---- | ---- | ---- |
 | 1 | xetal-pin | X_eTaL pinned at d02110b8, where T3 and T5 have landed (upstream steps 275 and 276): Layout's `h:r_aise` and the notebook's probe lines gave way (done: pinned types and messages unchanged, 7 panic baselines rebased for positions; the notebook runs the program once, as written) |
-| 2 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes |
-| 3 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit, as `xetal-play`'s check does (an ask if no API exposes the parsed program) |
-| 4 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |
-| 5 | rules | the shape rules applied to library calls: matmul, broadcasting, contraction, convolution's output size, einsum specs |
-| 6 | diagnostics | errors before the program runs, at the call, in X_eTaL's error format; the panic programs here as its test cases |
-| 7 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
-| 8 | live-analysis | the analyzer in the live site: the editor's Check reports shape errors at the call before Run, and the notebook's shapes come from it, not from probes, where it knows them |
-| 9 | retro | the analyzer on every demo, the page for it, offers and asks |
+| 2 | shape-spec | each export's shape rule written as data (`m_atmul`: `[n,k] [k,m] -> [n,m]`), checked against the baselines' shapes (done: `libs/<Name>/shapes.txt` for all 86 exports, the notation in docs/shape-rules.md, read and applied by `crates/shape-rules`; `crates/shape-observer` runs a program on X_eTaL's steppable machine and reports each library call; in the gate, every rule is checked against every call in the tests and demos, the panic programs, and 16,353 generated calls, each of which fails just when its rule refuses it) |
+| 3 | empty-axes | the exports step 2's sweep found wrong for a tensor with an axis of length 0 (an empty batch), in Neural and Conv, put right (inserted, 2026-12-16; ask T6) |
+| 4 | front-end | a Rust crate (`crates/shape-analyzer`) reading a program through X_eTaL's front end at the pinned commit, as `xetal-play`'s check does (an ask if no API exposes the parsed program) |
+| 5 | known-shapes | shapes known from literals, `r_eshape`, `r_equireShape` and Tensor's creators, propagated through bindings |
+| 6 | rules | the shape rules applied to library calls: matmul, broadcasting, contraction, convolution's output size, einsum specs |
+| 7 | diagnostics | errors before the program runs, at the call, in X_eTaL's error format; the panic programs here as its test cases |
+| 8 | inspector | `just inspect prog.xtl`: each binding's shape, rank, element type, bytes and strides, and the operation that made it |
+| 9 | live-analysis | the analyzer in the live site: the editor's Check reports shape errors at the call before Run, and the notebook's shapes come from it, not from probes, where it knows them |
+| 10 | retro | the analyzer on every demo, the page for it, offers and asks |
 
 ## Saga 3 -- the live site  [DONE 2026-12-14]
 

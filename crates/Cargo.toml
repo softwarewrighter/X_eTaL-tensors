@@ -5,7 +5,7 @@
 
 [workspace]
 resolver = "3"
-members = ["tensors-play", "tensors-web"]
+members = ["shape-observer", "shape-rules", "tensors-play", "tensors-web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,7 +20,16 @@ xetal-macro = { path = "../work/xetal/components/macro/crates/xetal-macro" }
 xetal-store = { path = "../work/xetal/components/base/crates/xetal-store" }
 xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }
 xetal-view = { path = "../work/xetal/components/view/crates/xetal-view" }
+xetal-base = { path = "../work/xetal/components/base/crates/xetal-base" }
+xetal-core = { path = "../work/xetal/components/core/crates/xetal-core" }
+xetal-types = { path = "../work/xetal/components/types/crates/xetal-types" }
+xetal-program = { path = "../work/xetal/components/macro/crates/xetal-program" }
+xetal-step = { path = "../work/xetal/components/step/crates/xetal-step" }
+xetal-frame = { path = "../work/xetal/components/step/crates/xetal-frame" }
+xetal-value = { path = "../work/xetal/components/eval/crates/xetal-value" }
+xetal-arith = { path = "../work/xetal/components/eval/crates/xetal-arith" }
 tensors-play = { path = "tensors-play" }
+shape-rules = { path = "shape-rules" }
 yew = { version = "0.21", features = ["csr"] }
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = ["Window", "Location", "Document", "Element", "HtmlElement", "HtmlTextAreaElement", "HtmlInputElement", "HtmlSelectElement", "History", "Event"] }

@@ -85,6 +85,34 @@ Each gives a rank-0 tensor.
 As everywhere in X_eTaL, classes count from 1: a label of 1 is the
 first class, where PyTorch's `cross_entropy` counts from 0.
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md). The softmax functions keep their operand's shape; `a_rgmax` drops the
+last axis; the losses are scalars.
+
+```text
+r_elu : [*s] -> [*s]
+s_igmoid : [*s] -> [*s]
+g_elu : [*s] -> [*s]
+
+s_oftmax : [*s, n] -> [*s, n] where n >= 1
+l_ogSoftmax : [*s, n] -> [*s, n] where n >= 1
+a_rgmax : [*s, n] -> [*s] where n >= 1
+
+d_ense : ([n, i], [i, o], [o]) -> [n, o]
+# The layers are boxes, whose contents a shape does not show: the number
+# of outputs is the last layer's.
+m_lp : [0] [*s] -> [*s]
+     | [] [n, i] -> [n, _]
+     | [l] [n, i] -> [n, _] where l >= 1
+p_arameters : _ -> []
+
+m_se : [*s] [*s] -> [] where prod(s) >= 1
+c_rossEntropy : [*s, c] [*s] = <*k> -> [] where k >= 1, k <= c, prod(s) >= 1
+```
+
 ## Examples
 
 From `../tests/examples.xtl` (each also checked against values computed

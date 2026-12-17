@@ -1,0 +1,3 @@
+# __NAME__'s shape rules, one export each; the notation: docs/shape-rules.md.
+
+i_dentity : o -> o

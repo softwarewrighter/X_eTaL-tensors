@@ -16,6 +16,16 @@ recommended alias.
 | -------- | ---- | ---- |
 | `__ALIAS__i_dentity x` | `a -> a` | the value itself |
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md).
+
+```text
+i_dentity : o -> o
+```
+
 ## Examples
 
 From `../tests/basics.xtl`:

@@ -994,6 +994,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "shape-observer"
+version = "0.1.0"
+dependencies = [
+ "shape-rules",
+ "tensors-play",
+ "xetal-arith",
+ "xetal-base",
+ "xetal-core",
+ "xetal-frame",
+ "xetal-macro",
+ "xetal-program",
+ "xetal-step",
+ "xetal-types",
+ "xetal-value",
+]
+
+[[package]]
+name = "shape-rules"
+version = "0.1.0"
+
+[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

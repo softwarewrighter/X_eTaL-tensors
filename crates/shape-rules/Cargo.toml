@@ -1,0 +1,8 @@
+[package]
+name = "shape-rules"
+description = "The tensor libraries' shape rules (libs/NAME/shapes.txt): their notation read, and a rule applied to what is known of a call's operands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true

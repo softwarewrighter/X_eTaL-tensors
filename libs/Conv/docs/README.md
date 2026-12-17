@@ -63,6 +63,36 @@ reshaped to `[O,Hout,Wout]`; `../tests/im2col.xtl` checks that it
 equals `c_onv` for several strides and paddings. There is no bias,
 dilation or grouping, and pooling has no padding.
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md). The output lengths are `o_utSize`'s, and a window must fit the padded
+image.
+
+```text
+o_utSize : <k, s, p> [*z] = <*n> -> [*z] = <*(n + 2 * p - k) / s + 1>
+p_ad : <p> [*c, h, w] -> [*c, h + 2 * p, w + 2 * p] where p >= 0
+f_lip : [*c, h, w] -> [*c, h, w]
+
+c_onv : <s, p> ([h, w], [kh, kw]) -> [(h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+      | <s, p> ([c, h, w], [o, c, kh, kw]) -> [o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+      | <s, p> ([b, c, h, w], [o, c, kh, kw]) -> [b, o, (h + 2 * p - kh) / s + 1, (w + 2 * p - kw) / s + 1]
+          where s >= 1, p >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+c_onv2d : [h, w] [kh, kw] -> [h - kh + 1, w - kw + 1] where kh <= h, kw <= w
+        | [c, h, w] [o, c, kh, kw] -> [o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
+        | [b, c, h, w] [o, c, kh, kw] -> [b, o, h - kh + 1, w - kw + 1] where kh <= h, kw <= w
+i_m2col : (<s, p>, <kh, kw>) [h, w] -> [kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+        | (<s, p>, <kh, kw>) [c, h, w] -> [c * kh * kw, ((h + 2 * p - kh) / s + 1) * ((w + 2 * p - kw) / s + 1)]
+            where s >= 1, p >= 0, kh >= 0, kw >= 0, kh <= h + 2 * p, kw <= w + 2 * p
+
+m_axPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w
+a_vgPool : <k, s> [*c, h, w] -> [*c, (h - k) / s + 1, (w - k) / s + 1] where k >= 1, s >= 1, k <= h, k <= w
+```
+
 ## Examples
 
 From `../tests/examples.xtl` (each also checked against outputs

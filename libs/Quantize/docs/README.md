@@ -80,6 +80,40 @@ per-channel quantization along axis 0) gives each row all 255.
 LoRA's rank is a matrix rank (the rank of the update B A), not a tensor
 rank: B and A are rank-2 tensors whatever the LoRA rank is.
 
+## Shapes
+
+What each function takes and gives, as [`shapes.txt`](../shapes.txt)
+states it for tools to read; the notation is in
+[docs/shape-rules.md](../../../docs/shape-rules.md). Quantizing keeps a tensor's shape; a scale for each channel is one for
+each item along the first axis.
+
+```text
+c_lamp : <lo, hi> [*s] -> [*s]
+
+s_cale : [*s] -> [] where prod(s) >= 1
+q_uantize : [] [*s] -> [*s]
+d_equantize : [*a] [*s] -> [*extend(a, s)]
+s_ymmetric : [*s] -> ([*s], []) where prod(s) >= 1
+
+a_ffineParams : [*s] -> ([], []) where prod(s) >= 1
+q_uantizeAffine : ([], [*z]) [*s] -> [*extend(z, s)]
+d_equantizeAffine : ([*a], [*z]) [*s] -> [*extend(a, extend(z, s))]
+a_ffine : [*s] -> ([*s], [], []) where prod(s) >= 1
+
+# Every channel has an element, if there is a channel.
+s_cales : [c, *r] -> [c] where c <= c * prod(r)
+q_uantizeChannels : <*v> [c, *r] -> [c, *r] where count(v) = c
+# One scale alone is broadcast over every channel.
+d_equantizeChannels : <v> [c, *r] -> [c, *r]
+                    | <*v> [c, *r] -> [c, *r] where count(v) = c
+p_erChannel : [c, *r] -> ([c, *r], [c]) where c <= c * prod(r)
+
+e_rrors : [*s] [*s] -> ([], []) where prod(s) >= 1
+
+l_oraParameters : [] = <r> <o, i> -> [] = <r * (o + i)> where r >= 1
+l_oraRatio : [] = <r> <o, i> -> [] where r >= 1, nonzero(o * i)
+```
+
 ## Examples
 
 From `../tests/examples.xtl` (each also checked against values computed

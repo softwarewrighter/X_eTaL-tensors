@@ -1,7 +1,7 @@
 number = 6
-slug = "diagnostics"
+slug = "rules"
 status = "pending"
-description = "Shape errors reported before the program runs, at the call, in X_eTaL's error..."
+description = "The shape rules of step 2 applied to library calls: matmul, batched matmul, b..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:14"

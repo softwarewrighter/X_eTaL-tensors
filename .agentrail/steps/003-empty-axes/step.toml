@@ -1,0 +1,9 @@
+number = 3
+slug = "empty-axes"
+status = "pending"
+description = "The exports that go wrong for a tensor with an empty axis (a length of 0), fo..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T15:27:48"
+task_type = "lib"
+commits = []

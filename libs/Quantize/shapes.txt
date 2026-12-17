@@ -1,0 +1,26 @@
+# Quantize's shape rules, one export each; the notation: docs/shape-rules.md.
+
+c_lamp : <lo, hi> [*s] -> [*s]
+
+s_cale : [*s] -> [] where prod(s) >= 1
+q_uantize : [] [*s] -> [*s]
+d_equantize : [*a] [*s] -> [*extend(a, s)]
+s_ymmetric : [*s] -> ([*s], []) where prod(s) >= 1
+
+a_ffineParams : [*s] -> ([], []) where prod(s) >= 1
+q_uantizeAffine : ([], [*z]) [*s] -> [*extend(z, s)]
+d_equantizeAffine : ([*a], [*z]) [*s] -> [*extend(a, extend(z, s))]
+a_ffine : [*s] -> ([*s], [], []) where prod(s) >= 1
+
+# Every channel has an element, if there is a channel.
+s_cales : [c, *r] -> [c] where c <= c * prod(r)
+q_uantizeChannels : <*v> [c, *r] -> [c, *r] where count(v) = c
+# One scale alone is broadcast over every channel.
+d_equantizeChannels : <v> [c, *r] -> [c, *r]
+                    | <*v> [c, *r] -> [c, *r] where count(v) = c
+p_erChannel : [c, *r] -> ([c, *r], [c]) where c <= c * prod(r)
+
+e_rrors : [*s] [*s] -> ([], []) where prod(s) >= 1
+
+l_oraParameters : [] = <r> <o, i> -> [] = <r * (o + i)> where r >= 1
+l_oraRatio : [] = <r> <o, i> -> [] where r >= 1, nonzero(o * i)

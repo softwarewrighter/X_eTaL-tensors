@@ -4,7 +4,7 @@
 # an unexpected error fails until blessed; a changed export type fails;
 # a new test program without a baseline fails; a baseline whose
 # program is gone fails; a FAIL line fails unless the program says it
-# shows failures; an undocumented export, a missing demo and a missing
+# shows failures; an undocumented export, one without a shape rule, a missing demo and a missing
 # import line fail; a library named like a standard one is refused.
 #   scripts/selftest-libs.sh
 set -euo pipefail
@@ -44,7 +44,9 @@ bless; expect pass "a failed check the program says it shows"
 printf 'l:t_wice := { x -> x * 2 }\n' >> "$d/src/Probe.xtl"
 bless; expect fail "an undocumented export"
 printf '\n`pr:t_wice`\n' >> "$d/docs/README.md"
-expect pass "once documented"
+expect fail "an export without a shape rule"
+printf 't_wice : [*s] -> [*s]\n' >> "$d/shapes.txt"
+expect pass "once documented, with a shape rule"
 mv "$d/demos/example.xtl" "$d/example.xtl.away"
 expect fail "no demo"
 mv "$d/example.xtl.away" "$d/demos/example.xtl"

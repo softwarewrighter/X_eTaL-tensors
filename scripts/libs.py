@@ -7,6 +7,7 @@
                                baseline NAME.rgt (+ .out, .err);
                                types.rgt pins the exports' types;
                                demo-D.rgt runs demos/D.xtl
+  libs/<Name>/shapes.txt       each export's shape rule (docs/shape-rules.md)
   libs/<Name>/docs/README.md   the reference page
   libs/<Name>/demos/*.xtl      programs that show it in use
 
@@ -89,6 +90,14 @@ def check():
             errors.append(f"{where}/tests/: no test programs")
         if not list((d / "demos").glob("*.xtl")):
             errors.append(f"{where}/demos/: no demo programs")
+        shapes = d / "shapes.txt"
+        if not shapes.exists():
+            errors.append(f"{where}/shapes.txt: missing (docs/shape-rules.md)")
+        else:
+            ruled = re.findall(r"^([a-z]\S*) : ", shapes.read_text(), re.M)
+            for e in exports(name):
+                if e not in ruled:
+                    errors.append(f"{where}/shapes.txt: export {e} has no shape rule")
         page = d / "docs" / "README.md"
         if not page.exists():
             errors.append(f"{where}/docs/README.md: missing")

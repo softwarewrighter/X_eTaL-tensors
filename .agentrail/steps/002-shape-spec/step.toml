@@ -1,6 +1,6 @@
 number = 2
 slug = "shape-spec"
-status = "pending"
+status = "in-progress"
 description = "Each library export's shape rule written as data: one file per library (libs/..."
 role = "production"
 context_files = []
