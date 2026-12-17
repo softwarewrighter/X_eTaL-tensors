@@ -1,0 +1,1 @@
+The nine Neural and Conv exports wrong for a tensor with an empty axis are fixed: an empty batch gives an empty batch; padding an image with no elements is a domain error naming the shape. Rules, pages and ask T6's workaround updated; the sweep's exception list removed (16,438 generated calls agree with the rules). Gate and warnings pass.
