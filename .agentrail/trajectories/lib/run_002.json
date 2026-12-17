@@ -1,0 +1,11 @@
+{
+  "task_type": "lib",
+  "state": {
+    "number": 2,
+    "step": "shape-spec"
+  },
+  "action": "rules written from the sources, notation parser and evaluator by TDD, an observer on X_eTaL's machine, a generated two-way sweep that corrected the rules, docs, template and checks",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-16T16:20:58"
+}

@@ -1,9 +1,10 @@
 number = 2
 slug = "shape-spec"
-status = "in-progress"
+status = "completed"
 description = "Each library export's shape rule written as data: one file per library (libs/..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:13"
+completed_at = "2026-12-16T16:20:58"
 task_type = "lib"
-commits = []
+commits = ["ecdfd9bb7ba7cf4c9c9a605af0f88b012e6e4bcf"]
