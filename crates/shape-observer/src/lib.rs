@@ -9,7 +9,8 @@ use std::collections::HashMap;
 
 use shape_rules::{Ext, Fact};
 use xetal_arith::Rng;
-use xetal_core::{Expr, Item, Kind, Param};
+use shape_analyzer::Export;
+use xetal_core::Expr;
 use xetal_frame::{Control, Kont, View};
 use xetal_macro::StoreLibraries;
 use xetal_program::{Loaded, in_program, load_with, name_for};
@@ -69,15 +70,6 @@ pub fn observe(src: &str) -> Observed {
         let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
         worker.map(|w| w.join()).map_or_else(|e| failed(&e), |r| r.unwrap_or_else(|_| failed(&"the evaluator failed")))
     })
-}
-
-/// An export's definition: its library, its name and its parameters.
-struct Export<'a> {
-    library: String,
-    name: &'a str,
-    /// Its name in the program, under its library's alias.
-    full: &'a str,
-    params: Vec<&'a str>,
 }
 
 /// A call whose body is running: its place in the report, and how many
@@ -153,27 +145,7 @@ fn step(view: &View<'_, '_>, exports: &HashMap<*const Expr, Export<'_>>, pending
 /// Every export of this repository's libraries in the program, by the
 /// body that runs when it has all its operands.
 fn exports(loaded: &Loaded) -> HashMap<*const Expr, Export<'_>> {
-    let mut out = HashMap::new();
-    for item in &loaded.program.items {
-        let Item::Def { name, value } = item else { continue };
-        let at = loaded.sources.locate(value.span.start);
-        let file = at.file.rsplit('/').next().unwrap_or_default();
-        let library = file.strip_suffix(".xtl").unwrap_or(file);
-        let local = name.rsplit(':').next().unwrap_or(name);
-        let exported = loaded.sources.written_text(at.index).contains(&format!("\nl:{local} :="));
-        if !tensors_play::HERE.contains(&library) || !exported {
-            continue;
-        }
-        let (mut params, mut body) = (Vec::new(), value);
-        while let Kind::Lam { param: Param::Name(p), body: inner, .. } = &body.kind {
-            params.push(p.as_str());
-            body = inner;
-        }
-        if !params.is_empty() {
-            out.insert(std::ptr::from_ref(body), Export { library: library.to_string(), name: local, full: name, params });
-        }
-    }
-    out
+    shape_analyzer::exports(loaded).into_iter().map(|e| (std::ptr::from_ref(e.body), e)).collect()
 }
 
 /// What a value is, as a rule speaks of it.

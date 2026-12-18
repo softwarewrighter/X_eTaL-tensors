@@ -1,0 +1,20 @@
+[package]
+name = "shape-analyzer"
+description = "Reads a program through X_eTaL's own front end, as xetal-play's check does, and finds every call of a tensor library's export and its operands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+tensors-play.workspace = true
+xetal-base.workspace = true
+xetal-core.workspace = true
+xetal-macro.workspace = true
+xetal-program.workspace = true
+xetal-types.workspace = true
+
+[dev-dependencies]
+shape-observer.workspace = true
+xetal-lex.workspace = true

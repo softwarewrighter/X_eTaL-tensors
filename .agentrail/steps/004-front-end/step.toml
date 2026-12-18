@@ -1,6 +1,6 @@
 number = 4
 slug = "front-end"
-status = "pending"
+status = "in-progress"
 description = "A Rust crate (crates/shape-analyzer) reading a program through X_eTaL's own f..."
 role = "production"
 context_files = []

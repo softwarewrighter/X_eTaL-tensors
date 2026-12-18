@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+shape-analyzer.workspace = true
 shape-rules.workspace = true
 tensors-play.workspace = true
 xetal-arith.workspace = true

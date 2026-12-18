@@ -994,9 +994,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "shape-analyzer"
+version = "0.1.0"
+dependencies = [
+ "shape-observer",
+ "tensors-play",
+ "xetal-base",
+ "xetal-core",
+ "xetal-lex",
+ "xetal-macro",
+ "xetal-program",
+ "xetal-types",
+]
+
+[[package]]
 name = "shape-observer"
 version = "0.1.0"
 dependencies = [
+ "shape-analyzer",
  "shape-rules",
  "tensors-play",
  "xetal-arith",
