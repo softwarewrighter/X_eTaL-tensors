@@ -1,0 +1,1 @@
+crates/shape-analyzer reads a program through X_eTaL's front end (macros, libraries, types) and finds every call of a library export, its operands and its place, in every form; checked against the text and a run of all 103 test and demo programs (717 calls). Ask T7 filed for xetal-shape to take library rules and expose its facts. Gate and warnings pass.

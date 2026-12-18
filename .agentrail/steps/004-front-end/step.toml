@@ -1,9 +1,10 @@
 number = 4
 slug = "front-end"
-status = "in-progress"
+status = "completed"
 description = "A Rust crate (crates/shape-analyzer) reading a program through X_eTaL's own f..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:13"
+completed_at = "2026-12-18T11:45:47"
 task_type = "feat"
-commits = []
+commits = ["b83a93d9fa977c8398b8b9ed78ec651f853a8269"]

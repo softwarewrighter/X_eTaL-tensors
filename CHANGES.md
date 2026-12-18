@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-12-18
 
+- 11:45 `chore` agentrail: Saga 2 step 4 (front-end) complete.
 - 11:38 `feat` The shape analyzer's front end (Saga 2 step 4, front-end): `crates/shape-analyzer` reads a program through X_eTaL's own front end at the pinned commit (macros expanded, libraries resolved, types checked) and finds every call of a library export, with its operands and where it is written: monadic, dyadic, in a train, quoted for an operator, through a name bound to it, specialized to axes, written by a macro. Checked over all 103 test and demo programs and the six libraries: the 717 calls written are found where they are, and each call a run makes is among them. The observer shares its export finder. Ask T7: X_eTaL's shape lint to take a library's rules and expose its facts.
 
 ## 2026-12-17
