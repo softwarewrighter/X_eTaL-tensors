@@ -1,9 +1,10 @@
 number = 6
 slug = "rules"
-status = "in-progress"
+status = "completed"
 description = "The shape rules of step 2 applied to library calls: matmul, batched matmul, b..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:14"
+completed_at = "2026-12-20T14:45:05"
 task_type = "feat"
-commits = []
+commits = ["62f35577b631a31f3226ead3ee800b0baf8bb4cd"]

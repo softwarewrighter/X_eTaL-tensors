@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-12-20
 
+- 14:45 `chore` complete Saga 2 step 6 (rules)
 - 14:41 `feat` every library's shape rules applied to its calls (Saga 2 step 6, rules): `Read::known` applies each export's rule at each call the front end finds (through a bound name too; einsum specs from their text), results flowing on; checked against a notebook run of all 103 programs, no shape wrong, 78 of the demos' 97 known (from 47); ask T8 adds `e_ach` and `o_\`
 - 08:58 `chore` complete Saga 2 step 5 (known-shapes)
 - 08:23 `feat` shapes known before the run (Saga 2 step 5, known-shapes): `Read::known` in crates/shape-analyzer, from literals, the built-ins by X_eTaL's catalog rules and Tensor's creators by their rules, through bindings, blocks, lambdas applied at once, tuple bindings and guards; checked against a notebook run of all 103 programs, no shape wrong, 47 of the demos' 97 known; ask T8 (catalog rules for r_ange, o_ffsets, t_able, t_ranspose)
