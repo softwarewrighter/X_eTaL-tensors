@@ -1,6 +1,6 @@
 number = 6
 slug = "rules"
-status = "pending"
+status = "in-progress"
 description = "The shape rules of step 2 applied to library calls: matmul, batched matmul, b..."
 role = "production"
 context_files = []

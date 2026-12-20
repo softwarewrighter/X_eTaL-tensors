@@ -2,9 +2,11 @@
 //! known to be, bottom up, from literals, the built-ins' shape rules in
 //! X_eTaL's catalog (`shape` beside each built-in's type in
 //! builtins.toml, read through `xetal_catalog::find`, not copied) and
-//! Tensor's creators by their rules in libs/Tensor/shapes.txt; carried
-//! through top-level bindings, blocks, lambdas applied at once and tuple
-//! bindings. What is not known stays unknown: a fact here never says
+//! the calls of the tensor libraries' exports by their rules
+//! (libs/<Name>/shapes.txt, crates/shape-rules), each call as the front
+//! end finds it (through a name bound to an export too); carried through
+//! top-level bindings, blocks, lambdas applied at once and tuple
+//! bindings, so a call's result flows on to the calls after it. What is not known stays unknown: a fact here never says
 //! more than the run shows.
 
 use std::collections::HashMap;
@@ -14,10 +16,7 @@ use xetal_base::NodeId;
 use xetal_core::{Expr, Item, Kind, Param};
 use xetal_lex::Number;
 
-use crate::Read;
-
-/// Tensor's exports that make a tensor from a shape or a count.
-const CREATORS: [&str; 7] = ["f_ill", "z_eros", "z_erosF", "o_nes", "o_nesF", "a_range", "f_romData"];
+use crate::{Form, Read};
 
 /// A top-level binding of the program's own file, and what is known of it.
 #[derive(Debug, Clone)]
@@ -43,9 +42,16 @@ impl Known {
     }
 }
 
+/// A call of an export the front end found: its rule, and the operands
+/// a name was bound with before the call's own.
+struct Ruled<'p> {
+    rule: &'p Rule,
+    bound: Vec<&'p Expr>,
+}
+
 struct Infer<'p> {
-    /// Tensor's creators by their name in the Core, with their rules.
-    creators: HashMap<&'p str, Rule>,
+    /// The calls of exports with a rule, by the call's node.
+    calls: HashMap<NodeId, Ruled<'p>>,
     /// The values of top-level definitions that are not functions.
     globals: HashMap<&'p str, Fact>,
     scope: Vec<(&'p str, Fact)>,
@@ -55,13 +61,22 @@ struct Infer<'p> {
 impl Read {
     /// What is known of every expression of the program and its libraries.
     pub fn known(&self) -> Known {
-        let rules = shape_rules::rules("Tensor");
-        let creators = crate::exports(&self.loaded)
-            .into_iter()
-            .filter(|e| e.library == "Tensor" && CREATORS.contains(&e.name))
-            .filter_map(|e| Some((e.full, rules.iter().find(|r| r.name == e.name)?.clone())))
-            .collect();
-        let mut infer = Infer { creators, globals: HashMap::new(), scope: Vec::new(), facts: HashMap::new() };
+        let rules: Vec<(&str, Vec<Rule>)> = tensors_play::HERE.iter().map(|l| (*l, shape_rules::rules(l))).collect();
+        let rule = |library: &str, export: &str| {
+            let (_, rules) = rules.iter().find(|(l, _)| *l == library)?;
+            rules.iter().find(|r| r.name == export)
+        };
+        let mut calls = HashMap::new();
+        for call in self.calls() {
+            // A call specialized to axes is not what the rule describes.
+            let applied = matches!(call.form, Form::Monadic | Form::Dyadic) && call.axes.is_none();
+            if let Some(rule) = rule(&call.library, &call.export).filter(|r| applied && r.arity() == call.operands.len()) {
+                let (_, own) = spine(call.expr);
+                let bound = call.operands[..call.operands.len() - own.len()].to_vec();
+                calls.insert(call.expr.id, Ruled { rule, bound });
+            }
+        }
+        let mut infer = Infer { calls, globals: HashMap::new(), scope: Vec::new(), facts: HashMap::new() };
         let mut bindings = Vec::new();
         for item in &self.loaded.program.items {
             match item {
@@ -325,7 +340,8 @@ impl<'p> Infer<'p> {
         match &e.kind {
             Kind::Lit(Number::Int(n)) => Fact::number(*n),
             Kind::Lit(_) => Fact::shaped(&[]),
-            Kind::Str(s) => Fact::shaped(&[s.chars().count() as i64]),
+            // A text is a vector of Chars, its items their codes.
+            Kind::Str(s) => Fact::vector(&s.chars().map(|c| i64::from(u32::from(c))).collect::<Vec<_>>()),
             Kind::Array(items) => {
                 let facts: Vec<Fact> = items.iter().map(|i| self.expr(i)).collect();
                 let scalars = facts.iter().all(|f| shape(f).is_some_and(Vec::is_empty));
@@ -398,11 +414,11 @@ impl<'p> Infer<'p> {
             };
         }
         self.expr(head);
-        if let Kind::Global(name) = &head.kind
-            && let Some(rule) = self.creators.get(name.as_str())
-            && rule.arity() == facts.len()
-        {
-            return rule.apply(&facts).unwrap_or_default();
+        if let Some(call) = self.calls.get(&e.id) {
+            let bound = call.bound.iter().map(|b| self.facts.get(&b.id).cloned().unwrap_or_default());
+            let operands: Vec<Fact> = bound.chain(facts).collect();
+            // Refused: the run fails here, and nothing after it is reached.
+            return call.rule.apply(&operands).unwrap_or_default();
         }
         match (&facts[..], &e.kind) {
             // `'+ r_/ x`: a reduction given its function, then its data.

@@ -211,6 +211,7 @@ fn every_shape_known_before_the_run_is_the_one_the_run_binds() {
     for (what, s) in [("demos", &demos), ("every program", &all)] {
         eprintln!("{what}: {} shapes bound, {} known before the run, {} more by rank", s.shapes, s.full, s.rank - s.full);
     }
-    // As found (2026-12-20): demos 47 of 97, every program 106 of 189.
-    assert!(demos.shapes >= 90 && demos.full >= 45 && all.full >= 100, "fewer shapes than before");
+    // As found (2026-12-20, every library's rules applied): demos 78 of
+    // 97, every program 161 of 189.
+    assert!(demos.shapes >= 90 && demos.full >= 78 && all.full >= 161, "fewer shapes than before");
 }
