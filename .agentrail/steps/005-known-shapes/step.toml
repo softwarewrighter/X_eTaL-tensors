@@ -1,9 +1,10 @@
 number = 5
 slug = "known-shapes"
-status = "in-progress"
+status = "completed"
 description = "Shapes known before the run: from literals, r_eshape, r_equireShape, the othe..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T16:31:13"
+completed_at = "2026-12-20T08:39:21"
 task_type = "feat"
-commits = []
+commits = ["f90de8e55d284770fd57d72b1ef55de8ac52aff6"]

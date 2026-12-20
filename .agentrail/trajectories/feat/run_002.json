@@ -1,0 +1,11 @@
+{
+  "task_type": "feat",
+  "state": {
+    "number": 5,
+    "step": "known-shapes"
+  },
+  "action": "read xetal-shape and the catalog, wrote the inference over Core with shape_rules::Fact, sample tests and a notebook cross-check over every program, floors at the measured share",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-20T08:39:21"
+}
