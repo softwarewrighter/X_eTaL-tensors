@@ -998,11 +998,14 @@ name = "shape-analyzer"
 version = "0.1.0"
 dependencies = [
  "shape-observer",
+ "shape-rules",
  "tensors-play",
  "xetal-base",
+ "xetal-catalog",
  "xetal-core",
  "xetal-lex",
  "xetal-macro",
+ "xetal-play",
  "xetal-program",
  "xetal-types",
 ]

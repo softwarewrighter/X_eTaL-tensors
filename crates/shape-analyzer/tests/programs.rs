@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use shape_analyzer::{Form, Read, read};
+use shape_rules::Fact;
 use tensors_play::HERE;
 use xetal_lex::{TokenKind, lex};
 
@@ -150,4 +151,66 @@ fn each_call_a_program_makes_when_it_runs_is_written_in_it() {
     }
     problems.dedup();
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// What a notebook run of `src` binds at the top level, in order: each
+/// name and its shape (none for a tuple or a function).
+fn ran(src: &str) -> Vec<(String, Option<Vec<usize>>)> {
+    let work = || {
+        tensors_play::install();
+        let mut cell = |_: &str| {};
+        let run = xetal_play::notebook_to(src, tensors_play::SEED, None, &mut cell, &mut std::io::sink());
+        run.bindings.into_iter().map(|b| (b.name, b.shape)).collect()
+    };
+    std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work);
+        worker.expect("a thread").join().expect("the run")
+    })
+}
+
+/// How many of the run's shapes were known in full, and in part (the rank).
+#[derive(Default)]
+struct Share {
+    shapes: usize,
+    full: usize,
+    rank: usize,
+}
+
+#[test]
+fn every_shape_known_before_the_run_is_the_one_the_run_binds() {
+    let (mut problems, mut demos, mut all) = (Vec::new(), Share::default(), Share::default());
+    for (name, src) in every_program() {
+        let read = read(&src).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let known = read.known();
+        let ran = ran(&src);
+        let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
+        for b in &known.bindings {
+            let k = seen.entry(&b.name).or_default();
+            *k += 1;
+            // The k-th binding of this name in the run; none when it stopped before it.
+            let Some((_, shape)) = ran.iter().filter(|(n, _)| *n == b.name).nth(*k - 1) else { continue };
+            let actual = shape.as_ref().map(|s| Fact::shaped(&s.iter().map(|&n| n as i64).collect::<Vec<_>>()));
+            match (&b.fact, &actual) {
+                (Fact::Unknown, _) => {}
+                (Fact::Tuple(_), None) => {}
+                (said, Some(is)) if said.holds(is) => {}
+                (said, is) => problems.push(format!("{name}: {} is said to be {said}, and the run binds {is:?}", b.name)),
+            }
+            if actual.is_some() {
+                let full = matches!(&b.fact, Fact::Array { shape: Some(s), .. } if s.iter().all(|e| e.num().is_some()));
+                let rank = matches!(&b.fact, Fact::Array { shape: Some(_), .. });
+                for share in [&mut all].into_iter().chain(name.contains("demos/").then_some(&mut demos)) {
+                    share.shapes += 1;
+                    share.full += usize::from(full);
+                    share.rank += usize::from(rank);
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    for (what, s) in [("demos", &demos), ("every program", &all)] {
+        eprintln!("{what}: {} shapes bound, {} known before the run, {} more by rank", s.shapes, s.full, s.rank - s.full);
+    }
+    // As found (2026-12-20): demos 47 of 97, every program 106 of 189.
+    assert!(demos.shapes >= 90 && demos.full >= 45 && all.full >= 100, "fewer shapes than before");
 }

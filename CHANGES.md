@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
+## 2026-12-20
+
+- 08:23 `feat` shapes known before the run (Saga 2 step 5, known-shapes): `Read::known` in crates/shape-analyzer, from literals, the built-ins by X_eTaL's catalog rules and Tensor's creators by their rules, through bindings, blocks, lambdas applied at once, tuple bindings and guards; checked against a notebook run of all 103 programs, no shape wrong, 47 of the demos' 97 known; ask T8 (catalog rules for r_ange, o_ffsets, t_able, t_ranspose)
+
 ## 2026-12-18
 
 - 11:45 `chore` agentrail: Saga 2 step 4 (front-end) complete.

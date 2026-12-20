@@ -22,6 +22,7 @@ xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }
 xetal-view = { path = "../work/xetal/components/view/crates/xetal-view" }
 xetal-base = { path = "../work/xetal/components/base/crates/xetal-base" }
 xetal-core = { path = "../work/xetal/components/core/crates/xetal-core" }
+xetal-catalog = { path = "../work/xetal/components/base/crates/xetal-catalog" }
 xetal-lex = { path = "../work/xetal/components/syntax/crates/xetal-lex" }
 xetal-types = { path = "../work/xetal/components/types/crates/xetal-types" }
 xetal-program = { path = "../work/xetal/components/macro/crates/xetal-program" }

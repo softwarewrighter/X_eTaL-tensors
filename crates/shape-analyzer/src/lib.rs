@@ -8,6 +8,10 @@
 
 use std::collections::HashMap;
 
+mod known;
+
+pub use known::{Binding, Known};
+
 use xetal_base::NodeId;
 use xetal_core::{Expr, Item, Kind, Param};
 use xetal_macro::StoreLibraries;
