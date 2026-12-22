@@ -143,6 +143,7 @@ just libraries      # X_eTaL-libraries at LIBRARIES_COMMIT: work/libraries
 just eval "s_hape 2 3 r_eshape r_ange 6"   # an expression, every library on XETAL_PATH
 just libs           # the libraries here: name, alias, what
 just demos          # the numbered demos
+just shapes prog.xtl   # shape errors in its tensor library calls, found before it runs
 just pages          # the site and its live demos, into pages/ (just publish puts it on GitHub Pages)
 just gate           # every check: baselines, pinned types, the site, spelling, CHANGES, markdown
 ```

@@ -84,6 +84,10 @@ bless-demos:
 web-test:
     scripts/web-test.sh
 
+# Shape errors in a program's tensor library calls, found before it runs, at the call (exit 1 on one): just shapes prog.xtl
+shapes prog:
+    @scripts/shapes.sh "{{prog}}"
+
 # Run every live demo in headless Chrome (needs pages/play: just pages); just publish runs it
 web-smoke:
     scripts/web-smoke.sh

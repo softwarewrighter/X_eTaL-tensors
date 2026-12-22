@@ -12,11 +12,11 @@
 use std::collections::HashMap;
 
 use shape_rules::{Ext, Fact, List, Rule};
-use xetal_base::NodeId;
+use xetal_base::{NodeId, Span};
 use xetal_core::{Expr, Item, Kind, Param};
 use xetal_lex::Number;
 
-use crate::{Form, Read};
+use crate::{At, Call, Form, Read};
 
 /// A top-level binding of the program's own file, and what is known of it.
 #[derive(Debug, Clone)]
@@ -33,6 +33,24 @@ pub struct Known {
     /// The program's top-level bindings, in order (a tuple binding's
     /// temporary left out).
     pub bindings: Vec<Binding>,
+    /// The calls their rule refuses: each surely fails when it runs.
+    pub refused: Vec<Refused>,
+}
+
+/// A call its export's rule refuses.
+#[derive(Debug, Clone)]
+pub struct Refused {
+    /// The whole call.
+    pub call: NodeId,
+    pub span: Span,
+    pub library: String,
+    pub export: String,
+    /// Each operand, left to right, and what is known of it.
+    pub operands: Vec<(NodeId, Fact)>,
+    /// Why, as the rule says.
+    pub reason: String,
+    /// Where the call's function is written.
+    pub at: At,
 }
 
 impl Known {
@@ -47,6 +65,7 @@ impl Known {
 struct Ruled<'p> {
     rule: &'p Rule,
     bound: Vec<&'p Expr>,
+    call: Call<'p>,
 }
 
 struct Infer<'p> {
@@ -56,6 +75,7 @@ struct Infer<'p> {
     globals: HashMap<&'p str, Fact>,
     scope: Vec<(&'p str, Fact)>,
     facts: HashMap<NodeId, Fact>,
+    refused: Vec<Refused>,
 }
 
 impl Read {
@@ -73,10 +93,10 @@ impl Read {
             if let Some(rule) = rule(&call.library, &call.export).filter(|r| applied && r.arity() == call.operands.len()) {
                 let (_, own) = spine(call.expr);
                 let bound = call.operands[..call.operands.len() - own.len()].to_vec();
-                calls.insert(call.expr.id, Ruled { rule, bound });
+                calls.insert(call.expr.id, Ruled { rule, bound, call });
             }
         }
-        let mut infer = Infer { calls, globals: HashMap::new(), scope: Vec::new(), facts: HashMap::new() };
+        let mut infer = Infer { calls, globals: HashMap::new(), scope: Vec::new(), facts: HashMap::new(), refused: Vec::new() };
         let mut bindings = Vec::new();
         for item in &self.loaded.program.items {
             match item {
@@ -104,7 +124,7 @@ impl Read {
                 }
             }
         }
-        Known { facts: infer.facts, bindings }
+        Known { facts: infer.facts, bindings, refused: infer.refused }
     }
 }
 
@@ -418,7 +438,22 @@ impl<'p> Infer<'p> {
             let bound = call.bound.iter().map(|b| self.facts.get(&b.id).cloned().unwrap_or_default());
             let operands: Vec<Fact> = bound.chain(facts).collect();
             // Refused: the run fails here, and nothing after it is reached.
-            return call.rule.apply(&operands).unwrap_or_default();
+            return match call.rule.apply(&operands) {
+                Ok(fact) => fact,
+                Err(refusal) => {
+                    let c = &call.call;
+                    self.refused.push(Refused {
+                        call: e.id,
+                        span: e.span,
+                        library: c.library.clone(),
+                        export: c.export.clone(),
+                        operands: c.operands.iter().map(|o| o.id).zip(operands).collect(),
+                        reason: refusal.message,
+                        at: c.at.clone(),
+                    });
+                    Fact::Unknown
+                }
+            };
         }
         match (&facts[..], &e.kind) {
             // `'+ r_/ x`: a reduction given its function, then its data.

@@ -1,6 +1,6 @@
 number = 7
 slug = "diagnostics"
-status = "pending"
+status = "in-progress"
 description = "Shape errors reported before the program runs, at the call, in X_eTaL's error..."
 role = "production"
 context_files = []

@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
+## 2026-12-22
+
+- 15:43 `feat` shape errors before the run (Saga 2 step 7, diagnostics): `just shapes prog.xtl` reports each library call that surely fails, at the call, in X_eTaL's error format, with the library's own message (the export called on stand-ins of the known shapes); 52 of the 60 panic programs reported as the run fails, 1 in the rule's words, 7 listed with the reason; no finding on any demo or passing test, none where `xetal lint` reports
+
 ## 2026-12-20
 
 - 14:45 `chore` complete Saga 2 step 6 (rules)

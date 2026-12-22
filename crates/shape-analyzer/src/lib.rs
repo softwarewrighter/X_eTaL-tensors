@@ -8,9 +8,11 @@
 
 use std::collections::HashMap;
 
+mod diagnose;
 mod known;
 
-pub use known::{Binding, Known};
+pub use diagnose::Finding;
+pub use known::{Binding, Known, Refused};
 
 use xetal_base::NodeId;
 use xetal_core::{Expr, Item, Kind, Param};
@@ -19,7 +21,7 @@ use xetal_program::{Loaded, in_program, load_with, name_for};
 
 /// The evaluator's stack, as X_eTaL's own runner sets it: type checking
 /// a program and its libraries recurses as deep.
-const STACK: usize = 256 << 20;
+pub(crate) const STACK: usize = 256 << 20;
 
 /// A program read: its Core with the libraries it uses, each node's type,
 /// and the tensor libraries' exports in it.
@@ -95,9 +97,14 @@ pub struct Call<'p> {
 /// Read `src` as tensors-play's check does (the libraries embedded): the
 /// error, as X_eTaL gives it, when it does not load or type-check.
 pub fn read(src: &str) -> Result<Read, String> {
+    read_as(name_for(src), src)
+}
+
+/// [`read`], the program's file named `name` in what is reported.
+pub fn read_as(name: &str, src: &str) -> Result<Read, String> {
     let work = || {
         tensors_play::install();
-        let loaded = load_with(name_for(src), src, &StoreLibraries).map_err(|d| d.to_string())?;
+        let loaded = load_with(name, src, &StoreLibraries).map_err(|d| d.to_string())?;
         // Checked on a copy: elaboration adds what the program's text
         // does not have (a generic function's dictionary operands).
         let mut checked = loaded.program.clone();

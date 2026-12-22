@@ -1,0 +1,12 @@
+# The panic programs the analyzer does not report before the run, each
+# with the reason it cannot: `NAME: reason`, one a line. Checked by
+# tests/diagnostics.rs: each one listed exists and is not reported, and
+# each one not listed is reported with the run's own first line (or,
+# where no stand-in can be made, the run's message in the rule's words).
+libs/Layout/tests/panic-unflat-length.xtl: the data is r_ange 6, whose shape the catalog has no rule for (ask T8)
+libs/Layout/tests/panic-view-outside.xtl: the data is r_ange 6, whose shape the catalog has no rule for (ask T8)
+libs/Neural/tests/panic-mlp-layers.xtl: the layers are boxed (e_nclose) and joined, and the catalog has no shape rule for a box, so their shapes are not known
+libs/Quantize/tests/panic-quantize-scale.xtl: the failure is a Float's value (a scale of 0.0), and only shapes and Int items are known before the run
+libs/Tensor/tests/panic-fromdata-length.xtl: the data is r_ange 6, whose shape the catalog has no rule for (ask T8)
+libs/Tensor/tests/panic-reshape-places.xtl: the data is r_ange 6, whose shape the catalog has no rule for (ask T8)
+libs/Tensor/tests/panic-reshape-size.xtl: the data is r_ange 6, whose shape the catalog has no rule for (ask T8)
