@@ -1,0 +1,11 @@
+{
+  "task_type": "feat",
+  "state": {
+    "number": 7,
+    "step": "diagnostics"
+  },
+  "action": "tests first (sample, panic programs vs .err baselines, demos clean, lint overlap), Refused recorded in Known, diagnose.rs with stand-in runs, shapes binary and just recipe",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-22T16:20:56"
+}
