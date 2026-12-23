@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-12-23
 
+- 11:21 `chore` complete Saga 2 step 9 (live-analysis)
 - 11:04 `feat` the shape analyzer in the live site (Saga 2 step 9, live-analysis): the editor's Check reports a tensor library call that surely fails before the run, at the call, with the library's own message, as it reports a type error; the notebook shows the analyzer's shapes for the statements not run yet and the run's after; `?notebook=K`; web-smoke covers an edited demo with a shape error and a notebook before its run
 
 ## 2026-12-22
