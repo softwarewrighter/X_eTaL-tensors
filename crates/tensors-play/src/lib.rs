@@ -252,6 +252,13 @@ pub fn notebook_on_open(search: &str) -> bool {
     asks(search, "notebook")
 }
 
+/// How many statements a notebook link (`?notebook=2`) asks to have run
+/// on opening; none for all of them.
+pub fn notebook_cells(search: &str) -> Option<usize> {
+    let params = search.trim_start_matches('?').split('&');
+    params.filter_map(|p| p.strip_prefix("notebook=")).find_map(|n| n.parse().ok())
+}
+
 fn asks(search: &str, word: &str) -> bool {
     search.trim_start_matches('?').split('&').any(|p| p == word || p.strip_prefix(word).is_some_and(|r| r.starts_with('=')))
 }

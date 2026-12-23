@@ -79,10 +79,7 @@ impl Read {
 /// its error.
 fn run(src: &str) -> String {
     let work = || tensors_play::run(src).err;
-    std::thread::scope(|scope| {
-        let worker = std::thread::Builder::new().stack_size(crate::STACK).spawn_scoped(scope, work);
-        worker.ok().and_then(|w| w.join().ok()).unwrap_or_default()
-    })
+    crate::deep(work).unwrap_or_default()
 }
 
 /// The code and message of the error a library raised (`error[code]:

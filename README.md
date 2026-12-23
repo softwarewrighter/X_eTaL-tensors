@@ -29,9 +29,11 @@ run it; the state rides in the address, so a link shares it.
 | [LoRA's parameters](https://softwarewrighter.github.io/X_eTaL-tensors/play/#lora) | a matrix, a rank and a precision: the trained parameters, their share and their bytes at every rank |
 | [Memory calculator](https://softwarewrighter.github.io/X_eTaL-tensors/play/#memory) | a shape, a precision and a device: the bytes at 32, 16, 8 and 4 bits and the share of the device |
 
-And [every demo, live](https://softwarewrighter.github.io/X_eTaL-tensors/play/): edit it, check its types (an error
+And [every demo, live](https://softwarewrighter.github.io/X_eTaL-tensors/play/): edit it, check it (a type error, or
+a shape error in a tensor library call, found before it runs and
 marked at its line and column), run it, or step through it as a
-notebook with every tensor's shape, rank and bytes.
+notebook with every tensor's shape, rank and bytes, those not run yet
+as the shape analyzer knows them.
 
 **The site:** [softwarewrighter.github.io/X_eTaL-tensors](https://softwarewrighter.github.io/X_eTaL-tensors/)
 -- every demo drawn as X_eTaL shows it, beside the output its test

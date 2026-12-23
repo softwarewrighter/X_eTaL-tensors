@@ -1,6 +1,6 @@
 number = 9
 slug = "live-analysis"
-status = "pending"
+status = "in-progress"
 description = "The analyzer in the live site: the editor's Check reports shape errors at the..."
 role = "production"
 context_files = []

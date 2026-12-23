@@ -21,9 +21,6 @@ use xetal_core::{Expr, Item, Kind, Param};
 use xetal_macro::StoreLibraries;
 use xetal_program::{Loaded, in_program, load_with, name_for};
 
-/// The evaluator's stack, as X_eTaL's own runner sets it: type checking
-/// a program and its libraries recurses as deep.
-pub(crate) const STACK: usize = 256 << 20;
 
 /// A program read: its Core with the libraries it uses, each node's type,
 /// and the tensor libraries' exports in it.
@@ -114,11 +111,40 @@ pub fn read_as(name: &str, src: &str) -> Result<Read, String> {
         let types = xetal_types::node_types(&loaded.program).map_err(|d| in_program(&loaded.sources, d).to_string())?;
         Ok(Read { loaded, types })
     };
-    std::thread::scope(|scope| {
-        let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
-        let joined = worker.map_err(|e| e.to_string())?.join();
-        joined.unwrap_or_else(|_| Err("the type checker failed".to_string()))
-    })
+    deep(work).unwrap_or_else(|| Err("the type checker failed".to_string()))
+}
+
+/// `work` on a stack as deep as X_eTaL's runner gives (a thread of its
+/// own); in the browser, which has no threads, on the page's own, as the
+/// site runs every program. None when it panics.
+pub(crate) fn deep<T: Send>(work: impl FnOnce() -> T + Send) -> Option<T> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        Some(work())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        /// The evaluator's stack, as X_eTaL's own runner sets it: type checking
+        /// a program and its libraries recurses as deep.
+        const STACK: usize = 256 << 20;
+        std::thread::scope(|scope| {
+            let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
+            worker.ok().and_then(|w| w.join().ok())
+        })
+    }
+}
+
+/// The site's Check: X_eTaL's check (each top-level item's type, or the
+/// first error), and when the program checks, the shape errors found
+/// before the run in its place, each as X_eTaL prints an error.
+pub fn check(src: &str) -> Vec<String> {
+    let checked = tensors_play::check(src);
+    if tensors_play::error_at(&checked).is_some() || checked.iter().any(|c| c.starts_with("error")) {
+        return checked;
+    }
+    let Ok(read) = read(src) else { return checked };
+    let found: Vec<String> = read.findings().iter().map(|f| read.shown(f)).collect();
+    if found.is_empty() { checked } else { found }
 }
 
 /// What a notebook run of `src` binds at the top level, in order (as
@@ -132,10 +158,7 @@ pub fn ran(src: &str) -> Vec<(String, Option<Vec<usize>>)> {
         let run = xetal_play::notebook_to(src, tensors_play::SEED, None, &mut cell, &mut std::io::sink());
         run.bindings.into_iter().map(|b| (b.name, b.shape)).collect()
     };
-    std::thread::scope(|scope| {
-        let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
-        worker.ok().and_then(|w| w.join().ok()).unwrap_or_default()
-    })
+    deep(work).unwrap_or_default()
 }
 
 /// Every export of this repository's libraries defined in `loaded`.

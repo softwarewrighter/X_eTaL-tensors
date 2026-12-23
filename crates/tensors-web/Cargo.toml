@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+shape-analyzer.workspace = true
 tensors-play.workspace = true
 yew.workspace = true
 wasm-bindgen.workspace = true

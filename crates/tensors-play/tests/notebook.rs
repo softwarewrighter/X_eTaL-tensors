@@ -12,6 +12,15 @@ fn a_link_can_ask_for_the_notebook() {
 }
 
 #[test]
+fn a_link_can_ask_for_the_first_statements_run() {
+    assert_eq!(tensors_play::notebook_cells("?notebook=2"), Some(2));
+    assert_eq!(tensors_play::notebook_cells("?run&notebook=1"), Some(1));
+    assert_eq!(tensors_play::notebook_cells("?notebook"), None);
+    assert_eq!(tensors_play::notebook_cells("?notebook=x"), None);
+    assert!(tensors_play::notebook_on_open("?notebook=2"));
+}
+
+#[test]
 fn check_names_each_binding_and_its_type() {
     let src = "x := 2 3 r_eshape r_ange 6\n(p, q) := (1, 2.5)\nt := (1, 2.5)\nx\n";
     assert_eq!(

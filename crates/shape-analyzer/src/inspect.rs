@@ -32,7 +32,7 @@ pub enum Held {
 }
 
 /// One top-level binding, as the inspector shows it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     pub name: String,
     /// Its type as inference gives it (`Float`, `(Int, Char)`).

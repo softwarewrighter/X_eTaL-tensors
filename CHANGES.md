@@ -22,6 +22,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | d02110b (8c49bd8, then 0249529, bcdd353 and 63421ce, until 2026-12-15) | everything below |
 
+## 2026-12-23
+
+- 11:04 `feat` the shape analyzer in the live site (Saga 2 step 9, live-analysis): the editor's Check reports a tensor library call that surely fails before the run, at the call, with the library's own message, as it reports a type error; the notebook shows the analyzer's shapes for the statements not run yet and the run's after; `?notebook=K`; web-smoke covers an edited demo with a shape error and a notebook before its run
+
 ## 2026-12-22
 
 - 20:10 `chore` complete Saga 2 step 8 (inspector)

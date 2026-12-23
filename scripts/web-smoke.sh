@@ -42,6 +42,21 @@ got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$t
   --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?check#demo-01-scalar-to-tensor&src=$edit" 2>/dev/null || true)"
 grep -q 'An error at line 2, column 6' <<<"$got" && grep -q 'class="line error"' <<<"$got" \
   || { echo "FAIL: an edited program's error, checked on opening"; fail=1; }
+# ?check marks a shape error found before the run at its call, with
+# the library's own message, as it marks a type error.
+edit="$(uv run --no-project python3 -c 'import urllib.parse; print(urllib.parse.quote("\"ct:\" u_se< \"Contract\"\na := 2 3 r_eshape 1\nb := a ct:m_atmul 5 4 r_eshape 1\n", safe="-_.~!*\x27()"))')"
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?check#demo-07-tensor-contraction&src=$edit" 2>/dev/null || true)"
+grep -q 'An error at line 3, column 6' <<<"$got" && grep -q 'contracted lengths 3 and 5 differ: shapes 2 3 and 5 4' <<<"$got" \
+  && grep -q 'class="line error"' <<<"$got" \
+  || { echo "FAIL: an edited program's shape error, checked on opening"; fail=1; }
+# ?notebook=1: demo 10 with its first statement run, kt's shape as the
+# analyzer knows it before the run.
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?notebook=1#demo-10-transformer-tensors" 2>/dev/null || true)"
+grep -q '<tr class="before"><td><code>kt</code></td><td><code>Float</code></td><td>2 2 3 4</td><td>4</td><td>48</td><td>384</td>' <<<"$got" \
+  && grep -q 'before the run' <<<"$got" \
+  || { echo "FAIL: demo 10 as a notebook, before the run"; fail=1; }
 # ?notebook: demo 10's bindings, kt (K transposed) of shape 2 2 3 4.
 got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
   --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-tensors/play/?notebook#demo-10-transformer-tensors" 2>/dev/null || true)"
@@ -79,5 +94,5 @@ smoke 'network&b=32&in=784&h=64.32&c=10' '52,650' 'the network page'
 smoke 'attention&b=2&h=2&t=6&d=3&at=1.2' '\[2,2,6,6\]' 'the transformer microscope'
 smoke 'lora&size=4096.1024&r=64&bits=4' 'B and A are 7.81% of W' 'the LoRA page'
 smoke 'memory&shape=2.32.1.32.4096.128&bits=16&gib=80' '2.50% of a 80 GiB device' 'the memory calculator'
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run and one checked, a notebook, the playground, RGB images, the operations table, the convolution explorer, the network, the transformer microscope, LoRA, the memory calculator)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) ($n demos run in the browser, an edited one run, one checked for a type error and one for a shape error, a notebook run and one before the run, the playground, RGB images, the operations table, the convolution explorer, the network, the transformer microscope, LoRA, the memory calculator)"
 exit $fail

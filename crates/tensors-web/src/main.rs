@@ -29,7 +29,7 @@ mod rgb;
 
 use gloo_timers::callback::Timeout;
 use tensors_play::{
-    Notebook, Output, check, decorated_lines, decorated_lines_with, demo, demos, error_at, from_route, hash, header,
+    Notebook, Output, decorated_lines, decorated_lines_with, demo, demos, error_at, from_route, hash, header,
     notebook, offset, parse_hash, route, title, uses,
     hash as hash_of,
 };
@@ -105,7 +105,35 @@ enum Ran {
     /// Check's answer: each top-level item's type, or the error.
     Checked(Vec<String>),
     /// The program as a notebook, its first `usize` cells shown.
-    Notebook(Notebook, usize),
+    Notebook(Book, usize),
+}
+
+/// A notebook, and what the shape analyzer knows of each binding before
+/// the run (crates/shape-analyzer): shown for the statements not run yet.
+#[derive(Clone, PartialEq)]
+struct Book {
+    run: Notebook,
+    before: Vec<shape_analyzer::Row>,
+}
+
+impl std::ops::Deref for Book {
+    type Target = Notebook;
+    fn deref(&self) -> &Notebook {
+        &self.run
+    }
+}
+
+/// `text` as a notebook, with the analyzer's shapes (none when it does
+/// not check).
+fn book(text: &str) -> Book {
+    let before = shape_analyzer::read(text).map(|r| shape_analyzer::inspect(&r, text, false)).unwrap_or_default();
+    Book { run: notebook(text), before }
+}
+
+/// Check: X_eTaL's, then the shape errors found before the run, each
+/// reported at its call as a type error is.
+fn check(text: &str) -> Vec<String> {
+    shape_analyzer::check(text)
 }
 
 /// The page: the list of demos beside the demo or the playground the
@@ -194,8 +222,10 @@ fn demo_page() -> Html {
                 ran.set(Ran::Running);
                 let ran = ran.clone();
                 Timeout::new(20, move || {
-                    let nb = notebook(&text);
-                    let n = nb.cells.len();
+                    let nb = book(&text);
+                    // `?notebook=K`: the first K statements run, the rest as
+                    // the analyzer knows them before the run.
+                    let n = tensors_play::notebook_cells(&search).unwrap_or(nb.cells.len()).clamp(1, nb.cells.len().max(1));
                     ran.set(Ran::Notebook(nb, n));
                 })
                 .forget();
@@ -220,7 +250,7 @@ fn demo_page() -> Html {
             let ran = ran.clone();
             let text = text.clone();
             Timeout::new(20, move || {
-                let nb = notebook(&text);
+                let nb = book(&text);
                 let n = nb.cells.len();
                 ran.set(Ran::Notebook(nb, n));
             })
@@ -237,7 +267,7 @@ fn demo_page() -> Html {
                 ran.set(Ran::Running);
                 let ran = ran.clone();
                 let text = text.clone();
-                Timeout::new(20, move || ran.set(Ran::Notebook(notebook(&text), 1))).forget();
+                Timeout::new(20, move || ran.set(Ran::Notebook(book(&text), 1))).forget();
             }
         })
     };
@@ -368,7 +398,7 @@ fn step_label(ran: &Ran) -> String {
 /// The notebook: its first `shown` statements, each drawn as X_eTaL
 /// draws it with its output under it, the newest marked; beside them
 /// each binding made so far: type, shape, rank, elements and bytes.
-fn notebook_view(nb: &Notebook, shown: usize, uses: &[(String, String)]) -> Html {
+fn notebook_view(nb: &Book, shown: usize, uses: &[(String, String)]) -> Html {
     let cells: Html = nb
         .cells
         .iter()
@@ -387,22 +417,51 @@ fn notebook_view(nb: &Notebook, shown: usize, uses: &[(String, String)]) -> Html
         })
         .collect();
     let dash = || "-".to_string();
+    // Run so far: the run's; not yet: what the analyzer knows before it.
     let rows: Html = nb
         .bindings
         .iter()
-        .filter(|b| b.cell <= shown)
         .map(|b| {
-            html! {
-                <tr>
+            let row = |cells: [String; 4], known: &str| html! {
+                <tr class={if b.cell <= shown { "ran" } else { "before" }}>
                     <td><code>{ &b.name }</code></td>
                     <td><code>{ &b.ty }</code></td>
-                    <td>{ b.shown_shape().unwrap_or_else(dash) }</td>
-                    <td>{ b.rank().map(|r| r.to_string()).unwrap_or_else(dash) }</td>
-                    <td>{ b.elements().map(|n| n.to_string()).unwrap_or_else(dash) }</td>
-                    <td>{ b.bytes.map(|n| n.to_string()).unwrap_or_else(dash) }</td>
+                    { for cells.into_iter().map(|c| html! { <td>{ c }</td> }) }
                     <td><a href={format!("#cell-{}", b.cell)} onclick={jump(b.cell)}>{ b.cell }</a></td>
+                    <td>{ known.to_string() }</td>
                 </tr>
+            };
+            if b.cell <= shown {
+                let cells = [
+                    b.shown_shape().unwrap_or_else(dash),
+                    b.rank().map(|r| r.to_string()).unwrap_or_else(dash),
+                    b.elements().map(|n| n.to_string()).unwrap_or_else(dash),
+                    b.bytes.map(|n| n.to_string()).unwrap_or_else(dash),
+                ];
+                return row(cells, "run");
             }
+            let a = nb.before.iter().rev().find(|r| r.name == b.name);
+            let q = || "?".to_string();
+            let array = a.is_some_and(|a| matches!(a.held, shape_analyzer::Held::Array(_)));
+            let or = |v: Option<String>| if array { v.unwrap_or_else(q) } else { dash() };
+            let shape = a.and_then(|a| match &a.held {
+                shape_analyzer::Held::Array(Some(s)) if s.is_empty() => Some("(scalar)".to_string()),
+                shape_analyzer::Held::Array(Some(s)) => Some(s.iter().map(|n| n.map_or("_".to_string(), |n| n.to_string())).collect::<Vec<_>>().join(" ")),
+                _ => None,
+            });
+            let known = match a.map(|a| a.source) {
+                Some(shape_analyzer::Source::Before) => "before the run",
+                Some(_) if array && shape.is_some() => "in part",
+                Some(_) if array => "not yet",
+                _ => "-",
+            };
+            let cells = [
+                or(shape),
+                or(a.and_then(|a| a.rank()).map(|r| r.to_string())),
+                or(a.and_then(|a| a.elements()).map(|n| n.to_string())),
+                or(a.and_then(|a| a.bytes()).map(|n| n.to_string())),
+            ];
+            row(cells, known)
         })
         .collect();
     let finished = shown >= nb.cells.len();
@@ -416,10 +475,10 @@ fn notebook_view(nb: &Notebook, shown: usize, uses: &[(String, String)]) -> Html
             <aside>
                 <h3>{ "Bindings" }</h3>
                 <table>
-                    <tr><th>{ "Name" }</th><th>{ "Type" }</th><th>{ "Shape" }</th><th>{ "Rank" }</th><th>{ "Elements" }</th><th>{ "Bytes" }</th><th>{ "Cell" }</th></tr>
+                    <tr><th>{ "Name" }</th><th>{ "Type" }</th><th>{ "Shape" }</th><th>{ "Rank" }</th><th>{ "Elements" }</th><th>{ "Bytes" }</th><th>{ "Cell" }</th><th>{ "Known" }</th></tr>
                     { rows }
                 </table>
-                <p class="hint">{ "Bytes: the elements at their type's width (Int and Float 64 bits, Char 32, Byte 8), as Layout's b_ytes counts them." }</p>
+                <p class="hint">{ "Bytes: the elements at their type's width (Int and Float 64 bits, Char 32, Byte 8), as Layout's b_ytes counts them. Known: from the run for the statements run so far; for the rest, what the shape analyzer knows before the run (? where it does not)." }</p>
             </aside>
         </div>
     }
