@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live demos - X_eTaL tensors</title>
+  <link rel="stylesheet" href="/X_eTaL-tensors/play/app-997c1e61042edabb.css" integrity="sha384-GXP2zccm1RtnsUyRNxgXU9opdhDN/bCNwqKATalBN/YSaQnDcMzBP9wOsJnPM8mZ"/>
+  
+<script type="module">
+import init, * as bindings from '/X_eTaL-tensors/play/tensors-web-d762c74e73fd0b2e.js';
+const wasm = await init({ module_or_path: '/X_eTaL-tensors/play/tensors-web-d762c74e73fd0b2e_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+<link rel="modulepreload" href="/X_eTaL-tensors/play/tensors-web-d762c74e73fd0b2e.js" crossorigin="anonymous" integrity="sha384-AVJwuSa66Yy0veUdo3XSy5yQzqmlmKO+3SFPHCjdQiqFTrdt2GZRO5eB1BRHUsYI"><link rel="preload" href="/X_eTaL-tensors/play/tensors-web-d762c74e73fd0b2e_bg.wasm" crossorigin="anonymous" integrity="sha384-/4EWOlt+n8xcQj6RPThbCTM39xGI2T7CS6YH9n+zcB0KwnD5fM7C4pVBJ9J+iuCW" as="fetch" type="application/wasm"></head>
+<body></body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reshape and broadcast - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Tensor.html">The Tensor library</a></p>
+<h1>reshape and broadcast</h1>
+<p>Reshaping moves no data; broadcasting is asked for by name.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ Reshaping moves no data; broadcasting is asked for by name.</span>
+<span class="c-comment">⍝ Run with &quot;just demo Tensor reshape-and-broadcast&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+<span class="c-heading">⍝━━ Six numbers, three shapes: the same elements, row after row</span>
+v ← <a class="xref" href="lib-Tensor-source.html#a_range"><span class="c-libfunc">ᵗⁿa̲range</span></a> <span class="c-number">6</span>
+<span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> v
+<span class="c-number">3</span> <span class="c-number">-1</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> v                         <span class="c-comment">⍝ -1: whatever length makes six</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">1</span> <a class="xref" href="lib-Tensor-source.html#i_nsertAxis"><span class="c-libfunc">ᵗⁿi̲nsertAxis</span></a> <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> v         <span class="c-comment">⍝ a new first axis of length 1</span>
+<span class="c-heading">⍝━━ Images: height, width, channels (HWC) to channels first (CHW)</span>
+hwc ← <span class="c-number">4</span> <span class="c-number">5</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> <a class="xref" href="lib-Tensor-source.html#a_range"><span class="c-libfunc">ᵗⁿa̲range</span></a> <span class="c-number">60</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> hwc
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">3</span> <span class="c-number">1</span> <a class="xref" href="lib-Tensor-source.html#m_oveAxis"><span class="c-libfunc">ᵗⁿm̲oveAxis</span></a> hwc
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-number">2</span> <a class="xref" href="lib-Tensor-source.html#p_ermute"><span class="c-libfunc">ᵗⁿp̲ermute</span></a> hwc             <span class="c-comment">⍝ the same move, as a permutation</span>
+<span class="c-heading">⍝━━ A scalar extends over any tensor by itself</span>
+m ← <span class="c-number">2</span> <span class="c-number">3</span> <a class="xref" href="lib-Tensor-source.html#r_eshapeTo"><span class="c-libfunc">ᵗⁿr̲eshapeTo</span></a> v
+<span class="c-number">10</span> <span class="c-symbol">×</span> m
+<span class="c-heading">⍝━━ Two different shapes do not: the bias row is broadcast explicitly</span>
+bias ← <span class="c-number">100</span> <span class="c-number">200</span> <span class="c-number">300</span>
+m <span class="c-symbol">+</span> (<span class="c-builtin">s̲hape</span> m) <a class="xref" href="lib-Tensor-source.html#b_roadcastTo"><span class="c-libfunc">ᵗⁿb̲roadcastTo</span></a> bias
+m <span class="c-symbol">+</span> m <a class="xref" href="lib-Tensor-source.html#e_xpandAs"><span class="c-libfunc">ᵗⁿe̲xpandAs</span></a> bias                      <span class="c-comment">⍝ the same, by example</span>
+<span class="c-heading">⍝━━ Which shape would two shapes broadcast to? (NumPy's rules)</span>
+(<span class="c-number">8</span> <span class="c-number">1</span> <span class="c-number">6</span> <span class="c-number">1</span>) <a class="xref" href="lib-Tensor-source.html#b_roadcastShape"><span class="c-libfunc">ᵗⁿb̲roadcastShape</span></a> <span class="c-number">7</span> <span class="c-number">1</span> <span class="c-number">5</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>0 1 2
+3 4 5
+0 1
+2 3
+4 5
+shape 1 2 3, rank 3, 6 elements
+shape 4 5 3, rank 3, 60 elements
+shape 3 4 5, rank 3, 60 elements
+shape 3 4 5, rank 3, 60 elements
+ 0 10 20
+30 40 50
+100 201 302
+103 204 305
+100 201 302
+103 204 305
+8 7 6 5</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# Reshaping moves no data; broadcasting is asked for by name.
+# Run with &quot;just demo Tensor reshape-and-broadcast&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+### Six numbers, three shapes: the same elements, row after row
+v := tn:a_range 6
+2 3 tn:r_eshapeTo v
+3 -1 tn:r_eshapeTo v                       # -1: whatever length makes six
+tn:d_escribe 1 tn:i_nsertAxis 2 3 tn:r_eshapeTo v   # a new first axis of length 1
+### Images: height, width, channels (HWC) to channels first (CHW)
+hwc := 4 5 3 tn:r_eshapeTo tn:a_range 60
+tn:d_escribe hwc
+tn:d_escribe 3 1 tn:m_oveAxis hwc
+tn:d_escribe 3 1 2 tn:p_ermute hwc         # the same move, as a permutation
+### A scalar extends over any tensor by itself
+m := 2 3 tn:r_eshapeTo v
+10 * m
+### Two different shapes do not: the bias row is broadcast explicitly
+bias := 100 200 300
+m + (s_hape m) tn:b_roadcastTo bias
+m + m tn:e_xpandAs bias                    # the same, by example
+### Which shape would two shapes broadcast to? (NumPy&#x27;s rules)
+(8 1 6 1) tn:b_roadcastShape 7 1 5</code></pre></details>
+<p><a href="play/?run#lib-Tensor-reshape-and-broadcast">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Tensor/demos/reshape-and-broadcast.xtl">libs/Tensor/demos/reshape-and-broadcast.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>

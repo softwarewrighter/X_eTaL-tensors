@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scalar to tensor - X_eTaL tensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="home" href="index.html">X_eTaL tensors</a><a href="play/">Live</a><a href="demos.html">Demos</a><a href="libraries.html">Libraries</a><a href="https://github.com/softwarewrighter/X_eTaL-tensors">Source</a></header>
+<main>
+<p><a href="lib-Tensor.html">The Tensor library</a></p>
+<h1>scalar to tensor</h1>
+<p>A scalar is already a tensor: rank 0, shape empty, one element.</p>
+<div class="pair">
+<section><h2>Program</h2><pre><code><span class="c-comment">⍝!/usr/bin/env xetal</span>
+<span class="c-comment">⍝ A scalar is already a tensor: rank 0, shape empty, one element.</span>
+<span class="c-comment">⍝ Run with &quot;just demo Tensor scalar-to-tensor&quot;.</span>
+<span class="c-string">&quot;tn:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Tensor&quot;</span>
+none ← <span class="c-number">0</span> <span class="c-builtin">t̲ake</span> <span class="c-number">1</span>                         <span class="c-comment">⍝ the empty shape: an Int vector with no items</span>
+<span class="c-heading">⍝━━ 7.0, [7.0] and [[7.0]]: one element each, three different ranks</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">7.0</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">7.0</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">1</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">7.0</span>
+<span class="c-heading">⍝━━ Empty tensors: an axis of length 0 means no elements at all</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <a class="xref" href="lib-Tensor-source.html#z_erosF"><span class="c-libfunc">ᵗⁿz̲erosF</span></a> <span class="c-number">0</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <a class="xref" href="lib-Tensor-source.html#z_erosF"><span class="c-libfunc">ᵗⁿz̲erosF</span></a> <span class="c-number">0</span> <span class="c-number">3</span>
+<span class="c-heading">⍝━━ The element count is the product of the shape, and the product of no lengths is 1</span>
+<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> none
+<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">2</span> <span class="c-number">3</span>
+<span class="c-symbol">'×</span> <span class="c-builtin">r̲/</span> <span class="c-number">0</span> <span class="c-number">3</span>
+<span class="c-heading">⍝━━ So the empty shape turns data back into a scalar</span>
+none <a class="xref" href="lib-Tensor-source.html#f_romData"><span class="c-libfunc">ᵗⁿf̲romData</span></a> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">7.0</span>
+<span class="c-heading">⍝━━ And a tensor of any rank is still one static type: Float here, whatever the shape</span>
+<a class="xref" href="lib-Tensor-source.html#d_escribe"><span class="c-libfunc">ᵗⁿd̲escribe</span></a> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-number">4</span> <a class="xref" href="lib-Tensor-source.html#f_ill"><span class="c-libfunc">ᵗⁿf̲ill</span></a> <span class="c-number">0.5</span></code></pre></section>
+<section><h2>Output (recorded by the tests)</h2><pre><code>shape (scalar), rank 0, 1 element
+shape 1, rank 1, 1 element
+shape 1 1, rank 2, 1 element
+shape 0, rank 1, 0 elements
+shape 0 3, rank 2, 0 elements
+1
+6
+0
+7.0
+shape 4 3 3 4, rank 4, 144 elements</code></pre></section>
+</div>
+<details><summary>The program as typed (ASCII)</summary><pre><code>#!/usr/bin/env xetal
+# A scalar is already a tensor: rank 0, shape empty, one element.
+# Run with &quot;just demo Tensor scalar-to-tensor&quot;.
+&quot;tn:&quot; u_se&lt; &quot;Tensor&quot;
+none := 0 t_ake 1                       # the empty shape: an Int vector with no items
+### 7.0, [7.0] and [[7.0]]: one element each, three different ranks
+tn:d_escribe 7.0
+tn:d_escribe 1 r_eshape 7.0
+tn:d_escribe 1 1 r_eshape 7.0
+### Empty tensors: an axis of length 0 means no elements at all
+tn:d_escribe tn:z_erosF 0
+tn:d_escribe tn:z_erosF 0 3
+### The element count is the product of the shape, and the product of no lengths is 1
+&#x27;* r_/ none
+&#x27;* r_/ 2 3
+&#x27;* r_/ 0 3
+### So the empty shape turns data back into a scalar
+none tn:f_romData 1 r_eshape 7.0
+### And a tensor of any rank is still one static type: Float here, whatever the shape
+tn:d_escribe 4 3 3 4 tn:f_ill 0.5</code></pre></details>
+<p><a href="play/?run#lib-Tensor-scalar-to-tensor">Run it live</a>, in your browser.
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors/blob/main/libs/Tensor/demos/scalar-to-tensor.xtl">libs/Tensor/demos/scalar-to-tensor.xtl</a> on GitHub</p>
+
+</main>
+<footer>Built from the sources and the recorded test outputs of
+<a href="https://github.com/softwarewrighter/X_eTaL-tensors">X_eTaL-tensors</a>. Copyright (c) 2026 Michael A Wright. MIT license.</footer>
+</body>
+</html>
