@@ -24,6 +24,7 @@ TAG` gives its notes).
 
 ## 2026-12-22
 
+- 20:08 `feat` the tensor inspector (Saga 2 step 8, inspector): `just inspect prog.xtl` shows each top-level binding's type, shape, rank, elements, bytes, strides and the operation that made it, known before the run where the analyzer knows them and marked unknown or known in part otherwise; `--run` fills in the rest from a notebook run; checked on every demo
 - 16:20 `chore` complete Saga 2 step 7 (diagnostics)
 - 15:43 `feat` shape errors before the run (Saga 2 step 7, diagnostics): `just shapes prog.xtl` reports each library call that surely fails, at the call, in X_eTaL's error format, with the library's own message (the export called on stand-ins of the known shapes); 52 of the 60 panic programs reported as the run fails, 1 in the rule's words, 7 listed with the reason; no finding on any demo or passing test, none where `xetal lint` reports
 

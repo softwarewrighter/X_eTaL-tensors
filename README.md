@@ -144,6 +144,7 @@ just eval "s_hape 2 3 r_eshape r_ange 6"   # an expression, every library on XET
 just libs           # the libraries here: name, alias, what
 just demos          # the numbered demos
 just shapes prog.xtl   # shape errors in its tensor library calls, found before it runs
+just inspect prog.xtl  # each binding's shape, rank, type, bytes, strides and maker (--run fills in the rest)
 just pages          # the site and its live demos, into pages/ (just publish puts it on GitHub Pages)
 just gate           # every check: baselines, pinned types, the site, spelling, CHANGES, markdown
 ```

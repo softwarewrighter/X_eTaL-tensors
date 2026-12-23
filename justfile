@@ -88,6 +88,10 @@ web-test:
 shapes prog:
     @scripts/shapes.sh "{{prog}}"
 
+# Each binding of a program: type, shape, rank, elements, bytes, strides, what made it, known before the run (--run fills in the rest): just inspect prog.xtl
+inspect prog *ARGS:
+    @scripts/inspect.sh "{{prog}}" {{ARGS}}
+
 # Run every live demo in headless Chrome (needs pages/play: just pages); just publish runs it
 web-smoke:
     scripts/web-smoke.sh

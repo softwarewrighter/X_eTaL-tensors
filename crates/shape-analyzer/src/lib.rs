@@ -9,9 +9,11 @@
 use std::collections::HashMap;
 
 mod diagnose;
+mod inspect;
 mod known;
 
 pub use diagnose::Finding;
+pub use inspect::{Held, Row, Source, inspect, shown_rows};
 pub use known::{Binding, Known, Refused};
 
 use xetal_base::NodeId;
@@ -116,6 +118,23 @@ pub fn read_as(name: &str, src: &str) -> Result<Read, String> {
         let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
         let joined = worker.map_err(|e| e.to_string())?.join();
         joined.unwrap_or_else(|_| Err("the type checker failed".to_string()))
+    })
+}
+
+/// What a notebook run of `src` binds at the top level, in order (as
+/// xetal-play's `Run::bindings` reports it): each name and its shape
+/// (none for a tuple or a function). A run that stops at an error
+/// reports the statements before it.
+pub fn ran(src: &str) -> Vec<(String, Option<Vec<usize>>)> {
+    let work = || {
+        tensors_play::install();
+        let mut cell = |_: &str| {};
+        let run = xetal_play::notebook_to(src, tensors_play::SEED, None, &mut cell, &mut std::io::sink());
+        run.bindings.into_iter().map(|b| (b.name, b.shape)).collect()
+    };
+    std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, work);
+        worker.ok().and_then(|w| w.join().ok()).unwrap_or_default()
     })
 }
 
@@ -226,7 +245,7 @@ impl Read {
 }
 
 /// The function an application applies and its operands, left to right.
-fn spine(e: &Expr) -> (&Expr, Vec<&Expr>) {
+pub(crate) fn spine(e: &Expr) -> (&Expr, Vec<&Expr>) {
     match &e.kind {
         Kind::App(f, x) => {
             let (head, mut args) = spine(f);

@@ -1,6 +1,6 @@
 number = 8
 slug = "inspector"
-status = "pending"
+status = "in-progress"
 description = "just inspect prog.xtl: each binding's shape, rank, element type, bytes and st..."
 role = "production"
 context_files = []

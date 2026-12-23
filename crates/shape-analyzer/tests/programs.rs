@@ -153,21 +153,6 @@ fn each_call_a_program_makes_when_it_runs_is_written_in_it() {
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
-/// What a notebook run of `src` binds at the top level, in order: each
-/// name and its shape (none for a tuple or a function).
-fn ran(src: &str) -> Vec<(String, Option<Vec<usize>>)> {
-    let work = || {
-        tensors_play::install();
-        let mut cell = |_: &str| {};
-        let run = xetal_play::notebook_to(src, tensors_play::SEED, None, &mut cell, &mut std::io::sink());
-        run.bindings.into_iter().map(|b| (b.name, b.shape)).collect()
-    };
-    std::thread::scope(|scope| {
-        let worker = std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work);
-        worker.expect("a thread").join().expect("the run")
-    })
-}
-
 /// How many of the run's shapes were known in full, and in part (the rank).
 #[derive(Default)]
 struct Share {
@@ -182,7 +167,7 @@ fn every_shape_known_before_the_run_is_the_one_the_run_binds() {
     for (name, src) in every_program() {
         let read = read(&src).unwrap_or_else(|e| panic!("{name}: {e}"));
         let known = read.known();
-        let ran = ran(&src);
+        let ran = shape_analyzer::ran(&src);
         let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
         for b in &known.bindings {
             let k = seen.entry(&b.name).or_default();

@@ -16,13 +16,17 @@ use xetal_base::{NodeId, Span};
 use xetal_core::{Expr, Item, Kind, Param};
 use xetal_lex::Number;
 
-use crate::{At, Call, Form, Read};
+use crate::{At, Call, Form, Read, spine};
 
 /// A top-level binding of the program's own file, and what is known of it.
 #[derive(Debug, Clone)]
 pub struct Binding {
     pub name: String,
     pub fact: Fact,
+    /// The value bound.
+    pub value: NodeId,
+    /// Where the value is written (a byte offset in the combined text).
+    pub offset: usize,
 }
 
 /// What is known of a program.
@@ -111,7 +115,7 @@ impl Read {
                     let fact = bindable(name, fact);
                     let mine = self.loaded.sources.locate(value.span.start).index == 0;
                     if mine && !name.starts_with('%') {
-                        bindings.push(Binding { name: name.clone(), fact: fact.clone() });
+                        bindings.push(Binding { name: name.clone(), fact: fact.clone(), value: value.id, offset: value.span.start });
                     }
                     infer.scope.push((name, fact));
                 }
@@ -132,23 +136,6 @@ impl Read {
 /// may change.
 fn bindable(name: &str, fact: Fact) -> Fact {
     if name.ends_with('!') { Fact::Unknown } else { fact }
-}
-
-/// The function an application applies and its operands, left to right.
-fn spine(e: &Expr) -> (&Expr, Vec<&Expr>) {
-    match &e.kind {
-        Kind::App(f, x) => {
-            let (head, mut args) = spine(f);
-            args.push(x);
-            (head, args)
-        }
-        Kind::App2 { f, left, right } => {
-            let (head, mut args) = spine(f);
-            args.extend([&**left, &**right]);
-            (head, args)
-        }
-        _ => (e, Vec::new()),
-    }
 }
 
 /// Whether evaluating `e` never gives a value: no guard matched, or an

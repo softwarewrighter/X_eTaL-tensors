@@ -16,8 +16,8 @@ xetal-core.workspace = true
 xetal-lex.workspace = true
 xetal-macro.workspace = true
 xetal-program.workspace = true
+xetal-play.workspace = true
 xetal-types.workspace = true
 
 [dev-dependencies]
 shape-observer.workspace = true
-xetal-play.workspace = true
